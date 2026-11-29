@@ -35,5 +35,81 @@
       200
     ],
     "rotate": 0
+  },
+  "scratch": {
+    "files": {
+      "ktx": {
+        "path": "/res/assets/animate/game/neweffect/OtherEffect/FX_duiju_WJdie_liefeng.ktx",
+        "cacheKey": "85ce8332",
+        "sha256": "617a5210bd706fd5fa3143f61cc9266276d2605cd4ad30556b7161adabbb2093"
+      },
+      "atlas.txt": {
+        "path": "/res/assets/animate/game/neweffect/OtherEffect/FX_duiju_WJdie_liefeng.atlas.txt",
+        "cacheKey": "a7a4a7e0",
+        "sha256": "d15fee60a01033877e3e2e7ccf6e9196e1b1ad9495a95998579cda70e7f4d500"
+      },
+      "skel": {
+        "path": "/res/assets/animate/game/neweffect/OtherEffect/FX_duiju_WJdie_liefeng.skel",
+        "cacheKey": "23efaadc",
+        "sha256": "eefe21cde2c91867eac1f0649c8e0158127bba4a13705318b50dd1bf5b102e44"
+      }
+    },
+    "client": "sanguosha2/work/main.js",
+    "client_sha256": "9da2e7f5f71cd6dbd786d22015f2630661180a22eeb1195da47f26f737b9f078",
+    "evidence": [
+      {
+        "offset": 7453415,
+        "code": "showLieFeng(){var t;this.lieFengEff||(this.lieFengEff=new Cx(!1,AMt.spineUseKtx(AMt.FX_DUIJU_WJDIE_LIEFENG_URL)),this.lieFengEff.AutoReleaseRes=!0,null===(t=this.effectSprite)||void 0===t||t.addChild(this.lieFengEff),this.setLieFengEffectPos());this.lieFengEff.offAll(Laya.Event.STOPPED),this.lieFengEff.InitEffect(AMt.FX_DUIJU_WJDIE_LIEFENG_URL,\"play\",!0,!1),this.lieFengEff.visible=!0,this.lieFengEff.playEffect()}playLieFengDisappearEffect(){this.lieFengEff&&(this.lieFengEff.offAll(Laya.Event.STOPPED),this.lieFengEff.on(Laya.Event.STOPPED,this,this.onLieFengDisappearEnd),this.lieFengEff.InitEff"
+      },
+      {
+        "offset": 7454192,
+        "code": "setLieFengEffectPos(){this.lieFengEff&&this.lieFengEff.pos(8+(AMt.SEAT_WIDTH>>1),(AMt.SEAT_HEIGHT>>1)-36)}playWjDieHuiEffect(){this.effectSprite&&(this.wjDieHuiEff||(this.wjDieHuiEff=new Cx(!1,AMt.spineUseKtx(AMt.FX_DUIJU_WJDIE_URL)),this.wjDieHuiEff.AutoReleaseRes=!0,this.effectSprite.addChild(this.wjDieHuiEff)),this.wjDieHuiEff.pos(AMt.SEAT_WIDTH>>1,AMt.SEAT_HEIGHT>>1),this.wjDieHuiEff.offAll(Laya.Event.STOPPED),this.wjDieHuiEff.on(Laya.Event.STOPPED,this,this.onWjDieHuiEffectEnd),this.wjDieHuiEff.InitEffect(AMt.FX_DUIJU_WJDIE_URL,\"play\",!1,!0),this.wjDieHuiEff.visible=!0,this.wjDieHuiEff.pl"
+      },
+      {
+        "offset": 7455248,
+        "code": "clearAskTaoEffect(){this.HideEffect(wM.helpMe),this.otherTopManager.HideAskTao(),this.wjDieHuiEff&&(this.wjDieHuiEff.visible=!1,this.isLoadWjDieHui=!1),this.lieFengEff&&(this.lieFengEff.offAll(Laya.Event.STOPPED),this.lieFengEff.stop(),this.lieFengEff.visible=!1)}OutSideCardCountChandedHandler(t){if(this.seat)if(t.skill)this.updateOutsideCard(t.skill);else if(this.seat.HasSkill(KIt.BUQUXIN_FENG)){let t=this.seat.SeatStateDic.getNumberKey(iE.DATA_IS_BUQU_STATE);if(!t)return;t.Value=this.seat.OutsideCardCount,this.updateSeatState(t)}}addStateEffect(t){if(!t||!t.State)return null;let i=this.seatS"
+      }
+    ],
+    "action": {
+      "name": "play",
+      "duration": 0,
+      "frame": "liefeng_00000",
+      "note": "Native play has no timelines and holds the setup attachment. play2 is the separate death disappearance."
+    },
+    "region": {
+      "bounds": [
+        317,
+        314,
+        134,
+        102
+      ],
+      "offsets": [
+        61,
+        77,
+        256,
+        256
+      ],
+      "rotate": 0
+    },
+    "placement": {
+      "seat": [
+        174,
+        232
+      ],
+      "center": [
+        95,
+        80
+      ],
+      "scale": "min(player.width / 174, player.height / 232)"
+    },
+    "decode": "Decode original ASTC 4x4 KTX as BGRA, crop the unrotated atlas region; preserve RGBA without recoloring.",
+    "output": {
+      "file": "liefeng-static.png",
+      "size": [
+        134,
+        102
+      ],
+      "sha256": "e40bca2a78e1907ec735c66b82d576cfe689b7842c2973d321204a67f5a15496"
+    }
   }
 }

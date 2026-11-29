@@ -3,8 +3,10 @@ import { createPlayerTip } from './playerTip.js';
 const css = `
 .hh-rescue-active .player>.timeai:not(.hh-rescue-progress),.hh-rescue-active .player>.timePhase:not(.hh-rescue-progress),.hh-rescue-active .player>.timerbar,.hh-rescue-active .player>.tipskill,.hh-rescue-active .player>.tipshow:not(.hh-rescue-thinking),.hh-rescue-active #jindutiaopl:not([data-hh-action-timer]){visibility:hidden!important}
 .player>.hh-rescue-thinking{pointer-events:none;transition:none}
-.player>.hh-rescue-help{position:absolute;display:block;left:50%;top:35%;width:112%;height:auto;transform:translate(-50%,-50%);overflow:visible;z-index:97;pointer-events:none;transition:none;animation:none;opacity:1}
-.hh-rescue-help>img{position:static;display:block;width:100%;max-width:none;height:auto;animation:none;transform:none;opacity:1}
+.player>.hh-rescue-help{position:absolute;display:block;left:0;top:0;width:100%;height:100%;overflow:visible;z-index:97;pointer-events:none;transition:none;animation:none;opacity:1}
+.hh-rescue-help>img{position:absolute;display:block;max-width:none;animation:none;transform:translate(-50%,-50%);opacity:1;pointer-events:none;transition:none}
+.hh-rescue-help>.hh-rescue-badge{left:50%;top:35%;width:112%;height:auto;z-index:1}
+.hh-rescue-help>.hh-rescue-scratch{left:54.597701%;top:34.482759%;width:77.011494%;height:43.965517%;object-fit:contain;z-index:0}
 `;
 
 export function createRescuePrompt({ lib, game }, environment = {}) {
@@ -27,8 +29,11 @@ export function createRescuePrompt({ lib, game }, environment = {}) {
 				if (doc?.createElement && dying?.appendChild) {
 					ensureStyle();
 					const node = marker.node = doc.createElement('div'); node.className = 'hh-rescue-help'; node.setAttribute('role', 'img'); node.setAttribute('aria-label', '救我');
-					const image = doc.createElement('img'); image.src = `${lib.assetURL || ''}extension/HH优化/assets/rescue/jiuwo-static.png`; image.alt = ''; image.draggable = false;
-					node.appendChild(image); dying.appendChild(node);
+					const path = `${lib.assetURL || ''}extension/HH优化/assets/rescue/`;
+					const image = doc.createElement('img'); image.className = 'hh-rescue-badge'; image.src = path + 'jiuwo-static.png'; image.alt = ''; image.draggable = false;
+					// Native play holds liefeng_00000 at (seat.width / 2 + 8, seat.height / 2 - 36).
+					const scratch = doc.createElement('img'); scratch.className = 'hh-rescue-scratch'; scratch.src = path + 'liefeng-static.png'; scratch.alt = ''; scratch.draggable = false; scratch.setAttribute('aria-hidden', 'true');
+					node.appendChild(scratch); node.appendChild(image); dying.appendChild(node);
 				}
 			} catch (error) { marker.node?.remove(); marker.node = null; console.warn('[HH优化] 濒死提示显示失败', error); }
 		}
