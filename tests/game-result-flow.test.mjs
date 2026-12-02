@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import vm from 'node:vm';
 import test from 'node:test';
 import { createGameResultEffects, gameResultAssets } from '../src/effects/gameResultEffects.js';
+import { createGameResultFlow } from '../src/ui/gameResultFlow.js';
 import { decodeKillCombo, KillComboRenderer } from '../src/effects/killCombo.js';
 import { spine } from '../src/libs/spine4-core.js';
 import { createMvpSettlement } from '../src/ui/mvpSettlement.js';
@@ -12,6 +13,19 @@ import { domFixture } from './helpers/catalog-dom.mjs';
 
 const root = new URL('../assets/game-result/', import.meta.url), read = name => readFileSync(new URL(name, root));
 const flush = () => new Promise(resolve => setImmediate(resolve));
+
+test('result presentation waits for the last death without delaying native settlement, and reset cancels a queued screen', async () => {
+	const dom = domFixture(), window = new dom.Element('window');
+	let finish, settled = 0;
+	const game = { hhDeathEffects: { waitForFinish: () => new Promise(resolve => { finish = resolve; }) }, playAudio() {}, over() { settled++; } };
+	const flow = createGameResultFlow({ lib: { config: {} }, game, ui: { create: {} }, _status: {} }, {}, {
+		document: dom.document, window, now: () => 0, createEffects: () => ({ start() {}, stop() {} }),
+	});
+	game.over(); assert.equal(settled, 1); assert.equal(flow.show(true), true); assert.equal(flow.active, true);
+	assert.equal(dom.document.querySelectorAll?.('.hh-game-result')?.length || dom.document.body.querySelectorAll('.hh-game-result').length, 0);
+	finish(); await flush(); assert.equal(dom.document.body.querySelectorAll('.hh-game-result').length, 1);
+	flow.reset(); flow.show(false); flow.reset(); finish(); await flush(); assert.equal(flow.active, false); assert.equal(dom.document.body.querySelectorAll('.hh-game-result').length, 0);
+});
 
 test('all original outcome tracks and voices retain source hashes and decode both intro and idle animations', () => {
 	const sources = JSON.parse(read('sources.json'));

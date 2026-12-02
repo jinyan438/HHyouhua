@@ -8,6 +8,7 @@ import { lib, game, ui, get, ai, _status } from "noname";
 import { getDui, getBasePlayerMethods } from "./base.js";
 import { createSourceSkillPopup } from "../../effects/sourceSkillPopup.js";
 import { setupSourceDamageEffects } from "../../effects/sourceDamageEffects.js";
+import { setupSourceDeathEffects } from '../../effects/sourceDeathEffects.js';
 import { activationKind, resolveActivationSkill } from '../../effects/sourceSkillActivation.js';
 
 /**
@@ -242,12 +243,7 @@ export function playerDieAfter() {
 	player.node.dieidentity.style.backgroundImage = `url("${url}")`;
 	image.src = url;
 
-	setTimeout(() => {
-		decadeUI.animation?.playSpine("effect_zhenwang", {
-			parent: player,
-			scale: 0.8,
-		});
-	}, 250);
+	setupSourceDeathEffects({ lib, game, ui }).play(player);
 }
 
 /**

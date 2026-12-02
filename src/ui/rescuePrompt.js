@@ -12,6 +12,7 @@ const css = `
 export function createRescuePrompt({ lib, game }, environment = {}) {
 	const env = { document: globalThis.document, now: () => Date.now(), setTimer: (fn, ms) => setTimeout(fn, ms), clearTimer: id => clearTimeout(id), ...environment };
 	const stack = [], rounds = new Set(), markers = new Map();
+	let scratches = new WeakSet();
 	function ensureStyle() {
 		const doc = env.document;
 		if (!doc?.createElement || doc.getElementById('hh-rescue-prompt-style')) return;
@@ -33,7 +34,7 @@ export function createRescuePrompt({ lib, game }, environment = {}) {
 					const image = doc.createElement('img'); image.className = 'hh-rescue-badge'; image.src = path + 'jiuwo-static.png'; image.alt = ''; image.draggable = false;
 					// Native play holds liefeng_00000 at (seat.width / 2 + 8, seat.height / 2 - 36).
 					const scratch = doc.createElement('img'); scratch.className = 'hh-rescue-scratch'; scratch.src = path + 'liefeng-static.png'; scratch.alt = ''; scratch.draggable = false; scratch.setAttribute('aria-hidden', 'true');
-					node.appendChild(scratch); node.appendChild(image); dying.appendChild(node);
+					node.appendChild(scratch); node.appendChild(image); dying.appendChild(node); scratches.add(dying);
 				}
 			} catch (error) { marker.node?.remove(); marker.node = null; console.warn('[HH优化] 濒死提示显示失败', error); }
 		}
@@ -93,7 +94,7 @@ export function createRescuePrompt({ lib, game }, environment = {}) {
 		});
 		return token;
 	}
-	const clear = () => { for (const token of [...stack].reverse()) end(token); for (const token of rounds) endRound(token); };
+	const clear = () => { for (const token of [...stack].reverse()) end(token); for (const token of rounds) endRound(token); scratches = new WeakSet(); };
 	lib.onover?.push(clear);
-	return { begin, end, beginRound, endRound, clear, get active() { return !!stack[stack.length - 1]?.node; }, get current() { return stack[stack.length - 1] || null; } };
+	return { begin, end, beginRound, endRound, clear, hasScratch: player => scratches.has(player), get active() { return !!stack[stack.length - 1]?.node; }, get current() { return stack[stack.length - 1] || null; } };
 }

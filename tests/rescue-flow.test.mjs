@@ -239,6 +239,9 @@ test('the original red rescue marker stays on the dying portrait while the askin
 	const second = h.prompt.begin(h.player(), dying); h.prompt.end(second);
 	assert.equal(dying.children[0], marker);
 	h.prompt.endRound(round); assert.equal(dying.children.length, 0);
+	assert.equal(h.prompt.hasScratch(dying), true);
+	assert.equal(h.prompt.hasScratch(h.player()), false);
+	h.prompt.clear(); assert.equal(h.prompt.hasScratch(dying), false);
 });
 
 test('nested rescue rounds reuse a dying marker and independently clean up different dying portraits', () => {

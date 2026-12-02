@@ -3,9 +3,10 @@ import { createGameResultEffects, gameResultAssets } from '../effects/gameResult
 export function createGameResultFlow({ lib, game, ui, _status }, options, environment = {}) {
 	const env = { document: globalThis.document, window: globalThis.window, now: () => performance.now(),
 		createEffects: createGameResultEffects, ...environment };
-	let session, processed = false;
+	let session, pending, processed = false;
 	const path = `${lib.assetURL || ''}extension/HH优化/assets/game-result/`;
 	function stop() {
+		pending = null;
 		if (!session) return;
 		const current = session; session = null;
 		current.effects?.stop(); current.audio?.pause?.(); current.audio?.remove?.();
@@ -14,6 +15,15 @@ export function createGameResultFlow({ lib, game, ui, _status }, options, enviro
 	function show(value) {
 		if (processed) return false;
 		processed = true;
+		const finished = game.hhDeathEffects?.waitForFinish?.();
+		if (finished) {
+			const ticket = pending = {};
+			Promise.resolve(finished).then(() => { if (pending === ticket) { pending = null; present(value); } });
+			return true;
+		}
+		return present(value);
+	}
+	function present(value) {
 		const outcome = value === true ? 'win' : value === false ? 'lose' : 'tie', metadata = gameResultAssets[outcome];
 		const root = env.document.createElement('div'); root.className = `hh-mvp-screen hh-game-result hh-result-${outcome}`;
 		root.setAttribute('role', 'dialog'); root.setAttribute('aria-modal', 'true'); root.setAttribute('aria-label', metadata.label); root.tabIndex = -1;
@@ -83,5 +93,5 @@ export function createGameResultFlow({ lib, game, ui, _status }, options, enviro
 			if (processed) { ui.restart?.hide?.(); ui.continue_game?.hide?.(); }
 		}
 	};
-	return { show, stop, get active() { return !!session; }, reset() { stop(); processed = false; } };
+	return { show, stop, get active() { return !!session || !!pending; }, reset() { stop(); processed = false; } };
 }

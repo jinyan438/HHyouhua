@@ -19,6 +19,7 @@ import { drawLine } from "./line.js";
 import { playKillEffect } from "./kill.js";
 import { playSkillEffect } from "./skill.js";
 import { setupActivationReplay } from './sourceSkillActivation.js';
+import { setupSourceDeathEffects } from './sourceDeathEffects.js';
 import { setupCardGhost, addGhostTrail, setGhostEffectEnabled } from "./cardGhost.js";
 
 /**
@@ -46,4 +47,5 @@ export function setupEffects() {
 
 	setupCardGhost();
 	setupActivationReplay({ game });
+	setupSourceDeathEffects({ lib, game, ui });
 }
