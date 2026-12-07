@@ -1,6 +1,7 @@
 // 2025 WuGuFengDengWindow (mSs), ChooseCardWindow / WatchCardWindow (tEs / ySs),
 // SelectTurnCardWindow (USs), and MultipleChoiceWindow (VSs / BSs).
 import { NATIVE_CARD, WIN_STYLES, stripHtml, computeSkillWindowMetrics, resolveSkillWindowTitle, resolveSkillWindowDesc, resolveSkillWindowPlayerName, createAreaTitleNode, createGeneralBadgeNode, resolveVCardBarKey, applySkillWindowMetricsToElement, scaleCardNode, mountSkillWindowChrome, syncShowButtonMetrics, unmountSkillWindowChrome } from "./sourceSkillWindowCore.js";
+import { suspendSourceRevealCards } from "./sourceReveal.js";
 
 const states = new WeakMap();
 
@@ -290,6 +291,16 @@ export function decorateSourceGeneralDialog(dialog, event, context = {}) {
 	if (!doc || !view) return false;
 
 	dialog.classList.add("hh-skill2025-general-dialog", `is-${spec.kind}`);
+	const choosesTargets = typeof event?.filterTarget === "function" && event?.dialog === dialog;
+	const hadCanHidden = event && Object.hasOwn(event, "canHidden");
+	const nativeCanHidden = event?.canHidden;
+	if (choosesTargets) {
+		dialog.classList.add("hh-skill2025-target-dialog");
+		// The 2025 header owns visibility; native chooseButtonTarget adds its
+		// separate control after dialog.open returns.
+		if (event.name === "chooseButtonTarget") event.canHidden = false;
+	}
+	const revealVisibility = spec.kind === "cards" ? suspendSourceRevealCards(ui?.arena, spec.allBtns.map(button => button.link)) : null;
 	const title = resolveSkillWindowTitle(event, dialog, { get, lib });
 	const desc = resolveSkillWindowDesc(event, dialog, { get, lib, game, isSelf: true });
 	const chrome = mountSkillWindowChrome(dialog, {
@@ -538,6 +549,7 @@ export function decorateSourceGeneralDialog(dialog, event, context = {}) {
 			currentUnit = metrics.unit;
 			applySkillWindowMetricsToElement(dialog, metrics, showEx);
 			syncShowButtonMetrics(dialog, metrics);
+			if (choosesTargets) dialog.style.setProperty("--hh-sw-choice-width", `${Math.round(Math.min(arenaW - 16, Math.max(420, designRowW + 100) * currentUnit))}px`);
 
 			for (const g of spec.buttonGroups) {
 				Object.assign(g.container.style, {
@@ -630,8 +642,15 @@ export function decorateSourceGeneralDialog(dialog, event, context = {}) {
 			mutation.disconnect();
 			resize?.disconnect();
 			view.removeEventListener("resize", layout);
+			revealVisibility?.dispose();
+			if (choosesTargets && event.name === "chooseButtonTarget" && event.canHidden === false) {
+				if (hadCanHidden) event.canHidden = nativeCanHidden;
+				else delete event.canHidden;
+			}
 			unmountSkillWindowChrome(dialog);
-			dialog.classList.remove("hh-skill2025-general-dialog", `is-${spec.kind}`, "is-scrollable-cards");
+			dialog.classList.remove("hh-skill2025-general-dialog", `is-${spec.kind}`, "is-scrollable-cards", "hh-skill2025-target-dialog");
+			if (typeof dialog.style.removeProperty === "function") dialog.style.removeProperty("--hh-sw-choice-width");
+			else delete dialog.style["--hh-sw-choice-width"];
 		},
 	});
 	return true;

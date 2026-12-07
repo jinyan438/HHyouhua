@@ -363,7 +363,49 @@ test("Yicheng keeps 5+7 swap slots, separates changing point totals, and conceal
 	assert.ok(clones.every(node => !node.parentNode));
 });
 
+test("card-and-target windows retain native selection limits, suppress duplicate reveals, and restore native visibility flags", async () => {
+	const env = createTestBrowserEnv();
+	const cards = [{ name: "sha" }, { name: "shan" }];
+	const after = [];
+	const owner = { name: "olchenglie", insertAfter(fn) { after.push(fn); } };
+	const context = { ui: { arena: env.arena }, lib: { config: { animation: false }, skill: { olchenglie: {} } }, game: {}, _status: {}, get: { position: () => "c", owner: () => null, translation: id => id === "olchenglie" ? "骋烈" : id } };
+	const reveal = env.makeDialog();
+	reveal.buttons = cards.map(card => env.makeCardButton(card));
+	reveal.content.append(...reveal.buttons);
+	assert.equal(decorateSourceRevealDialog(reveal, { name: "showCards", cards, parent: owner }, context), true);
+	const clones = reveal.buttons.slice();
+	for (const hasNativeFlag of [true, false]) {
+		const dialog = env.makeDialog();
+		const wrap = env.document.createElement("div");
+		wrap.className = "buttons";
+		dialog.buttons = cards.map(card => env.makeCardButton(card));
+		wrap.append(...dialog.buttons);
+		dialog.content.appendChild(wrap);
+		const filterTarget = () => true;
+		const event = { name: "chooseButtonTarget", dialog, filterTarget, selectButton: 1, selectTarget: 1, forced: true };
+		if (hasNativeFlag) event.canHidden = true;
+		assert.equal(decorateSourceGeneralDialog(dialog, event, context), true);
+		assert.ok(dialog.classList.contains("hh-skill2025-target-dialog"));
+		assert.equal(event.canHidden, false);
+		assert.equal(event.selectButton, 1);
+		assert.equal(event.selectTarget, 1);
+		assert.equal(event.filterTarget, filterTarget);
+		assert.equal(event.forced, true);
+		assert.ok(parseFloat(dialog.style["--hh-sw-choice-width"]) < env.arena.clientWidth);
+		assert.ok(clones.every(node => node.classList.contains("hh-source-reveal-suspended")));
+		getSkillWindowChrome(dialog).setCollapsed(true);
+		assert.ok(clones.every(node => node.style.visibility === "hidden"));
+		closeSourceGeneralDialog(dialog);
+		assert.equal(event.canHidden, hasNativeFlag ? true : undefined);
+		assert.equal(Object.hasOwn(event, "canHidden"), hasNativeFlag);
+		assert.ok(clones.every(node => node.style.visibility === "" && !node.classList.contains("hh-source-reveal-suspended")));
+	}
+	await after[0]();
+});
+
 test("move area labels preserve all native comparison signs outside the vertical pill", () => {
+	assert.deepEqual(getSourceMoveAreaLabel("〖骋烈〗展示"), { label: "展示", detail: "" });
+	assert.deepEqual(getSourceMoveAreaLabel("你的手牌"), { label: "手牌", detail: "" });
 	for (const sign of ["<", "=", ">"] ) {
 		assert.deepEqual(getSourceMoveAreaLabel(`牌堆顶（现22${sign}原30）`), { label: "牌堆顶", detail: `现22 ${sign} 原30` });
 	}

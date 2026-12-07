@@ -21,3 +21,14 @@
 	opacity: 1;
 	white-space: nowrap;
 }
+
+#arena.decadeUI > .card.hh-source-reveal-card.hh-source-reveal-suspended,
+#arena.decadeUI > .card.hh-source-reveal-card.hh-source-reveal-suspended * {
+	visibility: hidden !important;
+	pointer-events: none !important;
+	transition: none !important;
+}
+
+#arena.decadeUI > .card.hh-source-reveal-card.hh-source-reveal-suspended {
+	opacity: 0 !important;
+}

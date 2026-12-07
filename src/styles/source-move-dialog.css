@@ -63,6 +63,14 @@
 	z-index: 0;
 }
 
+/* Choosing a card and a field target keeps the native player hit areas open. */
+.hh-skill2025-target-dialog .hh-skill2025-bg {
+	left: 50%;
+	width: var(--hh-sw-choice-width, min(760px, 100%));
+	transform: translateX(-50%);
+	pointer-events: none;
+}
+
 .hh-skill2025-bg-half {
 	position: absolute;
 	top: 0;

@@ -188,7 +188,8 @@ function isSwapOnlyMove(event, groups) {
 export function getSourceMoveAreaLabel(value) {
 	const clean = stripHtml(value);
 	const match = clean.match(/^([^（(]+)[（(](.*)[）)]$/);
-	return match ? { label: match[1].trim(), detail: match[2].replace(/\s*([<>=])\s*/g, " $1 ").trim() } : { label: clean, detail: "" };
+	const label = (match ? match[1].trim() : clean).replace(/^[〖【][^〗】]+[〗】](?=展示)/, "").replace(/^你的手牌$/, "手牌");
+	return { label, detail: match ? match[2].replace(/\s*([<>=])\s*/g, " $1 ").trim() : "" };
 }
 
 export function decorateSourceMoveDialog(dialog, event, context = {}) {

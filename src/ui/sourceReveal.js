@@ -43,7 +43,9 @@ function getBoard({ ui, lib, game }) {
 	const showCurrent = () => {
 		for (const session of sessions.values()) for (const item of session.items) {
 			const covered = [...suspended.values()].some(cards => cards.has(item.card));
-			item.node.style.visibility = session === current() && !covered ? '' : 'hidden';
+			const hidden = session !== current() || covered;
+			item.node.style.visibility = hidden ? 'hidden' : '';
+			if (item.node.classList.contains('hh-source-reveal-suspended') !== hidden) item.node.classList.toggle('hh-source-reveal-suspended', hidden);
 		}
 	};
 	function layout(session, animate = true) {
@@ -82,6 +84,8 @@ function getBoard({ ui, lib, game }) {
 		for (const item of session.items) {
 			item.motion?.cancel();
 			item.node.remove();
+			item.node.classList.remove('hh-source-reveal-suspended');
+			item.node.style.visibility = '';
 			item.node.fixed = item.fixed;
 		}
 		showCurrent();
