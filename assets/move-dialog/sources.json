@@ -1672,8 +1672,8 @@
     {
       "file": "avatar-border.png",
       "source": "res/assets/Common/baseUI1.png",
-      "bytes": 7251,
-      "sha256": "34c9cdcb481f1377aaf847270d486571b2313827f3a9990467a33acbcef08dc6",
+      "bytes": 7121,
+      "sha256": "b389833daffeeb21d47214a645aa927dd84b3c32126420fe8037f96d86626364",
       "size": [
         106,
         106
@@ -1719,6 +1719,32 @@
         1024
       ],
       "crc": "f49246c1"
+    },
+    {
+      "file": "avatar-name-bg.png",
+      "source": "res/assets/Common/baseUI1.png",
+      "bytes": 86,
+      "sha256": "8cce60052e08828a3bafc5a74665510101e25ccfd1544950762385a0c94ce9dc",
+      "size": [
+        16,
+        16
+      ],
+      "atlas": "res/assets/Common/baseUI1.atlas",
+      "sourceFrame": "window_white.png",
+      "sourceRect": [
+        1206,
+        1008,
+        16,
+        16
+      ],
+      "sourceSize": [
+        16,
+        16
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
     }
   ],
   "derived": [
@@ -1802,5 +1828,45 @@
       "bytes": 12331,
       "sha256": "c72492d61258eeff90f43c3c36d6c3c599422ddbfe32d70553fc17be4a9d5354"
     }
-  ]
+  ],
+  "generalBadge": {
+    "logic": "Pki.createChild / wns.refreshData / Rns.SetChangeLabel",
+    "clientMetadata": {
+      "path": "E:/AI/sanguosha/sanguosha2/work/main.js",
+      "bytes": 23787998,
+      "modifiedUtc": "2026-10-14T08:54:20.239047+00:00"
+    },
+    "packageMetadata": {
+      "path": "E:/AI/sanguosha/sanguosha2/yoka.game_g_android_4.0.2.apk",
+      "bytes": 2139158890,
+      "modifiedUtc": "2026-10-14T08:27:50.934834+00:00"
+    },
+    "atlasEntry": "assets/cache/https.__web.sanguosha.com_220_sgsolApp/71445296",
+    "imageEntry": "assets/cache/https.__web.sanguosha.com_220_sgsolApp/8723e84d",
+    "size": [
+      106,
+      106
+    ],
+    "portrait": [
+      4,
+      4,
+      98,
+      97
+    ],
+    "nameBackground": [
+      4,
+      74,
+      98,
+      28
+    ],
+    "nameText": [
+      -50,
+      72,
+      207,
+      32
+    ],
+    "fontSize": 28,
+    "claimedScale": 0.75,
+    "portraitCrop": "cover; center 20% (same as Happy Versus hh-versus-portrait)"
+  }
 }

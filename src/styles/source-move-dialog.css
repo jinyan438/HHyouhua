@@ -458,11 +458,11 @@
 /* ---------- 6. General Avatar Badge (wns) for Wugu & PinDian ---------- */
 .hh-skill2025-gen-badge {
 	position: absolute;
-	width: 104px;
-	height: 104px;
+	width: 106px;
+	height: 106px;
 	box-sizing: border-box;
 	border-radius: 6px;
-	overflow: hidden;
+	overflow: visible;
 	pointer-events: none;
 	z-index: 20;
 }
@@ -476,35 +476,51 @@
 
 .hh-skill2025-gen-head {
 	position: absolute;
-	inset: 3px;
+	left: 4px;
+	top: 4px;
+	width: 98px;
+	height: 97px;
 	background-size: cover;
-	background-position: center top;
+	background-position: center 20%;
 	background-repeat: no-repeat;
-	border-radius: 4px;
+	border-radius: 2px;
+	z-index: 1;
+}
+
+.hh-skill2025-gen-namebg {
+	position: absolute;
+	left: 4px;
+	top: 74px;
+	width: 98px;
+	height: 28px;
+	-webkit-mask: url("../../assets/move-dialog/avatar-name-bg.png") center / 100% 100% no-repeat;
+	mask: url("../../assets/move-dialog/avatar-name-bg.png") center / 100% 100% no-repeat;
+	z-index: 2;
 }
 
 .hh-skill2025-gen-namebar {
 	position: absolute;
-	left: 3px;
-	right: 3px;
-	bottom: 3px;
-	height: 24px;
-	line-height: 24px;
+	left: -50px;
+	top: 72px;
+	width: 207px;
+	height: 32px;
+	line-height: 32px;
 	font-family: "FZLBGBK", "shousha", serif;
-	font-size: 16px;
-	color: #f6ead4;
+	font-size: 28px;
+	color: #fff;
 	text-align: center;
 	text-shadow: 0 1px 2px #000;
 	white-space: nowrap;
-	overflow: hidden;
-	text-overflow: ellipsis;
-	padding: 0 3px;
+	-webkit-text-stroke: 0.5px var(--hh-sw-name-stroke, #a8a5a5);
+	paint-order: stroke fill;
+	z-index: 3;
 }
 
 .hh-skill2025-gen-frame {
 	position: absolute;
 	inset: 0;
 	background: url("../../assets/move-dialog/avatar-border.png") center / 100% 100% no-repeat;
+	z-index: 0;
 }
 
 /* ---------- 7. Move / Guanxing Dialog ($Ss / MRs) ---------- */
@@ -608,6 +624,7 @@
 
 .hh-skill2025-wugu-dialog .hh-wugu-buttons > .button > .cardsetion {
 	display: none !important;
+	visibility: hidden !important;
 }
 
 /* ---------- 10. General Card / VCard-Bar / Option Dialogs ---------- */

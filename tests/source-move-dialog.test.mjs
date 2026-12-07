@@ -8,6 +8,8 @@ import {
 	NATIVE_CARD,
 	computeSkillWindowMetrics,
 	getSkillWindowChrome,
+	createGeneralBadgeNode,
+	resolveSkillWindowPlayerName,
 } from "../src/ui/sourceSkillWindowCore.js";
 import {
 	getSourceMoveLayout,
@@ -212,7 +214,9 @@ test("all extracted Laya 2025 textures and derived files match SHA-256 and PNG d
 	const config = JSON.parse(fs.readFileSync(new URL("sources.json", root), "utf8"));
 	assert.ok(config.files.length >= 60);
 	for (const record of [...config.files, ...config.derived]) {
-		const bytes = fs.readFileSync(new URL(record.file, root));
+		const filename = new URL(record.file, root);
+		assert.ok(fs.statSync(filename).size < 10485760, `Large resource hashing prohibited: ${record.file}`);
+		const bytes = fs.readFileSync(filename);
 		assert.equal(createHash("sha256").update(bytes).digest("hex"), record.sha256, `SHA mismatch for ${record.file}`);
 		if (record.file.endsWith(".png") && Array.isArray(record.size)) {
 			assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], record.size, `Size mismatch for ${record.file}`);
@@ -543,6 +547,34 @@ test("SwapCardWindow (moveCard) builds two-seat 8-slot board and animates select
 	closeSourceZoneDialog(dialog);
 });
 
+test("general badges use string character names, visible portrait crops and an independent country strip above their frame", () => {
+	const env = createTestBrowserEnv();
+	const player = { name: "caocao", name1: "caocao", group: "wei", node: { avatar: { style: { backgroundImage: 'url("custom-caocao.webp")' } } } };
+	const get = { slimNameHorizontal(id) { assert.equal(typeof id, "string"); return id === "caocao" ? "<span>界</span>曹操" : ""; } };
+	const badge = createGeneralBadgeNode(env.document, player, { get });
+	assert.deepEqual(badge.children.map(node => node.className), ["hh-skill2025-gen-frame", "hh-skill2025-gen-head", "hh-skill2025-gen-namebg", "hh-skill2025-gen-namebar"]);
+	assert.equal(badge.querySelector(".hh-skill2025-gen-head").style.backgroundImage, 'url("custom-caocao.webp")');
+	assert.equal(badge.querySelector(".hh-skill2025-gen-head").style.backgroundPosition, "center 20%");
+	assert.equal(badge.querySelector(".hh-skill2025-gen-namebar").textContent, "界曹操");
+	assert.equal(badge.querySelector(".hh-skill2025-gen-namebg").style.backgroundColor, "#1A466FCC");
+});
+
+test("badge portraits use the shown vice general and native background resolver without revealing a hidden identity", () => {
+	const env = createTestBrowserEnv();
+	const lib = { translate: { liubei: "刘备", unknown: "未知", custom_alias: "别名武将" } };
+	const player = { name: "liubei", name1: "caocao", name2: "liubei", group: "shu", node: { avatar: { style: { backgroundImage: 'url("secret-caocao.jpg")' } }, avatar2: { style: { backgroundImage: 'url("shown-liubei.jpg")' } } } };
+	const shown = createGeneralBadgeNode(env.document, player, { lib });
+	assert.equal(shown.querySelector(".hh-skill2025-gen-head").style.backgroundImage, 'url("shown-liubei.jpg")');
+	assert.equal(shown.querySelector(".hh-skill2025-gen-namebar").textContent, "刘备");
+	const hidden = createGeneralBadgeNode(env.document, { ...player, name: "unknown" }, { lib });
+	assert.equal(hidden.querySelector(".hh-skill2025-gen-head").portraitId, "unknown");
+	assert.equal(hidden.querySelector(".hh-skill2025-gen-head").style.backgroundImage, undefined);
+	assert.equal(hidden.querySelector(".hh-skill2025-gen-namebar").textContent, "未知");
+	const alias = createGeneralBadgeNode(env.document, { name: "custom_alias" }, { lib });
+	assert.equal(alias.querySelector(".hh-skill2025-gen-head").portraitId, "custom_alias");
+	assert.equal(resolveSkillWindowPlayerName({ name: "liubei" }, { lib }), "刘备");
+});
+
 test("WuGuFengDengWindow uses 4-column grid, keeps claimed cards in place, and attaches general avatar badge", () => {
 	const env = createTestBrowserEnv(1650, 750);
 	const dialog = env.makeDialog();
@@ -579,6 +611,25 @@ test("WuGuFengDengWindow uses 4-column grid, keeps claimed cards in place, and a
 	const badge = btns[0].querySelector(".hh-skill2025-gen-badge");
 	assert.ok(badge);
 	assert.equal(badge.querySelector(".hh-skill2025-gen-namebar").textContent, "刘备");
+	// A later skin/name update must replace the badge once, without observer churn.
+	chooser._tempTranslate = "昭烈帝";
+	chooser.node = { avatar: { style: { backgroundImage: 'url("skin/liubei.jpg")' } } };
+	env.notifyMutations(dialog.content);
+	const refreshed = btns[0].querySelector(".hh-skill2025-gen-badge");
+	assert.notEqual(refreshed, badge);
+	assert.equal(refreshed.querySelector(".hh-skill2025-gen-namebar").textContent, "昭烈帝");
+	assert.equal(refreshed.querySelector(".hh-skill2025-gen-head").style.backgroundImage, 'url("skin/liubei.jpg")');
+	env.notifyMutations(dialog.content);
+	assert.equal(btns[0].querySelector(".hh-skill2025-gen-badge"), refreshed);
+
+	// Native rich labels include the seat when two players share a general name.
+	chooser.getName = rich => rich ? "<span>刘备[一]</span>" : "刘备";
+	const duplicate = { name: "liubei", group: "wei", label: "刘备", getName: rich => rich ? "<span>刘备[二]</span>" : "刘备" };
+	game.players.push(duplicate);
+	setion.textContent = "刘备[二]";
+	env.notifyMutations(dialog.content);
+	assert.equal(btns[0].querySelector(".hh-skill2025-gen-namebg").style.backgroundColor, "#1A466FCC");
+	assert.equal(btns[0].querySelectorAll(".hh-skill2025-gen-badge").length, 1);
 
 	closeSourceGeneralDialog(dialog);
 });

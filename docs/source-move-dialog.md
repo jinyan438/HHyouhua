@@ -15,7 +15,7 @@
   - `card-slot.png`（`qLt`）：暗纹空牌槽（带居中水印文字 `#A28168`）。
   - `card-back.png`（`EmptyCard_png` `126×174`）：暗置手牌与 AI 观星排列时的原版“三国杀”牌背。
   - `card-selected-frame.png` + `card-selected-check.png` + `card-mask.png`：原版弹窗卡牌外发光选框、居中对勾与不可选/已选走压暗遮罩。
-  - `avatar-border.png`（`wns`）：五谷丰登选牌归属与拼点槽位上的武将头像及势力色条徽章。
+  - `avatar-border.png`（`shopitem_border_0`）与 `avatar-name-bg.png`（`window_white`）：`Pki / wns` 共用小头像边框与势力名条底图，供五谷丰登选牌归属及拼点槽位使用。
   - `option-normal.png` / `option-select.png` / `option-disable.png` / `option-lock.png`：多选及分支文本项底图与锁定图标。
   - `vcard-bars/*.png`（30 张 `C_*_Nor.png`）：虚拟牌名转化横条。
   - `pindian-result/FX_eff_yingmeiying.{skel,atlas.txt,png}`：拼点胜负 Spine 4 骨骼动画（`play` 为拼点赢，`play2` 为拼点没赢）。
@@ -50,3 +50,13 @@
 动态牌区名称拆为竖排“牌堆顶”和上方横排的原生点数比较（如“现33 < 原41”），随原生交换结果更新。排序窗口展开时临时隐藏相同卡牌的中央展示副本，收起或关闭时恢复，保留 `card.clone` 供后续获得牌动画使用。AI 排列同样遵守区域容量，已公开的牌保持明置，未公开的手牌仍用牌背。
 
 复现与截图：`artifacts/hh-yicheng-dialog-20261207/`。浏览器验证调用原版 `olyicheng.content` 创建列表、过滤条件和点数回调，再通过原生拖拽交换卡牌。
+
+### 五谷丰登与拼点小头像
+
+按原版 `Pki.createChild / wns.refreshData / Rns.SetChangeLabel` 的绘制顺序放置底框、头像、势力底条和横排武将名，避免不透明底框盖住内容。组件为 `106×106`，头像位于 `(4,4,98,97)`，名条位于 `(4,74,98,28)`；五谷丰登归属标记缩放为 `0.75`。底条颜色及文字描边采用原版势力配色。
+
+头像沿用玩家当前皮肤；未取得背景时交给原生角色图片解析器，兼容别名、扩展和数据库图片。裁剪与欢乐对决选将界面一致，使用 `cover / center 20%`。武将名使用角色 ID 的横排简称；国战暗将保持匿名，已亮副将使用对应头像。归属解析保留原生重名座位标记，后续名字或皮肤变化可刷新徽章。
+
+`tools/import-general-badges.py` 仅从原 APK 中读取经大小检查的图集条目，提取上述两张小图片；原 APK 和客户端脚本仅记录路径、大小、修改时间。禁止对大于或等于 10 MiB 的文件计算内容哈希。复现与截图保存在 `artifacts/hh-general-badges-20261207/`。
+
+本次回归 712 项通过、0 项失败；整份原版脚本的旧哈希检查因 10 MiB 限制跳过，其余手牌逻辑对照继续执行。真实游戏验证覆盖桌面全系列弹窗，以及 `1280×583`、`390×844`、`844×390` 下的五谷丰登和拼点，共 20 个场景。

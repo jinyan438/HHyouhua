@@ -1,6 +1,6 @@
 // 2025 WuGuFengDengWindow (mSs), ChooseCardWindow / WatchCardWindow (tEs / ySs),
 // SelectTurnCardWindow (USs), and MultipleChoiceWindow (VSs / BSs).
-import { NATIVE_CARD, WIN_STYLES, stripHtml, computeSkillWindowMetrics, resolveSkillWindowTitle, resolveSkillWindowDesc, createAreaTitleNode, createGeneralBadgeNode, resolveVCardBarKey, applySkillWindowMetricsToElement, scaleCardNode, mountSkillWindowChrome, syncShowButtonMetrics, unmountSkillWindowChrome } from "./sourceSkillWindowCore.js";
+import { NATIVE_CARD, WIN_STYLES, stripHtml, computeSkillWindowMetrics, resolveSkillWindowTitle, resolveSkillWindowDesc, resolveSkillWindowPlayerName, createAreaTitleNode, createGeneralBadgeNode, resolveVCardBarKey, applySkillWindowMetricsToElement, scaleCardNode, mountSkillWindowChrome, syncShowButtonMetrics, unmountSkillWindowChrome } from "./sourceSkillWindowCore.js";
 
 const states = new WeakMap();
 
@@ -46,11 +46,14 @@ function findPlayerByCardsetionText(rawText, { game, get } = {}) {
 	const clean = stripHtml(rawText);
 	if (!clean || !Array.isArray(game?.players)) return null;
 	const pool = [...(game.players || []), ...(game.dead || [])];
+	const dialogMatch = pool.find(player => stripHtml(player.getName?.(true) || "") === clean);
+	if (dialogMatch) return dialogMatch;
+	const matches = [];
 	for (const p of pool) {
-		const names = [stripHtml(p.getName?.(true) || ""), stripHtml(get?.slimName?.(p) || ""), stripHtml(get?.translation?.(p) || "")].filter(Boolean);
-		if (names.some(n => n === clean || clean.includes(n))) return p;
+		const names = [stripHtml(p.getName?.(true) || ""), resolveSkillWindowPlayerName(p, { get }), stripHtml(get?.translation?.(p) || "")].filter(Boolean);
+		if (names.some(n => n === clean || clean.includes(n))) matches.push(p);
 	}
-	return null;
+	return matches.length === 1 ? matches[0] : null;
 }
 
 export function decorateSourceWuguDialog(dialog, event, context = {}) {
@@ -84,7 +87,7 @@ export function decorateSourceWuguDialog(dialog, event, context = {}) {
 	buttonsWrap.classList.add("hh-wugu-buttons");
 
 	let currentUnit = 1;
-	const badgedButtons = new WeakSet();
+	const badgeStates = new WeakMap();
 
 	const syncClaimedAndDesc = () => {
 		const activeEv = _status?.event;
@@ -94,7 +97,7 @@ export function decorateSourceWuguDialog(dialog, event, context = {}) {
 			if (chooser === game?.me && !_status?.auto) {
 				desc = "请选择一张卡牌";
 			} else {
-				const name = stripHtml(get?.slimName?.(chooser) || get?.translation?.(chooser) || "");
+				const name = resolveSkillWindowPlayerName(chooser, { lib, get });
 				if (name) desc = `等待${name}选择卡牌`;
 			}
 		}
@@ -106,14 +109,18 @@ export function decorateSourceWuguDialog(dialog, event, context = {}) {
 			scaleCardNode(btn, currentUnit);
 			const setion = btn.querySelector?.(".cardsetion");
 			const removedFromPool = Array.isArray(dialog.buttons) && !dialog.buttons.includes(btn);
-			if ((setion || removedFromPool) && !badgedButtons.has(btn)) {
-				badgedButtons.add(btn);
-				btn.classList.add("hh-skill2025-claimed");
+			if (setion || removedFromPool) {
+				if (!btn.classList.contains("hh-skill2025-claimed")) btn.classList.add("hh-skill2025-claimed");
 				const claimer = findPlayerByCardsetionText(setion?.textContent || "", { game, get }) || activeEv?.target || activeEv?.player || null;
 				if (claimer) {
+					const signature = [claimer.name, claimer.name1, claimer.name2, claimer.group, resolveSkillWindowPlayerName(claimer, { lib, get }), claimer.node?.avatar?.style?.backgroundImage, claimer.node?.avatar2?.style?.backgroundImage].join("|");
+					const previous = badgeStates.get(btn);
+					if (previous?.player === claimer && previous.signature === signature) continue;
+					previous?.badge.remove();
 					const badge = createGeneralBadgeNode(doc, claimer, { lib, get });
 					badge.classList.add("is-card-claimer");
 					btn.appendChild(badge);
+					badgeStates.set(btn, { badge, player: claimer, signature });
 				}
 			}
 		}

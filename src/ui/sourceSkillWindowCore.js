@@ -215,7 +215,7 @@ export function resolveSkillWindowTitle(event, dialog, { get, lib } = {}) {
 
 export function resolveSkillWindowDesc(event, dialog, { get, lib, game, isSelf = true } = {}) {
 	if (dialog?.dataset?.hhWindowDesc !== undefined) return dialog.dataset.hhWindowDesc;
-	const playerName = player => stripHtml(get?.slimName?.(player) || get?.translation?.(player) || player?.name || "");
+	const playerName = player => resolveSkillWindowPlayerName(player, { lib, get });
 	if (!isSelf && event?.player) {
 		const actor = playerName(event.player);
 		if (event.name === "chooseToMove" || event.name === "chooseToMove_new") {
@@ -276,14 +276,32 @@ export function createCardSlotNode(doc, label = "", extraClass = "") {
 }
 
 export function resolvePlayerAvatarUrl(player, { lib } = {}) {
-	const avatarNode = player?.node?.avatar;
+	const { character, avatar: avatarNode } = getGeneralBadgeSubject(player);
 	const bg = avatarNode?.style?.backgroundImage;
 	if (bg && bg !== "none") return bg;
-	const charName = player?.name1 || player?.name;
-	if (charName && lib?.assetURL !== undefined) {
-		return `url("${lib.assetURL}image/character/${charName}.jpg")`;
+	if (character && lib?.assetURL !== undefined) {
+		return `url("${lib.assetURL}image/character/${character}.jpg")`;
 	}
 	return "";
+}
+
+function getGeneralBadgeSubject(player) {
+	const publicName = typeof player?.name === "string" ? player.name : "";
+	if (/^unknown(?:\d+)?$/.test(publicName)) return { character: publicName, avatar: null };
+	const character = publicName || player?.name1 || player?.name2 || "";
+	const avatar = character === player?.name2 && character !== player?.name1 ? player?.node?.avatar2 : player?.node?.avatar;
+	return { character, avatar };
+}
+
+export function resolveSkillWindowPlayerName(player, { lib, get } = {}) {
+	if (!player) return "";
+	if (player._tempTranslate) return stripHtml(player._tempTranslate);
+	const { character } = getGeneralBadgeSubject(player);
+	if (character) {
+		const name = stripHtml(get?.slimNameHorizontal?.(character) || get?.slimName?.(character) || lib?.translate?.[`${character}_ab`] || lib?.translate?.[character] || get?.translation?.(character));
+		if (name && name !== character) return name;
+	}
+	return stripHtml(player.getName?.() || player.label || get?.translation?.(player) || character);
 }
 
 export function createGeneralBadgeNode(doc, player, { lib, get, stateText = "" } = {}) {
@@ -293,14 +311,28 @@ export function createGeneralBadgeNode(doc, player, { lib, get, stateText = "" }
 	frame.className = "hh-skill2025-gen-frame";
 	const head = doc.createElement("div");
 	head.className = "hh-skill2025-gen-head";
-	const avatarBg = resolvePlayerAvatarUrl(player, { lib });
-	if (avatarBg) head.style.backgroundImage = avatarBg;
+	const { character, avatar } = getGeneralBadgeSubject(player);
+	if (avatar?.style?.backgroundImage && avatar.style.backgroundImage !== "none") {
+		head.style.backgroundImage = avatar.style.backgroundImage;
+	} else if (character && typeof head.setBackground === "function") {
+		// The native resolver also handles skins, aliases, extensions and DB images.
+		head.setBackground(character, "character");
+	} else {
+		const avatarBg = resolvePlayerAvatarUrl(player, { lib });
+		if (avatarBg) head.style.backgroundImage = avatarBg;
+	}
+	head.style.backgroundSize = "cover";
+	head.style.backgroundPosition = "center 20%";
+	const nameBg = doc.createElement("div");
+	nameBg.className = "hh-skill2025-gen-namebg";
 	const nameBar = doc.createElement("div");
 	nameBar.className = "hh-skill2025-gen-namebar";
 	const group = player?.group || "qun";
-	nameBar.style.backgroundColor = COUNTRY_BAR_COLORS[group] || COUNTRY_BAR_COLORS.qun;
-	nameBar.textContent = stripHtml(get?.slimName?.(player) || get?.translation?.(player) || player?.name || "");
-	badge.append(head, nameBar, frame);
+	nameBg.style.backgroundColor = COUNTRY_BAR_COLORS[group] || COUNTRY_BAR_COLORS.qun;
+	nameBar.textContent = resolveSkillWindowPlayerName(player, { lib, get });
+	nameBar.style.setProperty("--hh-sw-name-stroke", ({ wei: "#d7ecff", shu: "#f2edd8", wu: "#e3fed8", qun: "#eae7e7", shen: "#a8a5a5", jin: "#f1daf4" })[group] || "#a8a5a5");
+	// Pki draws its opaque frame first, then the portrait, tinted strip and text.
+	badge.append(frame, head, nameBg, nameBar);
 	if (stateText) {
 		const state = doc.createElement("div");
 		state.className = "hh-skill2025-gen-state";

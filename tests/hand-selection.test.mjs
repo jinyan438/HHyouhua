@@ -11,8 +11,13 @@ const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
 const source = JSON.parse(read('./fixtures/original-hand-selection.json'));
 const client = vm.runInNewContext('({' + Object.values(source.methods).join(',') + '})');
 
-test('source snapshots still match the local original client', () => {
+test('source snapshots still match the local original client', t => {
 	if (fs.existsSync(source.source.path)) {
+		const info = fs.statSync(source.source.path);
+		if (info.size >= 10485760) {
+			t.skip('Original client is >= 10 MiB; whole-file reads and content hashes are prohibited');
+			return;
+		}
 		const bytes = fs.readFileSync(source.source.path), text = bytes.toString();
 		assert.equal(createHash('sha256').update(bytes).digest('hex'), source.source.sha256);
 		for (const method of Object.values(source.methods)) assert.ok(text.includes(method));
