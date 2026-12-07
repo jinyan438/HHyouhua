@@ -1,28 +1,44 @@
-# 原版移牌及排序弹窗
+# 原版 2025 技能弹窗系列移植说明
 
-素材来自 `E:\AI\sanguosha` 内 Unity 客户端的 `Assets/Res/Picture/SkillWin/`，资源包为 `3e783501a60dace2`。`assets/move-dialog/sources.json` 记录原始路径、尺寸和 SHA-256：
+素材与逻辑完整移植自 `E:\AI\sanguosha` 内 Laya 4.0.2 客户端（`sanguosha2/work/main.js` `rki` / `Z2i` 弹窗体系与 `extract/laya` 图集、`yoka.game_g_android_4.0.2.apk` 骨骼动画）。`assets/move-dialog/sources.json` 记录全部源文件、裁剪区域、尺寸与 SHA-256。
 
-- `skill2025_bg_big.png`：半幅背景，左右镜像拼合后裁去底部 45 像素透明留边，生成 `panel.png`。
-- `skill2025_bg_card.png`：棕色纹样空槽；右侧增加 16 像素透明间隔，生成重复平铺的 `slot-tile.png`。
-- `skill2025_title_vertical.png`：纵向行名背景。
-- `skill_window_close.png`：标题右侧的放大图标。
+## 资源组成
 
-`src/ui/sourceMoveDialog.js` 在原生 `chooseToMove`、`chooseToMove_new` 弹窗打开后装饰已有节点，牌区连同行名整体居中。标题使用实际技能名；不同技能仍使用自身的牌区名称。窗口大小、行数和分组数共同决定牌面尺寸，放大图标可以切换较大布局。牌槽按相同尺寸及间隔平铺，两行保持对齐；隐藏原提示及“全选”条。
+- **窗口底板（`/res/assets/BigBg/`）**：
+  - `bg-big-half.png`（`873×495`）/ `bg-big.png`（`1746×495`）：`winStyle = 1 / 4` 双行及多区域弹窗镜像底板。
+  - `bg-small-half.png`（`874×415`）/ `bg-small.png`（`1748×415`）：`winStyle = 2` 单行弹窗镜像底板。
+  - `bg-decide-half.png`（`722×352`）/ `bg-decide.png`（`1444×352`）：`winStyle = 3` 判定弹窗镜像底板。
+  - `bg-ex.png`（`gamewindow.atlas` `skill2025_bg_ex`）：三行及以上高内容区的纵向扩展底图。
+- **标题显隐与通用组件（`gamewindow.atlas` / `gameBase.atlas` / `cards.atlas` / `baseUI1.atlas`）**：
+  - `window-hide.png`（`skill_window_close`）：标题右侧原版隐藏弹窗按钮；点击后收起弹窗并在左下侧（设计坐标 `90, H-300`）显示 `window-show-btn.png`（`window_btn_0_4_2024`，“显示弹窗”）。
+  - `title-vertical.png` / `title-horizontal.png`（`yxt`）：`44×160` 纵向及横向牌区胶囊标签（`#D9AD7E`）。
+  - `card-slot.png`（`qLt`）：暗纹空牌槽（带居中水印文字 `#A28168`）。
+  - `card-back.png`（`EmptyCard_png` `126×174`）：暗置手牌与 AI 观星排列时的原版“三国杀”牌背。
+  - `card-selected-frame.png` + `card-selected-check.png` + `card-mask.png`：原版弹窗卡牌外发光选框、居中对勾与不可选/已选走压暗遮罩。
+  - `avatar-border.png`（`wns`）：五谷丰登选牌归属与拼点槽位上的武将头像及势力色条徽章。
+  - `option-normal.png` / `option-select.png` / `option-disable.png` / `option-lock.png`：多选及分支文本项底图与锁定图标。
+  - `vcard-bars/*.png`（30 张 `C_*_Nor.png`）：虚拟牌名转化横条。
+  - `pindian-result/FX_eff_yingmeiying.{skel,atlas.txt,png}`：拼点胜负 Spine 4 骨骼动画（`play` 为拼点赢，`play2` 为拼点没赢）。
 
-保留原生卡牌、容器、事件回调和结果数组。空槽由伪元素绘制，不插入真实卡牌列表；拖动副本继承相同缩放，原生移动和交换动画继续使用自身的位移。关闭弹窗时解除本模块的尺寸及节点观察器。
+## 模块分工
 
-背景上下各增加 24 像素余量，牌面尺寸和间隔沿用原布局；小窗口按可用高度收缩余量，避免弹窗超出屏幕。
+- `src/ui/sourceSkillWindowCore.js`：750p 设计舞台与 `126×174` 原版牌面比例换算（`computeSkillWindowMetrics`）、`winStyle 1..4` 底板切换、渐变描边标题、显隐切换（`window-hide` / `window-show-btn`）、`yxt` 标签、`qLt` 空槽、`wns` 武将徽章及原版倒计时条。
+- `src/ui/sourceMoveDialog.js`：
+  - 玩家自身 `chooseToMove` / `chooseToMove_new`（观星、恂恂、涉猎、称象、罪论、七星、严教等）：保留全部原生 `.button` 节点、拖拽副本与交换动画，对齐 `126×174` 牌槽与 `13px` 原版槽距（恂恂支持 4+2 槽位，单行使用 `bg-small`，三行及以上启用 `bg-ex`）。
+  - 非自身角色 / AI 实时排列展示（`setupSourceAiMovePreview`）：AI 执行观星/恂恂等排序时同步弹出 2025 窗口，展示暗置牌背（公开牌技能展示明牌）、`{武将名}正在排列卡牌` 提示与倒计时条，并按 AI 最终结果实时平滑移入顶/底牌槽。
+- `src/ui/sourceZoneDialog.js`：
+  - `choosePlayerCard` / `discardPlayerCard` / `gainPlayerCard`（顺手牵羊、过河拆桥、反馈、寒冰剑等）：手牌区支持暗置牌背与多牌叠放，装备区渲染固定 5 槽（`武器`、`防具`、`防御马`、`进攻马`、`宝物`），判定区渲染固定 3 槽（`闪电`、`乐不思蜀`、`兵粮寸断`），卡牌自动落入对应槽位。
+  - `moveCard`（张郃巧变等场上移牌）：上下双角色各 5 装备槽 + 3 判定槽，不可移牌压暗展示，点击选中时卡牌平滑移入目标对应槽位并在原位保留半透明残影。
+- `src/ui/sourceGeneralDialogs.js`：
+  - `五谷丰登`（`mSs`）：4 列网格（`<=4` 张用 `bg-small`，`>4` 张用 `bg-big`），被选走的牌保留原位压暗并叠加选牌角色头像及势力名条，底部同步当前选牌角色提示。
+  - 虚拟牌转化（`USs`）、分支选项（`VSs` / `.tdnode`）与通用选牌/看牌（`tEs` / `ySs`）：按内容自动匹配单/多行窗口样式，排除开局选将、纯提示条与中部揭示牌堆。
+- `src/ui/sourcePindianWindow.js`：接管 `playerCompare` / `playerCompareMultiple`（保留联机广播与录像记录），使用 2025 拼点窗口展示双方/多方牌槽、武将徽章、牌顶“点数：X”及 `soft-divider.png` 分隔线，并在发起者牌面播放 `FX_eff_yingmeiying` 骨骼动画。
+- `src/ui/dialogCardSizing.js` 与 `src/ui/dialogVisibility.js`：识别 `.hh-skill2025-window` 后自动让出卡牌缩放与控制栏显隐按钮，避免重复注入控件或覆盖 `126×174` 几何尺寸。
 
-“更换光标+loading框”最后一项仍为 `onlineUI`，预览及背景 `image/ui/dialog/dialog5.png` 与 `panel.png` 相同。此项使用全宽背景，并按内容实际高度扩展；首行标题放在背景顶部，避免原来的固定 200 像素高度容纳不下卡牌。其余选项保留原有样式。
+## 验证与收尾（2026-12-07）
 
-普通选牌弹窗统一在卡牌上应用当前手牌的缩放比例，牌区容器不再叠加缩放，避免不同容器或外部样式令卡牌及面板偏大。显式小尺寸牌区继续保持较小尺寸；窗口变化时同步刷新缩放并重新测量面板高度。规则覆盖各 loading 主题及新旧牌区布局，不按武将、技能或牌数区分；选将、移牌排序和连续展示继续使用各自布局。
+已修正原生 `textbutton` 的独立 caption 结构、长卡牌列表滚动、旧 `.buttons` 缩放过渡、拼点空槽遮挡牌面，以及窄屏下的内容溢出和竖屏底部预留。拼点胜负等待原生结算结果，显示技能修正后的点数；连续多人拼点按轮次刷新，不沿用上一轮结果。
 
-卡牌尺寸由 `src/ui/dialogCardSizing.js` 在弹窗内容测量前，直接写入卡牌及牌区节点的数值缩放，兼容诗笺 Android 客户端使用的编译本体。卡牌弹窗不再依赖竞技场是否还带有选将标记，也不依赖 CSS 选择器或 CSS 变量；节点上遗留的大尺寸缩放会被统一校正。选将中的武将按钮不作处理，移牌排序及连续展示保留各自缩放。
+验证脚本位于工作区 `artifacts/hh-skill-dialog-20261207/verify-browser.mjs`，直接启动无名杀与 HH优化，覆盖原生两种移牌、触摸拖拽、拆顺牌区、场上移牌、五谷丰登、文本选项、虚拟牌、35 张牌滚动、拼点 Spine 动画及 AI 暗置排序。桌面 `1650×750`、手机竖屏 `390×844`、横屏 `844×390` 的截图和检查记录保存在同目录。
 
-`src/ui/dialogVisibility.js` 只为包含真实牌面、技能选项或移牌区域的游戏弹窗提供“隐藏窗口／显示窗口”按钮。按内容判断，不按武将、技能或提示文字列例外；只有弹窗外壳、文字提示或确定／取消按钮的窗口不添加入口，也不再扫描所有声明了 `role="dialog"` 的界面。因此开局换手牌、出牌阶段纯提示、普通确认框和技能说明保持原布局。后续加入选项时补上按钮，内容改回纯提示时恢复窗口并移除按钮，避免留下隐藏状态。
-
-通过 `ui.create.control` 复用“确定／取消”所在控制栏的原生控件、主题样式和触摸事件，与其他按钮一同排列；竞技场外的独立选牌浮层在窗口内放置同款控件，避免恢复按钮被遮住。只为当前可见的最上层内容窗口显示一个入口，嵌套窗口共用；内容重建、窗口隐藏或切换后同步更新入口。临时隐藏背景和内容时仍保留恢复按钮，原有选牌、牌序、技能结果及确认回调不变。隐藏区域不接收点击和键盘焦点，允许继续查看、选择场上角色。重新打开窗口会恢复显示，关闭后回收本模块状态；原生“隐藏窗口”控件保留其事件清理流程，并隐藏重复入口。
-
-隐藏／显示按钮在每次点击事件结束时立即解除原生 500 毫秒连点锁，支持触屏、鼠标和键盘连续快速切换；同一次事件冒泡仍只切换一次，触屏合成的鼠标点击不会额外切换。
-
-验证使用当前游戏的真实两种移牌事件、弹窗与移动/交换动画方法，覆盖桌面、横屏、竖屏、单行、三行及多分组布局，检查居中、牌面与空槽对齐及旧条带隐藏。实际拖动、交换排序、放大、确认、取消、自动选择和确认限制均通过；另校验资源哈希并运行扩展测试。
+`node --test tests/*.test.mjs` 可运行扩展全部回归；`node tools/build-update-manifest.mjs` 更新增量更新清单。桌面 `dist/extension/HH优化` 与 Android assets 中的同名扩展同步本次文件，并保留同步前备份。

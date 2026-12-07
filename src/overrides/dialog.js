@@ -2,7 +2,7 @@
  * @fileoverview Dialog覆写模块 - lib.element.dialog的覆写方法
  */
 import { lib, game, ui, get, ai, _status } from "noname";
-import { decorateSourceMoveDialog, closeSourceMoveDialog } from "../ui/sourceMoveDialog.js";
+import { decorateSourceSkillWindow, closeSourceSkillWindow } from "../ui/sourceSkillWindows.js";
 import { decorateSourceRevealDialog } from "../ui/sourceReveal.js";
 
 /** @type {Function|null} 基础方法引用 */
@@ -32,7 +32,7 @@ export function dialogOpen() {
 			ui.dialogs.remove(this);
 			ui.dialogs.unshift(this);
 			ui.update();
-			decorateSourceMoveDialog(this, _status.event, { ui, get, lib });
+			decorateSourceSkillWindow(this, _status.event, { lib, game, ui, get, _status });
 			return this;
 		}
 		if (!this.peaceDialog) {
@@ -48,9 +48,9 @@ export function dialogOpen() {
 	ui.arena.appendChild(this);
 	ui.dialogs.unshift(this);
 	ui.update();
-	decorateSourceMoveDialog(this, _status.event, { ui, get, lib });
+	decorateSourceSkillWindow(this, _status.event, { lib, game, ui, get, _status });
 
-	if (!this.classList.contains("prompt")) {
+	if (!this.classList.contains("prompt") && !this.classList.contains("hh-skill2025-window")) {
 		this.style.animation = "open-dialog 0.5s";
 	}
 
@@ -63,7 +63,7 @@ export function dialogOpen() {
  */
 export function dialogClose() {
 	game.hhDialogVisibility?.close(this);
-	closeSourceMoveDialog(this);
+	closeSourceSkillWindow(this);
 	if (this.intersection) {
 		this.intersection.disconnect();
 		this.intersection = undefined;

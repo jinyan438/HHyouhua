@@ -10,6 +10,7 @@ import { createSourceSkillPopup } from "../../effects/sourceSkillPopup.js";
 import { setupSourceDamageEffects } from "../../effects/sourceDamageEffects.js";
 import { setupSourceDeathEffects } from '../../effects/sourceDeathEffects.js';
 import { activationKind, resolveActivationSkill } from '../../effects/sourceSkillActivation.js';
+import { setupSourcePindianWindow } from '../../ui/sourcePindianWindow.js';
 
 /**
  * 伤害弹出覆写
@@ -113,6 +114,10 @@ export function playerCompare(card1, target, card2) {
 	game.broadcast((p, t, c1, c2, cs) => p.$compare(c1, t, c2, cs), this, target, card1, card2, cardsetions);
 	game.addVideo("compare", this, [get.cardInfo(card1), target.dataset.position, get.cardInfo(card2)]);
 
+	if (setupSourcePindianWindow({ lib, game, ui, get, _status }).openCompare(this, card1, [target], [card2], _status.event)) {
+		return;
+	}
+
 	const { scale, centerX, y } = getCompareParams();
 
 	createFlipCard(card1, this, Math.round(centerX - 62), y, scale, cardsetions, 300);
@@ -135,6 +140,10 @@ export function playerCompareMultiple(card1, targets, cards) {
 
 	game.broadcast((p, c1, ts, cs, cst) => p.$compareMultiple(c1, ts, cs, cst), this, card1, targets, cards, cardsetions);
 	game.addVideo("compareMultiple", this, [get.cardInfo(card1), get.targetsInfo(targets), get.cardsInfo(cards)]);
+
+	if (setupSourcePindianWindow({ lib, game, ui, get, _status }).openCompare(this, card1, targets, cards, _status.event)) {
+		return;
+	}
 
 	const { scale, centerX, y } = getCompareParams();
 	const spacing = 124;

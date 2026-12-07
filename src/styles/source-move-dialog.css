@@ -1,189 +1,822 @@
-/* Native 2025 skill-window panel, mirrored halves and empty card slots. */
-#arena.decadeUI > .dialog.hh-source-move-dialog,
-#arena.decadeUI[data-loading-style] > .dialog.hh-source-move-dialog:is(.scroll1, .scroll2, .addNewRow) {
+/* ==========================================================================
+ * 2025 SkillWindow Popup Series (rki / Z2i / $Ss / MRs / xSs / ZSs / mSs / ags / ogs / tEs / USs / VSs)
+ * ========================================================================== */
+
+/* ---------- 1. Window Shell & Mirrored Panels ---------- */
+#arena > .dialog.hh-skill2025-window,
+#arena.decadeUI > .dialog.hh-skill2025-window,
+#arena.decadeUI[data-loading-style] > .dialog.hh-skill2025-window:is(.scroll1, .scroll2, .addNewRow) {
 	position: absolute !important;
 	left: 0 !important;
-	top: var(--hh-move-top) !important;
+	top: var(--hh-sw-top, 0px) !important;
 	right: auto !important;
 	bottom: auto !important;
 	width: 100% !important;
-	height: var(--hh-move-panel-height) !important;
-	min-height: 0 !important;
+	height: var(--hh-sw-height, 495px) !important;
 	min-width: 0 !important;
+	min-height: 0 !important;
 	max-width: none !important;
 	max-height: none !important;
 	margin: 0 !important;
 	padding: 0 !important;
 	border: 0 !important;
+	border-image: none !important;
 	border-radius: 0 !important;
-	background: url("../../assets/move-dialog/panel.png") center / 100% 100% no-repeat !important;
+	background: none !important;
 	box-shadow: none !important;
 	transform: none !important;
-	animation: none !important;
-	color: #c2a574;
-	font-family: "FZLBGBK", "shousha", serif;
+	animation: hh-skill2025-fade-in 0.16s ease-out !important;
+	color: #e5d9be;
+	font-family: "FZLBGBK", "shousha", "yuanli", serif;
 	white-space: normal !important;
 	overflow: visible !important;
-	text-shadow: 0 1px 1px #27180e;
+	pointer-events: none !important;
+	z-index: 6;
 }
 
-#arena.decadeUI > .dialog.hh-source-move-dialog > .content-container {
+@keyframes hh-skill2025-fade-in {
+	from {
+		opacity: 0;
+	}
+	to {
+		opacity: 1;
+	}
+}
+
+.hh-skill2025-window.hh-skill2025-collapsed {
+	opacity: 0 !important;
+	visibility: hidden !important;
+	pointer-events: none !important;
+}
+
+.hh-skill2025-window.hh-skill2025-collapsed * {
+	pointer-events: none !important;
+}
+
+.hh-skill2025-bg {
+	position: absolute;
+	left: 0;
+	top: var(--hh-sw-bg-top, 0px);
+	width: 100%;
+	height: var(--hh-sw-bg-height, 495px);
+	pointer-events: auto;
+	z-index: 0;
+}
+
+.hh-skill2025-bg-half {
+	position: absolute;
+	top: 0;
+	width: 50.08%;
+	height: 100%;
+	background-image: url("../../assets/move-dialog/bg-big-half.png");
+	background-size: 100% 100%;
+	background-repeat: no-repeat;
+	pointer-events: none;
+}
+
+.hh-skill2025-bg-half.is-left {
+	left: 0;
+}
+
+.hh-skill2025-bg-half.is-right {
+	right: 0;
+	transform: scaleX(-1);
+}
+
+.hh-skill2025-window[data-win-style="2"] .hh-skill2025-bg-half {
+	background-image: url("../../assets/move-dialog/bg-small-half.png");
+}
+
+.hh-skill2025-window[data-win-style="3"] .hh-skill2025-bg-half {
+	background-image: url("../../assets/move-dialog/bg-decide-half.png");
+}
+
+.hh-skill2025-bg-ex {
+	display: none;
+	position: absolute;
+	left: 0;
+	top: calc(var(--hh-sw-ex-top, 60px) - var(--hh-sw-bg-top, 0px));
+	width: 100%;
+	height: var(--hh-sw-ex-height, 371px);
+	background: url("../../assets/move-dialog/bg-ex.png") center / 100% 100% no-repeat;
+	pointer-events: none;
+}
+
+.hh-skill2025-window.hh-skill2025-has-ex .hh-skill2025-bg-ex {
+	display: block;
+}
+
+/* ---------- 2. Header Title & Hide/Show Window Controls ---------- */
+.hh-skill2025-header {
+	position: absolute;
+	left: 50%;
+	top: var(--hh-sw-title-top, 33px);
+	transform: translate(-50%, -50%);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	pointer-events: auto;
+	z-index: 30;
+	white-space: nowrap;
+}
+
+.hh-skill2025-title {
+	position: relative;
+	display: inline-block;
+	font-family: "FZLBGBK", "yuanli", "shousha", serif;
+	font-size: clamp(16px, calc(32px * var(--hh-sw-unit, 1)), 34px);
+	font-weight: 600;
+	line-height: 1.15;
+	letter-spacing: 0.06em;
+	background: linear-gradient(180deg, #ffead0 12%, #d2ac84 88%);
+	-webkit-background-clip: text;
+	background-clip: text;
+	color: transparent;
+	text-shadow: none;
+	-webkit-text-stroke: 0;
+	filter: drop-shadow(0 1px 2px #2d1708) drop-shadow(0 0 1px #2d1708);
+	pointer-events: none;
+	user-select: none;
+}
+
+.hh-skill2025-hide-btn {
+	position: absolute;
+	left: calc(100% + max(6px, calc(10px * var(--hh-sw-unit, 1))));
+	top: 50%;
+	transform: translateY(-46%);
+	width: clamp(18px, calc(24px * var(--hh-sw-unit, 1)), 28px);
+	height: clamp(18px, calc(24px * var(--hh-sw-unit, 1)), 28px);
+	margin: 0;
+	padding: 0;
+	border: 0;
+	background: url("../../assets/move-dialog/window-hide.png") center / 100% 100% no-repeat;
+	cursor: pointer;
+	pointer-events: auto;
+	opacity: 0.92;
+	transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.hh-skill2025-hide-btn:hover {
+	filter: brightness(1.18);
+}
+
+.hh-skill2025-hide-btn:active {
+	transform: translateY(-46%) scale(0.92);
+}
+
+.hh-skill2025-show-btn {
+	position: absolute;
+	left: var(--hh-sw-show-left, 90px);
+	top: var(--hh-sw-show-top, 450px);
+	width: clamp(96px, calc(142px * var(--hh-sw-unit, 1)), 156px);
+	height: clamp(34px, calc(50px * var(--hh-sw-unit, 1)), 56px);
+	margin: 0;
+	padding: 0 0 2px 0;
+	border: 0;
+	background: url("../../assets/move-dialog/window-show-btn.png") center / 100% 100% no-repeat;
+	font-family: "FZLBGBK", "shousha", serif;
+	font-size: clamp(13px, calc(22px * var(--hh-sw-unit, 1)), 24px);
+	font-weight: 600;
+	color: #caaf8f;
+	text-shadow:
+		0 1px 2px #6a472b,
+		1px 0 1px #6a472b,
+		-1px 0 1px #6a472b,
+		0 -1px 1px #6a472b;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	cursor: pointer;
+	pointer-events: auto;
+	z-index: 35;
+	user-select: none;
+}
+
+.hh-skill2025-show-btn[hidden] {
+	display: none !important;
+}
+
+.hh-skill2025-show-btn:hover {
+	filter: brightness(1.12);
+}
+
+.hh-skill2025-show-btn:active {
+	transform: scale(0.96);
+}
+
+/* ---------- 3. Stage, Area Pills (yxt), Empty Card Slots (qLt), Desc & Timer ---------- */
+.hh-skill2025-stage {
+	position: absolute;
+	inset: 0;
+	pointer-events: none;
+	z-index: 1;
+}
+
+.hh-skill2025-area-title {
+	position: absolute;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	color: #d9ad7e;
+	font-family: "FZLBGBK", "shousha", serif;
+	text-shadow: 0 1px 2px rgba(24, 12, 4, 0.9);
+	pointer-events: none;
+	user-select: none;
+	z-index: 3;
+}
+
+.hh-skill2025-area-title.is-vertical {
+	background: url("../../assets/move-dialog/title-vertical.png") center / 100% 100% no-repeat;
+	padding: 8px 2px;
+}
+
+.hh-skill2025-area-title.is-horizontal {
+	background: url("../../assets/move-dialog/title-horizontal.png") center / 100% 100% no-repeat;
+	padding: 2px 10px;
+}
+
+.hh-skill2025-area-title.is-vertical > .hh-skill2025-area-title-text {
+	writing-mode: vertical-rl;
+	text-orientation: upright;
+	font-size: clamp(12px, calc(23px * var(--hh-sw-unit, 1)), 25px);
+	line-height: 1.15;
+	letter-spacing: 0.08em;
+	text-align: center;
+}
+
+.hh-skill2025-area-title.is-vertical.is-long > .hh-skill2025-area-title-text {
+	font-size: clamp(10px, calc(18px * var(--hh-sw-unit, 1)), 20px);
+	letter-spacing: 0.02em;
+}
+
+.hh-skill2025-slot {
+	position: absolute;
+	box-sizing: border-box;
+	background: url("../../assets/move-dialog/card-slot.png") center / 100% 100% no-repeat;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	pointer-events: none;
+	z-index: 2;
+}
+
+.hh-skill2025-slot-label {
+	width: 82%;
+	text-align: center;
+	font-family: "FZLBGBK", "shousha", serif;
+	font-size: clamp(11px, calc(26px * var(--hh-sw-unit, 1)), 28px);
+	line-height: 1.18;
+	color: #a28168;
+	text-shadow: none;
+	word-break: break-word;
+	user-select: none;
+}
+
+.hh-skill2025-desc {
+	position: absolute;
+	left: 50%;
+	top: var(--hh-sw-desc-top, 456px);
+	transform: translateX(-50%);
+	max-width: 86%;
+	font-family: "FZLBGBK", "shousha", serif;
+	font-size: clamp(12px, calc(22px * var(--hh-sw-unit, 1)), 24px);
+	line-height: 1.25;
+	color: #e5d9be;
+	text-align: center;
+	text-shadow:
+		0 1px 2px #26160b,
+		1px 0 2px #26160b,
+		-1px 0 2px #26160b,
+		0 -1px 2px #26160b;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	pointer-events: none;
+	z-index: 28;
+}
+
+.hh-skill2025-timer {
+	position: absolute;
+	left: 50%;
+	top: var(--hh-sw-timer-top, 524px);
+	transform: translateX(-50%);
+	width: var(--hh-sw-timer-width, 600px);
+	height: var(--hh-sw-timer-height, 13px);
+	background: url("../../assets/ai-thinking-progress/sliderbar_bg_newgame.png") center / 100% 100% no-repeat;
+	pointer-events: none;
+	z-index: 28;
+}
+
+.hh-skill2025-timer[hidden] {
+	display: none !important;
+}
+
+.hh-skill2025-timer-fill {
+	position: absolute;
+	left: 2px;
+	top: 2px;
+	width: calc(100% - 4px);
+	height: calc(100% - 4px);
+	background: url("../../assets/ai-thinking-progress/seatui_countdown_bar_yellow.png") left center / 100% 100% no-repeat;
+	transform-origin: left center;
+}
+
+.hh-skill2025-timer-light {
+	position: absolute;
+	top: -3px;
+	width: 28px;
+	height: calc(100% + 6px);
+	transform: translateX(-24px);
+	background: url("../../assets/ai-thinking-progress/sliderbar_bar_newgame_light.png") center / 100% 100% no-repeat;
+}
+
+/* ---------- 4. Content Container Normalization Inside 2025 Windows ---------- */
+#arena > .dialog.hh-skill2025-window > .content-container {
 	position: absolute !important;
-	top: var(--hh-move-content-top) !important;
-	left: 50% !important;
-	width: var(--hh-move-board-width) !important;
-	height: var(--hh-move-body-height) !important;
+	left: 0 !important;
+	top: 0 !important;
+	width: 100% !important;
+	height: 100% !important;
 	margin: 0 !important;
 	padding: 0 !important;
-	transform: translateX(-50%) !important;
+	transform: none !important;
+	background: none !important;
 	overflow: visible !important;
-	transition: none !important;
+	pointer-events: none !important;
+	z-index: 10;
 }
 
-#arena.decadeUI > .dialog.hh-source-move-dialog > .content-container > .content {
-	position: relative;
+#arena > .dialog.hh-skill2025-window > .content-container > .content {
+	position: relative !important;
+	left: 0 !important;
+	top: 0 !important;
 	width: 100% !important;
 	height: 100% !important;
 	margin: 0 !important;
 	padding: 0 !important;
 	background: none !important;
-	transition: none !important;
+	pointer-events: none !important;
 }
 
-#arena.decadeUI > .dialog.hh-source-move-dialog .hh-move-original:not(.hh-move-cards):not(.hh-move-label):not(.hh-move-grid-row):not(.hh-move-select-all) { display: none !important; }
-
-#arena.decadeUI > .dialog.hh-source-move-dialog .hh-move-cards {
-	position: absolute !important;
-	top: calc(var(--hh-move-row-index) * (var(--hh-move-card-height) + 10px)) !important;
-	left: calc(var(--hh-move-label-width) + 10px) !important;
-	right: 0 !important;
-	width: auto !important;
-	height: var(--hh-move-card-height) !important;
-	min-height: 0 !important;
-	margin: 0 !important;
-	padding: 0 !important;
-	display: flex !important;
-	align-items: flex-start !important;
-	justify-content: flex-start !important;
-	gap: var(--hh-move-gap) !important;
-	box-sizing: border-box;
-	background: none !important;
-	border: 0 !important;
-	box-shadow: none !important;
-	overflow-x: auto;
-	overflow-y: hidden;
-	isolation: isolate;
-	transition: none !important;
-}
-
-#arena.decadeUI > .dialog.hh-source-move-dialog .hh-move-cards::before {
-	content: "";
-	position: absolute;
-	left: 0;
-	top: 0;
-	width: calc(var(--hh-move-slot-count) * var(--hh-move-step) - var(--hh-move-gap));
-	height: var(--hh-move-card-height);
-	background: url("../../assets/move-dialog/slot-tile.png") left top / var(--hh-move-step) 100% repeat-x;
-	pointer-events: none;
-	z-index: -1;
-}
-
-#arena.decadeUI > .dialog.hh-source-move-dialog .hh-move-cards > .button {
-	position: relative !important;
-	left: auto !important;
-	top: auto !important;
-	flex: 0 0 108px !important;
-	width: 108px !important;
-	height: 150px !important;
-	padding: 0 !important;
-	border: 0 !important;
-	box-sizing: border-box !important;
-	margin: 0 calc(108px * (var(--hh-move-scale) - 1)) 0 0 !important;
+#arena.decadeUI > .dialog.hh-skill2025-window :is(.buttons, .item-container, .row-container) {
 	zoom: 1 !important;
-	/* Native chooseToMove_new resolves swaps on transform transitionend. */
-	transition-property: transform, opacity, box-shadow !important;
-}
-
-#arena.decadeUI > .dialog.hh-source-move-dialog .hh-move-label {
-	position: absolute !important;
-	left: 0 !important;
-	top: calc(var(--hh-move-row-index) * (var(--hh-move-card-height) + 10px)) !important;
-	width: var(--hh-move-label-width) !important;
-	height: var(--hh-move-card-height) !important;
-	margin: 0 !important;
-	padding: 0 !important;
-	display: flex !important;
-	align-items: center;
-	justify-content: center;
-	background: url("../../assets/move-dialog/row-label.png") center / 100% 100% no-repeat !important;
-	font-size: clamp(12px, calc(18px * var(--hh-move-scale)), 20px);
 	transition: none !important;
 }
 
-#arena.decadeUI > .dialog.hh-source-move-dialog .hh-move-label :is(.text, .caption) {
-	position: static !important;
-	width: auto !important;
-	margin: 0 !important;
-	padding: 0 !important;
-	font: inherit !important;
-	color: inherit !important;
-	line-height: 1.35;
-	writing-mode: vertical-rl;
-	text-orientation: upright;
-	letter-spacing: .12em;
+#arena > .dialog.hh-skill2025-window.is-scrollable-cards > .content-container {
+	top: calc(64px * var(--hh-sw-unit, 1)) !important;
+	height: var(--hh-sw-content-height) !important;
+	overflow-x: hidden !important;
+	overflow-y: auto !important;
+	pointer-events: auto !important;
 }
 
-#arena.decadeUI > .dialog.hh-source-move-dialog .hh-move-grid-row {
-	position: absolute !important;
-	top: calc(var(--hh-move-row-index) * (var(--hh-move-card-height) + 10px)) !important;
-	left: 0 !important;
-	width: 100% !important;
-	height: var(--hh-move-card-height) !important;
-	margin: 0 !important;
-	padding: 0 !important;
-	display: grid !important;
-	column-gap: 10px;
-	border: 0 !important;
-	background: none !important;
-	transition: none !important;
+#arena > .dialog.hh-skill2025-window.is-scrollable-cards > .content-container > .content {
+	height: var(--hh-sw-scroll-body-height) !important;
 }
 
-#arena.decadeUI > .dialog.hh-source-move-dialog .hh-move-grid-row > :is(.hh-move-label, .hh-move-cards) {
-	position: relative !important;
-	left: auto !important;
-	top: auto !important;
-	right: auto !important;
-	width: 100% !important;
+/* ---------- 5. Card Selection Frame, Checkmark, Dimming Mask & Card Back ---------- */
+.hh-skill2025-window .button.card {
+	box-shadow: none !important;
+	pointer-events: auto !important;
+	transition-property: transform, left, top, opacity !important;
 }
 
-#arena.decadeUI > .dialog.hh-source-move-dialog .hh-move-title {
-	position: absolute;
-	top: 9px;
-	left: 50%;
-	transform: translateX(-50%);
-	display: flex;
-	align-items: center;
-	gap: 8px;
-	color: #c7a767;
-	font-size: 23px;
-	line-height: 28px;
-	white-space: nowrap;
+.hh-skill2025-window .button.card.hh-skill2025-facedown-btn,
+.hh-skill2025-ai-card.is-facedown {
+	background-image: url("../../assets/move-dialog/card-back.png") !important;
+	background-size: 100% 100% !important;
+	background-position: center !important;
+	background-repeat: no-repeat !important;
+	border-radius: 6px;
 }
 
-#arena.decadeUI > .dialog.hh-source-move-dialog .hh-move-expand {
-	width: 23px;
-	height: 23px;
-	padding: 0;
-	border: 0;
-	background: url("../../assets/move-dialog/expand.png") center / contain no-repeat;
-	cursor: pointer;
-}
-
-#arena.decadeUI > .dialog.hh-source-move-dialog .hh-move-select-all {
+.hh-skill2025-window .button.card.hh-skill2025-facedown-btn > * {
 	display: none !important;
 }
 
-/* The final loading-frame option shares the native art and fits its content. */
+.hh-skill2025-ai-card {
+	position: absolute !important;
+	margin: 0 !important;
+	pointer-events: none !important;
+	z-index: 12;
+}
+
+/* Selected border + centered gold checkmark (eCs: select_general_kuang_card + skill_select_img_card) */
+.hh-skill2025-window .button.card:is(.selected, .glow2)::before {
+	content: "" !important;
+	position: absolute !important;
+	left: -8px !important;
+	top: -8px !important;
+	right: -8px !important;
+	bottom: -8px !important;
+	width: auto !important;
+	height: auto !important;
+	background: url("../../assets/move-dialog/card-selected-frame.png") center / 100% 100% no-repeat !important;
+	box-shadow: none !important;
+	border: 0 !important;
+	opacity: 1 !important;
+	pointer-events: none !important;
+	z-index: 18 !important;
+}
+
+.hh-skill2025-window:not(.hh-source-move-dialog) .button.card.selected::after {
+	content: "" !important;
+	position: absolute !important;
+	left: 50% !important;
+	top: 50% !important;
+	width: 57px !important;
+	height: 49px !important;
+	transform: translate(-50%, -50%) !important;
+	background: url("../../assets/move-dialog/card-selected-check.png") center / contain no-repeat !important;
+	box-shadow: none !important;
+	opacity: 1 !important;
+	pointer-events: none !important;
+	z-index: 19 !important;
+}
+
+/* Unselectable / Claimed card mask (Rns.createBmpMask: card_mask_face) */
+.hh-skill2025-window .button.card:is(.hh-skill2025-unselectable, .hh-skill2025-claimed)::after {
+	content: "" !important;
+	position: absolute !important;
+	inset: 0 !important;
+	width: 100% !important;
+	height: 100% !important;
+	transform: none !important;
+	background: url("../../assets/move-dialog/card-mask.png") center / 100% 100% no-repeat !important;
+	opacity: 0.72 !important;
+	pointer-events: none !important;
+	z-index: 14 !important;
+}
+
+.hh-skill2025-ref-card {
+	pointer-events: none !important;
+	filter: brightness(0.62);
+}
+
+/* ---------- 6. General Avatar Badge (wns) for Wugu & PinDian ---------- */
+.hh-skill2025-gen-badge {
+	position: absolute;
+	width: 104px;
+	height: 104px;
+	box-sizing: border-box;
+	border-radius: 6px;
+	overflow: hidden;
+	pointer-events: none;
+	z-index: 20;
+}
+
+.hh-skill2025-gen-badge.is-card-claimer {
+	left: 50%;
+	bottom: 10px;
+	transform: translateX(-50%) scale(0.75);
+	transform-origin: center bottom;
+}
+
+.hh-skill2025-gen-head {
+	position: absolute;
+	inset: 3px;
+	background-size: cover;
+	background-position: center top;
+	background-repeat: no-repeat;
+	border-radius: 4px;
+}
+
+.hh-skill2025-gen-namebar {
+	position: absolute;
+	left: 3px;
+	right: 3px;
+	bottom: 3px;
+	height: 24px;
+	line-height: 24px;
+	font-family: "FZLBGBK", "shousha", serif;
+	font-size: 16px;
+	color: #f6ead4;
+	text-align: center;
+	text-shadow: 0 1px 2px #000;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	padding: 0 3px;
+}
+
+.hh-skill2025-gen-frame {
+	position: absolute;
+	inset: 0;
+	background: url("../../assets/move-dialog/avatar-border.png") center / 100% 100% no-repeat;
+}
+
+/* ---------- 7. Move / Guanxing Dialog ($Ss / MRs) ---------- */
+.hh-source-move-dialog .hh-move-original:not(.hh-move-cards):not(.hh-move-grid-row):not(.hh-move-select-all) {
+	display: none !important;
+}
+
+.hh-source-move-dialog .hh-move-grid-row > .hh-move-label {
+	display: none !important;
+}
+
+.hh-source-move-dialog .hh-move-cards {
+	display: flex !important;
+	align-items: flex-start !important;
+	justify-content: flex-start !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	background: none !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	overflow: visible !important;
+	z-index: 12;
+}
+
+.hh-source-move-dialog .hh-move-cards > .button {
+	position: relative !important;
+	left: auto !important;
+	top: auto !important;
+	flex: 0 0 auto !important;
+	padding: 0 !important;
+	border: 0 !important;
+	margin-top: 0 !important;
+	margin-bottom: 0 !important;
+	margin-left: 0 !important;
+	zoom: 1 !important;
+	pointer-events: auto !important;
+	transition-property: transform, opacity !important;
+}
+
+.hh-source-move-dialog .hh-move-select-all {
+	position: absolute !important;
+	width: calc(44px * var(--hh-sw-unit, 1)) !important;
+	height: calc(24px * var(--hh-sw-unit, 1)) !important;
+	line-height: calc(24px * var(--hh-sw-unit, 1)) !important;
+	margin: 0 !important;
+	padding: 0 !important;
+	background: url("../../assets/move-dialog/option-normal.png") center / 100% 100% no-repeat !important;
+	font-size: clamp(10px, calc(13px * var(--hh-sw-unit, 1)), 14px) !important;
+	color: #f5cda1 !important;
+	text-align: center !important;
+	pointer-events: auto !important;
+	cursor: pointer !important;
+	z-index: 18;
+}
+
+/* ---------- 8. Zone Dialog (xSs) & Field Swap Dialog (ZSs) ---------- */
+.hh-skill2025-zone-dialog .hh-zone-original:not(.buttons) {
+	display: none !important;
+}
+
+.hh-skill2025-zone-dialog .hh-zone-buttons,
+.hh-skill2025-swap-dialog .hh-swap-buttons-host {
+	margin: 0 !important;
+	padding: 0 !important;
+	background: none !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	overflow: visible !important;
+	pointer-events: none !important;
+}
+
+/* ---------- 9. Wugu Fengdeng Dialog (mSs) ---------- */
+.hh-skill2025-wugu-dialog .hh-wugu-original:not(.hh-wugu-buttons) {
+	display: none !important;
+}
+
+.hh-skill2025-wugu-dialog .hh-wugu-buttons {
+	margin: 0 !important;
+	padding: 0 !important;
+	background: none !important;
+	border: 0 !important;
+	box-shadow: none !important;
+	overflow: visible !important;
+	pointer-events: none !important;
+}
+
+.hh-skill2025-wugu-dialog .hh-wugu-buttons > .button > .cardsetion {
+	display: none !important;
+}
+
+/* ---------- 10. General Card / VCard-Bar / Option Dialogs ---------- */
+.hh-skill2025-general-dialog .hh-gen-original.caption:not(.hh-gen-option-host),
+.hh-skill2025-general-dialog .hh-gen-original.placeholder,
+.hh-skill2025-general-dialog .hh-gen-original.text:not(.hh-gen-option-host) {
+	display: none !important;
+}
+
+.hh-skill2025-vcard-bar {
+	background-image: var(--hh-vcard-bar-img, url("../../assets/move-dialog/option-normal.png")) !important;
+	background-size: 100% 100% !important;
+	background-position: center !important;
+	background-repeat: no-repeat !important;
+	border: 0 !important;
+	border-radius: 4px !important;
+	box-shadow: none !important;
+	cursor: pointer !important;
+}
+
+.hh-skill2025-vcard-bar > * {
+	display: none !important;
+}
+
+.hh-skill2025-vcard-bar.selected {
+	outline: 2px solid #ffd88a !important;
+	filter: brightness(1.15);
+}
+
+.hh-skill2025-vcard-bar.is-disabled {
+	filter: grayscale(0.9) brightness(0.65);
+}
+
+/* VSs / BSs option buttons (skill2025_option_normal / select / disable + option-lock) */
+#arena.decadeUI > .dialog.hh-skill2025-general-dialog .hh-skill2025-option-btn,
+.hh-skill2025-window .hh-skill2025-option-btn {
+	display: flex !important;
+	flex-direction: column !important;
+	align-items: center !important;
+	justify-content: center !important;
+	box-sizing: border-box !important;
+	padding: 6px 14px !important;
+	border: 0 !important;
+	border-radius: 0 !important;
+	background: url("../../assets/move-dialog/option-normal.png") center / 100% 100% no-repeat !important;
+	box-shadow: none !important;
+	font-family: "FZLBGBK", "shousha", serif !important;
+	color: #f5cda1 !important;
+	text-align: center !important;
+	line-height: 1.22 !important;
+	text-shadow:
+		0 1px 2px #5b3115,
+		1px 0 1px #5b3115,
+		-1px 0 1px #5b3115,
+		0 -1px 1px #5b3115 !important;
+	cursor: pointer !important;
+	overflow: hidden !important;
+}
+
+.hh-skill2025-option-btn[data-option-label] > * {
+	display: none !important;
+}
+
+.hh-skill2025-option-btn[data-option-label]::before {
+	content: attr(data-option-label);
+}
+
+#arena.decadeUI > .dialog.hh-skill2025-general-dialog .hh-skill2025-option-btn:is(.is-selected, .bluebg, .selected) {
+	background-image: url("../../assets/move-dialog/option-select.png") !important;
+	color: #fff2d6 !important;
+}
+
+#arena.decadeUI > .dialog.hh-skill2025-general-dialog .hh-skill2025-option-btn:is(.is-disabled, .disabled) {
+	background-image: url("../../assets/move-dialog/option-disable.png") !important;
+	color: #c5bdb2 !important;
+	padding-left: 42px !important;
+	cursor: default !important;
+}
+
+#arena.decadeUI > .dialog.hh-skill2025-general-dialog .hh-skill2025-option-btn:is(.is-disabled, .disabled)::after {
+	content: "" !important;
+	position: absolute !important;
+	left: 12px !important;
+	top: 50% !important;
+	width: 24px !important;
+	height: 24px !important;
+	transform: translateY(-50%) !important;
+	background: url("../../assets/move-dialog/option-lock.png") center / contain no-repeat !important;
+}
+
+/* ---------- 11. PinDian Window (ags / ogs) ---------- */
+.hh-skill2025-pindian-item {
+	position: absolute;
+	pointer-events: none;
+	z-index: 12;
+}
+
+.hh-skill2025-pindian-point {
+	position: absolute;
+	left: -12px;
+	right: -12px;
+	top: calc(-32px * var(--hh-sw-unit, 1));
+	font-family: "FZLBGBK", "shousha", serif;
+	font-size: clamp(12px, calc(24px * var(--hh-sw-unit, 1)), 26px);
+	line-height: 1.1;
+	color: #d9ad7e;
+	text-align: center;
+	text-shadow: 0 1px 2px #1c1008;
+	white-space: nowrap;
+}
+
+.hh-skill2025-pindian-card {
+	transform-origin: 0 0 !important;
+	backface-visibility: hidden;
+	transition: opacity 0.2s ease, filter 0.2s ease !important;
+	z-index: 5;
+}
+
+.hh-skill2025-pindian-slot {
+	z-index: 0;
+}
+
+.hh-skill2025-pindian-card.is-flipping {
+	opacity: 0;
+}
+
+.hh-skill2025-gen-badge.is-pindian-badge {
+	left: 50%;
+	bottom: 6px;
+	transform: translateX(-50%) scale(calc(0.76 * var(--hh-sw-unit, 1)));
+	transform-origin: center bottom;
+}
+
+.hh-skill2025-pindian-divider {
+	position: absolute;
+	background: url("../../assets/move-dialog/soft-divider.png") center / 100% 100% no-repeat;
+	opacity: 0.85;
+	pointer-events: none;
+	z-index: 8;
+}
+
+.hh-skill2025-pindian-pile-tag {
+	position: absolute;
+	left: 50%;
+	bottom: 10px;
+	transform: translateX(-50%);
+	padding: 2px 10px;
+	background: rgba(26, 16, 10, 0.82);
+	border: 1px solid #9c7954;
+	border-radius: 4px;
+	font-size: clamp(11px, calc(18px * var(--hh-sw-unit, 1)), 20px);
+	color: #f3dfc1;
+	z-index: 22;
+}
+
+.hh-skill2025-pindian-stamp {
+	position: absolute;
+	left: 50%;
+	top: 42%;
+	transform: translate(-50%, -50%);
+	padding: 4px 12px;
+	font-family: "FZLBGBK", "xingkai", "shousha", serif;
+	font-size: clamp(18px, calc(34px * var(--hh-sw-unit, 1)), 38px);
+	font-weight: 700;
+	white-space: nowrap;
+	color: #ffd984;
+	text-shadow: 0 2px 6px #000, 0 0 10px #7c2408;
+	z-index: 35;
+}
+
+.hh-skill2025-pindian-stamp[data-outcome="lose"] {
+	color: #d8d2c9;
+	text-shadow: 0 2px 6px #000;
+}
+
+.hh-skill2025-pindian-stamp[hidden] {
+	display: none !important;
+}
+
+/* ---------- 12. Standalone .skill-dialog & .confirm-box 2025 Upgrade ---------- */
+#arena > .skill-dialog,
+.confirm-box {
+	border-image: none !important;
+	border: 0 !important;
+	background: url("../../assets/move-dialog/bg-small.png") center / 100% 100% no-repeat !important;
+	box-shadow: none !important;
+	padding: 54px 48px 32px 48px !important;
+}
+
+.skill-dialog > .caption,
+.confirm-box > .caption {
+	top: 10px !important;
+	left: 0 !important;
+	color: #f3d7b0 !important;
+	font-family: "FZLBGBK", "shousha", serif !important;
+	font-size: 24px !important;
+	text-shadow: 0 1px 2px #2d1708 !important;
+}
+
+.skill-dialog > .tip:not(:empty),
+.confirm-box > .tip {
+	color: #e5d9be !important;
+	text-shadow: 0 1px 2px #26160b !important;
+}
+
+.skill-dialog > .controls > .control-button,
+.confirm-box.guan-xing > .button.ok {
+	min-width: 124px;
+	height: 44px !important;
+	line-height: 44px !important;
+	padding: 0 18px !important;
+	border: 0 !important;
+	border-image: none !important;
+	background: url("../../assets/move-dialog/btn-confirm.png") center / 100% 100% no-repeat !important;
+	color: #faf2da !important;
+	font-family: "FZLBGBK", "shousha", serif !important;
+	font-size: 22px !important;
+	text-shadow:
+		0 1px 2px #9e4a1b,
+		1px 0 1px #9e4a1b,
+		-1px 0 1px #9e4a1b !important;
+}
+
+/* ---------- 13. Fallback onlineUI Loading Dialog ---------- */
 #arena.decadeUI[data-loading-style="onlineUI"] > .dialog.hh-source-loading-dialog:is(.scroll1, .scroll2, .addNewRow) {
 	left: 0 !important;
 	top: var(--hh-loading-top, 8px) !important;
@@ -212,7 +845,9 @@
 	box-sizing: border-box;
 }
 
-#arena.decadeUI > .dialog.hh-source-loading-dialog .hh-loading-heading { display: none !important; }
+#arena.decadeUI > .dialog.hh-source-loading-dialog .hh-loading-heading {
+	display: none !important;
+}
 
 #arena.decadeUI > .dialog.hh-source-loading-dialog::before {
 	content: attr(data-hh-loading-title);

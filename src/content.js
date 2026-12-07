@@ -46,6 +46,7 @@ import { setupCardDistribution } from "./features/cardDistribution.js";
 import { setupHandSelection } from "./features/handSelection.js";
 import { setupTargetDistance } from "./ui/targetDistance.js";
 import { setupDialogVisibility } from "./ui/dialogVisibility.js";
+import { setupSourceSkillWindows } from "./ui/sourceSkillWindows.js";
 import { setupGuozhanIdentity } from "./ui/guozhanIdentity.js";
 import { setupGuozhanHidden } from "./ui/guozhanHidden.js";
 
@@ -165,6 +166,7 @@ export async function content(config) {
 	finalizeDecadeUICore(decadeUI, decadeUI.config);
 	await game.hhGuozhanHidden.ready;
 	registerLegacyModules(decadeUI.config);
+	setupSourceSkillWindows({ lib, game, ui, get, _status });
 	await loadUIPlugins();
 	game.hhPlayerActionTimer?.check(false);
 }

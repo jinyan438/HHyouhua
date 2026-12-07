@@ -1,47 +1,621 @@
-import assert from 'node:assert/strict';
-import fs from 'node:fs';
-import {createHash} from 'node:crypto';
-import test from 'node:test';
-import {getSourceMoveLayout, getSourceMoveTitle, decorateSourceMoveDialog, closeSourceMoveDialog} from '../src/ui/sourceMoveDialog.js';
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import { createHash } from "node:crypto";
+import test from "node:test";
+import { domFixture } from "./helpers/catalog-dom.mjs";
+import { decodeKillCombo, loadSpine4Runtime } from "../src/effects/killCombo.js";
+import {
+	NATIVE_CARD,
+	computeSkillWindowMetrics,
+	getSkillWindowChrome,
+} from "../src/ui/sourceSkillWindowCore.js";
+import {
+	getSourceMoveLayout,
+	getSourceMoveTitle,
+	decorateSourceMoveDialog,
+	closeSourceMoveDialog,
+	createAiMovePreviewController,
+} from "../src/ui/sourceMoveDialog.js";
+import {
+	decorateSourcePlayerCardDialog,
+	decorateSourceSwapCardDialog,
+	closeSourceZoneDialog,
+} from "../src/ui/sourceZoneDialog.js";
+import {
+	decorateSourceGeneralDialog,
+	closeSourceGeneralDialog,
+	isWuguDialog,
+} from "../src/ui/sourceGeneralDialogs.js";
+import { createSourcePindianController, PINDIAN_SPINE_ACTIONS } from "../src/ui/sourcePindianWindow.js";
+import { decorateSourceSkillWindow, closeSourceSkillWindow } from "../src/ui/sourceSkillWindows.js";
+import { setupDialogVisibility } from "../src/ui/dialogVisibility.js";
+import { updateDialogCardSizing } from "../src/ui/dialogCardSizing.js";
 
-test('move boards fit landscape and portrait arenas and keep all rows inside the panel',()=>{
-	for(const [width,height] of [[1366,768],[844,390],[390,844],[320,568]]){
-		for(const rows of [1,2,3]){
-			const s=getSourceMoveLayout(width,height,rows,5);
-			assert.ok(s.board<=width);
-			assert.ok(s.scale>=.42&&s.scale<=1);
-			assert.ok(s.panelHeight>=s.bodyHeight+44);
-			assert.ok(s.contentTop>=44);
-			assert.ok(s.panelHeight-s.contentTop-s.bodyHeight>=16);
-			assert.ok(Math.abs(s.cardWidth/s.cardHeight-108/150)<1e-10);
-			assert.ok(s.top+s.panelHeight<height);
+function createTestBrowserEnv(width = 1650, height = 750) {
+	const dom = domFixture();
+	const { document, Element, environment, advance } = dom;
+	document.querySelectorAll = selector => document.body.querySelectorAll(selector);
+	class FakeMutationObserver {
+		constructor(cb) {
+			this.cb = cb;
+			this.targets = [];
+		}
+		observe(target) {
+			this.targets.push(target);
+			target._observers ||= [];
+			target._observers.push(this);
+		}
+		disconnect() {
+			for (const t of this.targets) {
+				t._observers = (t._observers || []).filter(o => o !== this);
+			}
+			this.targets = [];
+		}
+	}
+	class FakeResizeObserver {
+		constructor(cb) {
+			this.cb = cb;
+		}
+		observe() {}
+		disconnect() {}
+	}
+	const view = {
+		innerWidth: width,
+		innerHeight: height,
+		MutationObserver: FakeMutationObserver,
+		ResizeObserver: FakeResizeObserver,
+		addEventListener: document.addEventListener,
+		removeEventListener: document.removeEventListener,
+	};
+	document.defaultView = view;
+
+	const arena = document.createElement("div");
+	arena.id = "arena";
+	arena.className = "decadeUI";
+	arena.clientWidth = width;
+	arena.clientHeight = height;
+	document.body.appendChild(arena);
+
+	const makeDialog = () => {
+		const dialog = document.createElement("div");
+		dialog.className = "dialog";
+		dialog.contentContainer = document.createElement("div");
+		dialog.contentContainer.className = "content-container";
+		dialog.content = document.createElement("div");
+		dialog.content.className = "content";
+		dialog.contentContainer.appendChild(dialog.content);
+		dialog.appendChild(dialog.contentContainer);
+		dialog.buttons = [];
+		arena.appendChild(dialog);
+		return dialog;
+	};
+
+	const makeCardButton = (card, type = "card") => {
+		const btn = document.createElement("div");
+		btn.className = `card button hh-original-card${type === "blank" ? " blank" : ""}`;
+		btn.link = card;
+		if (type !== "blank") {
+			const body = document.createElement("div");
+			body.textContent = card?.name || "sha";
+			btn.appendChild(body);
+		}
+		return btn;
+	};
+
+	const notifyMutations = target => {
+		for (const obs of target?._observers || []) obs.cb([]);
+	};
+
+	return {
+		...dom,
+		view,
+		arena,
+		makeDialog,
+		makeCardButton,
+		notifyMutations,
+		environment,
+		advance,
+	};
+}
+
+test("move boards fit desktop, landscape and portrait arenas with authentic 126x174 aspect ratio", () => {
+	for (const [width, height] of [
+		[1650, 750],
+		[1366, 768],
+		[844, 390],
+		[390, 844],
+		[320, 568],
+	]) {
+		for (const rows of [1, 2, 3]) {
+			const s = getSourceMoveLayout(width, height, rows, 5);
+			assert.ok(s.board <= width);
+			assert.ok(s.scale >= 0.34 && s.scale <= 1.15);
+			assert.equal(s.winStyle, rows === 1 ? 2 : 1);
+			assert.equal(s.showEx, rows >= 3);
+			assert.ok(Math.abs(s.cardWidth / s.cardHeight - NATIVE_CARD.width / NATIVE_CARD.height) < 1e-10);
+			assert.ok(s.top >= 0 && s.top < height);
+			assert.ok(s.panelHeight >= s.contentTop + s.bodyHeight + 16);
 		}
 	}
 });
 
-test('titles use the real skill name and preserve plain labels for non-skill sorting',()=>{
-	const lib={skill:{guanxing:{},xunxun:{}}},get={translation:id=>({guanxing:'观星',xunxun:'恂恂'})[id]||id};
-	assert.equal(getSourceMoveTitle({name:'chooseToMove',parent:{name:'guanxing'}},get,lib),'观星');
-	assert.equal(getSourceMoveTitle({name:'chooseToMove',prompt:'自若：请整理手牌顺序'},get,lib),'自若');
-	assert.equal(getSourceMoveTitle({name:'chooseToMove',prompt:'点击或拖动将牌移动到牌堆顶或牌堆底',list:[['牌堆顶',[]],['牌堆底']]},get,lib),'观星');
-	const event={name:'chooseToMove',skill:'xunxun'};event.parent=event;
-	assert.equal(getSourceMoveTitle(event,get,lib),'恂恂');
+test("titles use the real skill name and preserve plain labels for non-skill sorting", () => {
+	const lib = { skill: { guanxing: {}, xunxun: {} } };
+	const get = { translation: id => ({ guanxing: "观星", xunxun: "恂恂" })[id] || id };
+	assert.equal(getSourceMoveTitle({ name: "chooseToMove", parent: { name: "guanxing" } }, get, lib), "观星");
+	assert.equal(getSourceMoveTitle({ name: "chooseToMove", prompt: "自若：请整理手牌顺序" }, get, lib), "自若");
+	assert.equal(
+		getSourceMoveTitle(
+			{ name: "chooseToMove", prompt: "点击或拖动将牌移动到牌堆顶或牌堆底", list: [["牌堆顶", []], ["牌堆底"]] },
+			get,
+			lib
+		),
+		"观星"
+	);
+	const event = { name: "chooseToMove", skill: "xunxun" };
+	event.parent = event;
+	assert.equal(getSourceMoveTitle(event, get, lib), "恂恂");
 });
 
-test('ordinary dialogs and a different event dialog are left untouched',()=>{
-	const dialog={};
-	assert.equal(decorateSourceMoveDialog(dialog,{name:'chooseButton',dialog},{}),false);
-	assert.equal(decorateSourceMoveDialog(dialog,{name:'chooseToMove',dialog:{}},{}),false);
-	assert.doesNotThrow(()=>closeSourceMoveDialog(dialog));
-});
-
-test('native panel, row labels and empty slots retain their source hashes and the last loading style uses the same panel',()=>{
-	const root=new URL('../assets/move-dialog/',import.meta.url),config=JSON.parse(fs.readFileSync(new URL('sources.json',root),'utf8'));
-	for(const record of [...config.files,...config.derived]){
-		const bytes=fs.readFileSync(new URL(record.file,root));
-		assert.equal(createHash('sha256').update(bytes).digest('hex'),record.sha256);
-		assert.deepEqual([bytes.readUInt32BE(16),bytes.readUInt32BE(20)],record.size);
+test("wide skill boards fit narrow screens even below the preferred minimum card scale", () => {
+	for (const [width, height] of [[320, 568], [390, 844], [844, 390]]) {
+		const metrics = computeSkillWindowMetrics(width, height, { designContentWidth: 1500 });
+		assert.ok(1500 * metrics.unit <= width - 16);
 	}
-	assert.ok(fs.readFileSync(new URL('panel.png',root)).equals(fs.readFileSync(new URL('../image/ui/dialog/dialog5.png',import.meta.url))));
-	assert.equal(config.loadingStyle.value,'onlineUI');
+});
+
+test("Wugu detection terminates on cyclic event ancestry", () => {
+	const env = createTestBrowserEnv();
+	const dialog = env.makeDialog();
+	dialog.videoId = 7;
+	const event = { name: "chooseButton" };
+	event.parent = event;
+	assert.equal(isWuguDialog(dialog, event), false);
+});
+
+test("native textbuttons retain their nodes, links and caption hosts in the options window", () => {
+	const env = createTestBrowserEnv();
+	const dialog = env.makeDialog();
+	const buttons = ["摸两张牌", "回复一点体力", "取消"].map(label => {
+		const caption = env.document.createElement("div");
+		caption.className = "caption";
+		const button = env.document.createElement("div");
+		button.className = "popup text textbutton selectable";
+		button.textContent = label;
+		button.link = label;
+		caption.appendChild(button);
+		dialog.content.appendChild(caption);
+		return button;
+	});
+	dialog.buttons = buttons;
+	assert.equal(decorateSourceGeneralDialog(dialog, { name: "chooseButton", dialog }, { ui: { arena: env.arena } }), true);
+	assert.ok(dialog.classList.contains("is-text-buttons"));
+	for (const button of buttons) {
+		assert.ok(button.classList.contains("hh-skill2025-option-btn"));
+		assert.ok(button.parentElement.classList.contains("hh-gen-option-host"));
+		assert.equal(button.link, button.textContent);
+	}
+	closeSourceGeneralDialog(dialog);
+});
+
+test("ordinary non-matching dialogs and mismatched event dialogs are left untouched by move decorator", () => {
+	const dialog = {};
+	assert.equal(decorateSourceMoveDialog(dialog, { name: "chooseButton", dialog }, {}), false);
+	assert.equal(decorateSourceMoveDialog(dialog, { name: "chooseToMove", dialog: {} }, {}), false);
+	assert.doesNotThrow(() => closeSourceMoveDialog(dialog));
+});
+
+test("all extracted Laya 2025 textures and derived files match SHA-256 and PNG dimensions", () => {
+	const root = new URL("../assets/move-dialog/", import.meta.url);
+	const config = JSON.parse(fs.readFileSync(new URL("sources.json", root), "utf8"));
+	assert.ok(config.files.length >= 60);
+	for (const record of [...config.files, ...config.derived]) {
+		const bytes = fs.readFileSync(new URL(record.file, root));
+		assert.equal(createHash("sha256").update(bytes).digest("hex"), record.sha256, `SHA mismatch for ${record.file}`);
+		if (record.file.endsWith(".png") && Array.isArray(record.size)) {
+			assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], record.size, `Size mismatch for ${record.file}`);
+		}
+	}
+	assert.ok(
+		fs.readFileSync(new URL("panel.png", root)).equals(fs.readFileSync(new URL("../image/ui/dialog/dialog5.png", import.meta.url)))
+	);
+	assert.equal(config.loadingStyle.value, "onlineUI");
+});
+
+test("PinDian FX_eff_yingmeiying Spine 4 binary decodes both play (win) and play2 (not-win) animations", async () => {
+	const spine = await loadSpine4Runtime();
+	const folder = new URL("../assets/move-dialog/pindian-result/", import.meta.url);
+	const atlasText = fs.readFileSync(new URL("FX_eff_yingmeiying.atlas.txt", folder), "utf8");
+	const skelBytes = new Uint8Array(fs.readFileSync(new URL("FX_eff_yingmeiying.skel", folder)));
+	const fakeImg = { width: 970, height: 970 };
+
+	const winModel = decodeKillCombo(spine, PINDIAN_SPINE_ACTIONS.win, atlasText, skelBytes, {
+		"FX_eff_yingmeiying.png": fakeImg,
+	});
+	const loseModel = decodeKillCombo(spine, PINDIAN_SPINE_ACTIONS.lose, atlasText, skelBytes, {
+		"FX_eff_yingmeiying.png": fakeImg,
+	});
+	assert.ok(winModel.animation.duration > 1.0 && winModel.animation.duration < 1.3);
+	assert.ok(loseModel.animation.duration > 2.0 && loseModel.animation.duration < 2.4);
+});
+
+test("human Guanxing dialog mounts 2025 chrome, 5+5 slots, yxt pills, and authentic hide/show window toggle", () => {
+	const env = createTestBrowserEnv(1650, 750);
+	const dialog = env.makeDialog();
+	const topLabel = env.document.createElement("div");
+	topLabel.className = "text center choosetomove";
+	topLabel.textContent = "牌堆顶";
+	const topCards = env.document.createElement("div");
+	topCards.className = "buttons popup guanxing";
+	for (let i = 0; i < 5; i++) topCards.appendChild(env.makeCardButton({ name: "sha", number: i + 1 }));
+
+	const botLabel = env.document.createElement("div");
+	botLabel.className = "text center choosetomove";
+	botLabel.textContent = "牌堆底";
+	const botCards = env.document.createElement("div");
+	botCards.className = "buttons popup guanxing";
+
+	dialog.content.append(topLabel, topCards, botLabel, botCards);
+	dialog.buttons = [...topCards.children];
+
+	const lib = { skill: { guanxing: {} } };
+	const get = { translation: id => ({ guanxing: "观星" })[id] || id };
+	const _status = { clicked: true };
+	const game = {};
+	const ui = { arena: env.arena, dialogs: [dialog], controls: [], updates: [], control: env.document.createElement("div"), create: { control: () => env.document.createElement("div") } };
+
+	const ok = decorateSourceSkillWindow(dialog, { name: "chooseToMove", skill: "guanxing", dialog }, { lib, get, ui, game, _status });
+	assert.equal(ok, true);
+	assert.ok(dialog.classList.contains("hh-skill2025-window"));
+	assert.equal(dialog.dataset.winStyle, "1");
+
+	const chrome = getSkillWindowChrome(dialog);
+	assert.equal(chrome.titleEl.textContent, "观星");
+	assert.equal(dialog.querySelectorAll(".hh-skill2025-area-title").length, 2);
+	assert.equal(dialog.querySelectorAll(".hh-skill2025-slot").length, 10);
+
+	// dialogVisibility and dialogCardSizing must defer to .hh-skill2025-window
+	const vis = setupDialogVisibility({ game, ui, _status }, env.document);
+	assert.equal(vis.attach(dialog), undefined);
+	assert.equal(vis.button, null);
+	const prevScale = topCards.children[0].style.scale;
+	updateDialogCardSizing(dialog, 0.5, { name: "chooseToMove", dialog });
+	assert.equal(topCards.children[0].style.scale, prevScale);
+
+	// Hide button collapses window and mounts "显示弹窗" button on arena; clicking showBtn restores it
+	assert.equal(chrome.showBtn.hidden, true);
+	chrome.hideBtn.emit("click");
+	assert.equal(_status.clicked, false);
+	assert.ok(dialog.classList.contains("hh-skill2025-collapsed"));
+	assert.equal(chrome.showBtn.hidden, false);
+	assert.equal(chrome.showBtn.textContent, "显示弹窗");
+	assert.equal(chrome.showBtn.parentNode, env.arena);
+
+	chrome.showBtn.emit("click");
+	assert.equal(dialog.classList.contains("hh-skill2025-collapsed"), false);
+	assert.equal(chrome.showBtn.hidden, true);
+
+	closeSourceSkillWindow(dialog);
+	assert.equal(dialog.classList.contains("hh-skill2025-window"), false);
+});
+
+test("AI spectator Guanxing preview renders face-down cards, '{武将名}正在排列卡牌', countdown bar, and animates into final moved rows", () => {
+	const env = createTestBrowserEnv(1650, 750);
+	const intervals = new Map();
+	let seq = 0;
+	const lib = { skill: { guanxing: {} } };
+	const get = {
+		translation: id => ({ guanxing: "观星", zhugeliang: "界诸葛亮" })[id] || String(id),
+		slimName: p => p?.label || "界诸葛亮",
+		is: { shownCard: () => false },
+	};
+	const game = { me: { name: "xuncai" } };
+	const ui = { arena: env.arena };
+	const _status = {};
+
+	const ctrl = createAiMovePreviewController(
+		{ lib, game, ui, get, _status },
+		{
+			now: env.environment.now,
+			setTimer: env.environment.setTimer,
+			clearTimer: env.environment.clearTimer,
+			setInterval(fn, ms) {
+				const id = ++seq;
+				const loop = () => {
+					if (!intervals.has(id)) return;
+					fn();
+					intervals.set(id, env.environment.setTimer(loop, ms));
+				};
+				intervals.set(id, env.environment.setTimer(loop, ms));
+				return id;
+			},
+			clearInterval(id) {
+				const t = intervals.get(id);
+				if (t) env.environment.clearTimer(t);
+				intervals.delete(id);
+			},
+		}
+	);
+
+	const cards = Array.from({ length: 5 }, (_, i) => ({ name: "sha", number: i + 1 }));
+	const aiPlayer = { name: "zhugeliang", label: "界诸葛亮", isUnderControl: () => false };
+	const event = {
+		name: "chooseToMove",
+		skill: "guanxing",
+		player: aiPlayer,
+		list: [["牌堆顶", cards.slice()], ["牌堆底", []]],
+		result: {
+			bool: true,
+			moved: [[cards[2]], [cards[0], cards[1], cards[3], cards[4]]],
+		},
+	};
+
+	const token = ctrl.start(aiPlayer, 1800, event);
+	assert.ok(token);
+	const previewDialog = env.arena.querySelector(".hh-skill2025-ai-move");
+	assert.ok(previewDialog);
+
+	const chrome = getSkillWindowChrome(previewDialog);
+	assert.equal(chrome.titleEl.textContent, "观星");
+	assert.equal(chrome.descEl.textContent, "界诸葛亮正在排列卡牌");
+	assert.equal(chrome.timerEl.hidden, false);
+
+	const aiCards = previewDialog.querySelectorAll(".hh-skill2025-ai-card");
+	assert.equal(aiCards.length, 5);
+	assert.ok(aiCards.every(c => c.classList.contains("is-facedown")));
+
+	const initialTopTransforms = aiCards.map(c => c.style.transform);
+	env.advance(1600);
+	const settledTransforms = aiCards.map(c => c.style.transform);
+	// Cards [0,1,3,4] moved to bottom row (different Y), card [2] moved to top slot 0
+	assert.notDeepEqual(settledTransforms, initialTopTransforms);
+
+	ctrl.stop(token);
+	assert.equal(env.arena.querySelector(".hh-skill2025-ai-move"), null);
+});
+
+test("SelectCardWindow (choosePlayerCard/discardPlayerCard/gainPlayerCard) renders Hand + 5 named Equip slots + 3 named Judge slots", () => {
+	const env = createTestBrowserEnv(1650, 750);
+	const dialog = env.makeDialog();
+
+	const hTitle = env.document.createElement("div");
+	hTitle.textContent = "手牌区";
+	const hBtns = env.document.createElement("div");
+	hBtns.className = "buttons";
+	const h1 = env.makeCardButton({ name: "sha" }, "blank");
+	const h2 = env.makeCardButton({ name: "shan" }, "blank");
+	hBtns.append(h1, h2);
+
+	const eTitle = env.document.createElement("div");
+	eTitle.textContent = "装备区";
+	const eBtns = env.document.createElement("div");
+	eBtns.className = "buttons";
+	const horse = env.makeCardButton({ name: "chitu", subtype: "equip4" });
+	horse.classList.add("selectable");
+	eBtns.appendChild(horse);
+
+	const jTitle = env.document.createElement("div");
+	jTitle.textContent = "判定区";
+	const jBtns = env.document.createElement("div");
+	jBtns.className = "buttons";
+	const lebu = env.makeCardButton({ name: "lebu" });
+	lebu.classList.add("selectable");
+	jBtns.appendChild(lebu);
+
+	dialog.content.append(hTitle, hBtns, eTitle, eBtns, jTitle, jBtns);
+	dialog.buttons = [h1, h2, horse, lebu];
+
+	const get = {
+		translation: id => ({ guohe: "过河拆桥", caocao: "曹操" })[id] || String(id),
+		slimName: p => p?.label || "曹操",
+		subtype: c => c?.subtype || "",
+		select: s => [s, s],
+	};
+	const lib = { card: { guohe: {} } };
+	const event = {
+		name: "discardPlayerCard",
+		card: { name: "guohe" },
+		target: { label: "曹操" },
+		selectButton: 1,
+		dialog,
+	};
+
+	assert.equal(decorateSourcePlayerCardDialog(dialog, event, { ui: { arena: env.arena }, get, lib, game: {}, _status: {} }), true);
+	assert.equal(dialog.dataset.winStyle, "1");
+	assert.equal(dialog.querySelectorAll(".hh-skill2025-area-title").length, 3);
+	const slotLabels = dialog.querySelectorAll(".hh-skill2025-slot-label").map(n => n.textContent);
+	assert.deepEqual(slotLabels, ["武器", "防具", "防御马", "进攻马", "宝物", "闪电", "乐不思蜀", "兵粮寸断"]);
+	assert.ok(h1.classList.contains("hh-skill2025-facedown-btn"));
+	// Attack horse (index 3) sits further right than slot 0; Lebu (index 1) sits at judge slot 1
+	assert.ok(parseInt(horse.style.left, 10) > 300);
+	assert.ok(parseInt(lebu.style.left, 10) > 100);
+
+	closeSourceZoneDialog(dialog);
+});
+
+test("SwapCardWindow (moveCard) builds two-seat 8-slot board and animates selected card to destination row", () => {
+	const env = createTestBrowserEnv(1650, 750);
+	const dialog = env.makeDialog();
+	const btnsWrap = env.document.createElement("div");
+	btnsWrap.className = "buttons";
+	const weaponCard = { name: "qinggang", subtype: "equip1" };
+	const btn = env.makeCardButton(weaponCard);
+	btn.classList.add("selectable");
+	btnsWrap.appendChild(btn);
+	dialog.content.appendChild(btnsWrap);
+	dialog.buttons = [btn];
+
+	const src = { label: "张郃", getCards: () => [weaponCard] };
+	const dst = { label: "刘备", getCards: () => [] };
+	const parent = { name: "moveCard", skill: "qiaobian", result: { targets: [src, dst] } };
+	const event = {
+		name: "chooseButton",
+		targets0: src,
+		targets1: dst,
+		nojudge: false,
+		dialog,
+		getParent: () => parent,
+	};
+	const lib = { skill: { qiaobian: {} } };
+	const get = {
+		translation: id => ({ qiaobian: "巧变" })[id] || String(id),
+		slimName: p => p?.label || "",
+		subtype: c => c?.subtype || "",
+		position: () => "e",
+	};
+	const ui = { arena: env.arena, create: { button: c => env.makeCardButton(c) } };
+
+	assert.equal(decorateSourceSwapCardDialog(dialog, event, { ui, get, lib, game: {}, _status: {} }), true);
+	assert.equal(dialog.querySelectorAll(".hh-skill2025-slot").length, 16);
+	const topY = btn.style.top;
+	btn.classList.add("selected");
+	env.notifyMutations(dialog.content);
+	assert.notEqual(btn.style.top, topY);
+	assert.ok(parseInt(btn.style.top, 10) > parseInt(topY, 10));
+
+	closeSourceZoneDialog(dialog);
+});
+
+test("WuGuFengDengWindow uses 4-column grid, keeps claimed cards in place, and attaches general avatar badge", () => {
+	const env = createTestBrowserEnv(1650, 750);
+	const dialog = env.makeDialog();
+	dialog.videoId = 42;
+	const caption = env.document.createElement("div");
+	caption.className = "caption";
+	caption.textContent = "五谷丰登";
+	const btnsWrap = env.document.createElement("div");
+	btnsWrap.className = "buttons";
+	const btns = Array.from({ length: 5 }, (_, i) => env.makeCardButton({ name: "tao", number: i + 1 }));
+	btnsWrap.append(...btns);
+	dialog.content.append(caption, btnsWrap);
+	dialog.buttons = btns.slice();
+
+	const chooser = { name: "liubei", group: "shu", label: "刘备", getName: () => "刘备" };
+	const game = { players: [chooser], me: { name: "guanyu" } };
+	const lib = { assetURL: "" };
+	const get = { slimName: p => p?.label || "", translation: p => p?.label || String(p) };
+	const _status = { event: { name: "wugu", target: chooser } };
+
+	assert.equal(decorateSourceGeneralDialog(dialog, _status.event, { ui: { arena: env.arena }, get, lib, game, _status }), true);
+	assert.equal(dialog.dataset.winStyle, "1"); // 5 cards -> 2 rows -> bg-big
+	assert.equal(getSkillWindowChrome(dialog).descEl.textContent, "等待刘备选择卡牌");
+
+	// Simulate first card claimed by 刘备
+	const setion = env.document.createElement("div");
+	setion.className = "cardsetion";
+	setion.textContent = "刘备";
+	btns[0].appendChild(setion);
+	dialog.buttons.splice(0, 1);
+	env.notifyMutations(dialog.content);
+
+	assert.ok(btns[0].classList.contains("hh-skill2025-claimed"));
+	const badge = btns[0].querySelector(".hh-skill2025-gen-badge");
+	assert.ok(badge);
+	assert.equal(badge.querySelector(".hh-skill2025-gen-namebar").textContent, "刘备");
+
+	closeSourceGeneralDialog(dialog);
+});
+
+test("PinDianWindow opens dual and multi layouts with point headers and soft divider, and closes on ui.clear", () => {
+	const env = createTestBrowserEnv(1650, 750);
+	let cleared = 0;
+	const ui = {
+		arena: env.arena,
+		clear() {
+			cleared++;
+		},
+	};
+	const lib = { config: { animation: false }, skill: { quhu: {} }, assetURL: "" };
+	const get = {
+		translation: id => ({ quhu: "驱虎" })[id] || String(id),
+		slimName: p => p?.label || "",
+		number: c => c?.number || 0,
+	};
+	const p1 = { label: "荀彧", group: "wei" };
+	const p2 = { label: "吕布", group: "qun" };
+	const p3 = { label: "貂蝉", group: "qun" };
+	const c1 = { name: "sha", number: 13, copy: () => env.makeCardButton({ name: "sha", number: 13 }) };
+	const c2 = { name: "shan", number: 6, copy: () => env.makeCardButton({ name: "shan", number: 6 }) };
+	const c3 = { name: "tao", number: 9, copy: () => env.makeCardButton({ name: "tao", number: 9 }) };
+	const _status = { event: { name: "chooseToCompare", skill: "quhu", num1: 13, num2: 6 } };
+
+	const ctrl = createSourcePindianController(
+		{ lib, game: {}, ui, get, _status },
+		{
+			document: env.document,
+			now: env.environment.now,
+			setTimer: env.environment.setTimer,
+			clearTimer: env.environment.clearTimer,
+			requestFrame: () => 1,
+			cancelFrame: () => {},
+		}
+	);
+
+	assert.equal(ctrl.openCompare(p1, c1, [p2], [c2], _status.event), true);
+	assert.ok(ctrl.activeDialog.classList.contains("is-dual"));
+	assert.equal(getSkillWindowChrome(ctrl.activeDialog).titleEl.textContent, "驱虎");
+	const points = ctrl.activeDialog.querySelectorAll(".hh-skill2025-pindian-point").map(n => n.textContent);
+	assert.deepEqual(points, ["点数：K", "点数：6"]);
+
+	env.advance(1000);
+	assert.equal(ctrl.activeDialog.querySelector(".hh-skill2025-pindian-stamp").hidden, true);
+	_status.event.result = { bool: true };
+	env.advance(50);
+	assert.equal(ctrl.activeDialog.querySelector(".hh-skill2025-pindian-stamp").dataset.outcome, "win");
+	// Skill modifiers can reverse the printed card comparison before compareFixing finishes.
+	const corrected = { name: "chooseToCompareEffect", num1: 3, num2: 6 };
+	ctrl.openCompare(p1, c1, [p2], [c2], corrected);
+	env.advance(1600);
+	assert.equal(ctrl.activeDialog.querySelector(".hh-skill2025-pindian-stamp").hidden, true);
+	corrected.result = { bool: false };
+	env.advance(50);
+	assert.equal(ctrl.activeDialog.querySelector(".hh-skill2025-pindian-stamp").dataset.outcome, "lose");
+	assert.equal(ctrl.activeDialog.querySelector(".hh-skill2025-pindian-point").textContent, "点数：3");
+
+	// Multi-target PinDian has soft-divider
+	assert.equal(ctrl.openCompare(p1, c1, [p2, p3], [c2, c3], { name: "chooseToCompareMultiple", skill: "quhu" }), true);
+	assert.ok(ctrl.activeDialog.classList.contains("is-multi"));
+	assert.ok(ctrl.activeDialog.querySelector(".hh-skill2025-pindian-divider"));
+	// Sequential rounds reuse one window and use each target's resolved result.
+	const multiple = { name: "chooseToCompareMultiple", targets: [p2, p3], cardlist: [c2, c3], result: { num1: [13], num2: [6] } };
+	ctrl.openCompare(p1, c1, [p2], [c2], multiple);
+	const multiDialog = ctrl.activeDialog;
+	env.advance(1000);
+	assert.equal(multiDialog.querySelector(".hh-skill2025-pindian-stamp").dataset.outcome, "win");
+	ctrl.openCompare(p1, c1, [p3], [c3], multiple);
+	assert.equal(ctrl.activeDialog, multiDialog);
+	env.advance(1000);
+	assert.equal(multiDialog.querySelector(".hh-skill2025-pindian-stamp").hidden, true);
+	multiple.result.num1[1] = 3;
+	multiple.result.num2[1] = 9;
+	env.advance(50);
+	assert.equal(multiDialog.querySelector(".hh-skill2025-pindian-stamp").dataset.outcome, "lose");
+
+	ui.clear();
+	assert.equal(cleared, 1);
+	assert.equal(ctrl.active, false);
+});
+
+test("character selection dialogs and plain prompt bars are excluded from 2025 SkillWindow decoration", () => {
+	const env = createTestBrowserEnv(1650, 750);
+
+	// 1. Character button dialog
+	const charDialog = env.makeDialog();
+	const wrap = env.document.createElement("div");
+	wrap.className = "buttons";
+	const charBtn = env.document.createElement("div");
+	charBtn.className = "button character";
+	wrap.appendChild(charBtn);
+	charDialog.content.appendChild(wrap);
+	charDialog.buttons = [charBtn];
+	assert.equal(decorateSourceSkillWindow(charDialog, { name: "chooseButton", dialog: charDialog }, { ui: { arena: env.arena }, lib: {}, get: {}, game: {}, _status: {} }), false);
+
+	// 2. Plain prompt dialog
+	const promptDialog = env.makeDialog();
+	promptDialog.classList.add("prompt");
+	const cap = env.document.createElement("div");
+	cap.className = "caption";
+	cap.textContent = "出牌阶段，请选择一张牌";
+	promptDialog.content.appendChild(cap);
+	assert.equal(decorateSourceSkillWindow(promptDialog, { name: "chooseToUse", dialog: promptDialog }, { ui: { arena: env.arena }, lib: {}, get: {}, game: {}, _status: {} }), false);
 });

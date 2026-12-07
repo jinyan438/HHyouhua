@@ -2,8 +2,8 @@
 // may load different dialog styles or retain a character-selection arena class.
 export function updateDialogCardSizing(dialog, scale, event) {
 	if (!dialog?.content || !Number.isFinite(scale) || scale <= 0) return;
-	if (dialog.classList.contains("hh-source-move-dialog") || dialog.classList.contains("hh-source-reveal-dialog") ||
-		["chooseToMove", "chooseToMove_new"].includes(event?.name)) return;
+	if (dialog.classList.contains("hh-skill2025-window") || dialog.classList.contains("hh-source-move-dialog") ||
+		dialog.classList.contains("hh-source-reveal-dialog") || ["chooseToMove", "chooseToMove_new"].includes(event?.name)) return;
 
 	const setZoom = (node, value) => {
 		const current = Number.parseFloat(node.style.getPropertyValue("zoom"));

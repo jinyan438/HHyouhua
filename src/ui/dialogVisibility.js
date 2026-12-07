@@ -58,6 +58,7 @@ export function setupDialogVisibility({ game, ui, _status }, doc = document) {
 	};
 	const hasContent = dialog => {
 		if (!dialog) return false;
+		if (dialog.classList.contains("hh-skill2025-window")) return false;
 		if (dialog._hhSelection || dialog.closest(".hh-identity-viewport, .hh-point-picker, .hh-character-browser, .menu")) return false;
 		const event = _status.event;
 		const opening = event?.name === "chooseCharacter" ? event : event?.getParent?.("chooseCharacter");

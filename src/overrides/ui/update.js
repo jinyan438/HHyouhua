@@ -8,6 +8,7 @@ import { lib, game, ui, get, _status } from "noname";
 import { throttle } from "../../animation/index.js";
 import { getBaseUiUpdate } from "./base.js";
 import { updateSourceLoadingDialog } from "../../ui/sourceMoveDialog.js";
+import { decorateSourceSkillWindow } from "../../ui/sourceSkillWindows.js";
 import { updateDialogCardSizing } from "../../ui/dialogCardSizing.js";
 
 /**
@@ -101,6 +102,14 @@ export function uiUpdate() {
 
 	// Normalize the real card nodes before measuring their dialog, including on Android.
 	updateDialogCardSizing(ui.dialog, decadeUI.getCardBestScale(), _status.event);
+
+	if (
+		ui.dialog.classList.contains("hh-skill2025-window") ||
+		decorateSourceSkillWindow(ui.dialog, _status.event, { lib, game, ui, get, _status })
+	) {
+		ui.dialog.classList.remove("prompt");
+		return;
+	}
 
 	// 处理对话框样式
 	if (

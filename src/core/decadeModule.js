@@ -106,7 +106,6 @@ export function initDecadeModule() {
 		this.css(`${decadeUIPath}src/styles/source-skill-marks.css`);
 		this.css(`${decadeUIPath}src/styles/equip.css`);
 		this.css(`${decadeUIPath}src/styles/layout.css`);
-		this.css(`${decadeUIPath}src/styles/source-move-dialog.css`);
 		this.css(`${decadeUIPath}src/styles/source-reveal.css`);
 		this.css(`${decadeUIPath}src/styles/lucky-card.css`);
 		document.body.setAttribute("data-style", style);
@@ -138,9 +137,10 @@ export function initDecadeModule() {
 			this.css(`${decadeUIPath}src/styles/source-active-skill-glow.css`);
 		}
 
-		// Original card geometry follows every theme stylesheet.
+		// Original card geometry and 2025 SkillWindow popups follow every theme stylesheet.
 		this.css(`${decadeUIPath}src/styles/original-cards.css`);
 		this.css(`${decadeUIPath}src/styles/public-hand.css`);
+		this.css(`${decadeUIPath}src/styles/source-move-dialog.css`);
 
 		// 初始化亮将钩子
 		this.prefixMark.setupShowCharacterHook();

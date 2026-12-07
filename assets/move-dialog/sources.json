@@ -1,68 +1,1806 @@
 {
-  "files": [
-    {
-      "file": "panel-half.png",
-      "source": "Assets/Res/Picture/SkillWin/skill2025_bg_big.png",
-      "bundle": "3e783501a60dace2",
-      "size": [
-        874,
-        495
-      ],
-      "sha256": "01b928d47b07ab485b2553c6a039cf505c6ae849d50c0413408c7c8421316931"
-    },
-    {
-      "file": "card-slot.png",
-      "source": "Assets/Res/Picture/SkillWin/skill2025_bg_card.png",
-      "bundle": "3e783501a60dace2",
-      "size": [
-        128,
-        173
-      ],
-      "sha256": "a30daeea5e33e278405169fb3eba4c612475eadd9ec8c29dd33259ba354eb7ff"
-    },
-    {
-      "file": "row-label.png",
-      "source": "Assets/Res/Picture/SkillWin/skill2025_title_vertical.png",
-      "bundle": "3e783501a60dace2",
-      "size": [
-        41,
-        137
-      ],
-      "sha256": "492660f0c0a7ed6fec4b48d32e5b7323c3beaa5ff3143f9d6a52c1251213b59c"
-    },
-    {
-      "file": "expand.png",
-      "source": "Assets/Res/Picture/SkillWin/skill_window_close.png",
-      "bundle": "3e783501a60dace2",
-      "size": [
-        44,
-        41
-      ],
-      "sha256": "acd19152ab3a85f5794fabc3c37583323834b29b289b107f433e26fc21885028"
-    }
+  "sourceClient": "E:/AI/sanguosha/sanguosha2/work/main.js",
+  "clientSha256": "9da2e7f5f71cd6dbd786d22015f2630661180a22eeb1195da47f26f737b9f078",
+  "designStage": [
+    1750,
+    750
   ],
-  "derived": [
-    {
-      "file": "panel.png",
-      "size": [
-        1748,
-        450
-      ],
-      "sha256": "1c29055c8e1130e8c3aa65a87d467d1d9770178771b7315aed48677a9a61a612",
-      "cropBottom": 45
-    },
-    {
-      "file": "slot-tile.png",
-      "size": [
-        144,
-        173
-      ],
-      "sha256": "0ed0ea5a28fb3b3fc44086a57f7845287ae5d60e6634d35224a071b6708190c2"
-    }
+  "cardSize": [
+    126,
+    174
   ],
+  "windowClasses": {
+    "base": [
+      "rki",
+      "Z2i"
+    ],
+    "areaTitle": "yxt",
+    "cardSlot": [
+      "qLt",
+      "MZt"
+    ],
+    "cardUi": [
+      "Rns",
+      "eCs"
+    ],
+    "move": [
+      "$Ss",
+      "MRs",
+      "CRs",
+      "mRs",
+      "URs",
+      "TRs",
+      "LSs",
+      "jSs"
+    ],
+    "selectZone": [
+      "xSs",
+      "RRs",
+      "ARs"
+    ],
+    "swapField": [
+      "ZSs",
+      "oIs",
+      "DRs",
+      "kRs"
+    ],
+    "wugu": [
+      "mSs",
+      "IRs"
+    ],
+    "pindian": [
+      "ags",
+      "ogs",
+      "bqi",
+      "vqi",
+      "kqi"
+    ],
+    "chooseCard": [
+      "tEs",
+      "ySs",
+      "QSs",
+      "USs"
+    ],
+    "options": [
+      "VSs",
+      "BSs",
+      "Y2i",
+      "wSs",
+      "pps",
+      "Sps"
+    ]
+  },
   "loadingStyle": {
     "value": "onlineUI",
     "file": "image/ui/dialog/dialog5.png"
   },
-  "slotTileGap": 16
+  "slotTileGap": 13,
+  "files": [
+    {
+      "file": "bg-big-half.png",
+      "source": "res/assets/BigBg/skill2025_bg_big.png",
+      "bytes": 122400,
+      "sha256": "0f18f27d5f051b5ca0e8c0b27fb9d667d28332c99513d46e64c43d9844d510ee",
+      "size": [
+        873,
+        495
+      ],
+      "crc": "7db8ac06"
+    },
+    {
+      "file": "bg-small-half.png",
+      "source": "res/assets/BigBg/skill2025_bg_small.png",
+      "bytes": 118499,
+      "sha256": "da5b7d781b1fde2874f74c2a628a04081478e75089079ecbc5bec682cb7a24fa",
+      "size": [
+        874,
+        415
+      ],
+      "crc": "d997c40e"
+    },
+    {
+      "file": "bg-decide-half.png",
+      "source": "res/assets/BigBg/skill2025_bg_decide.png",
+      "bytes": 52862,
+      "sha256": "23f3300e0cb47e1cb897cd2c027475c86cda0b7469d9c251e7fc1299f36cdcf8",
+      "size": [
+        722,
+        352
+      ],
+      "crc": "a7da1771"
+    },
+    {
+      "file": "bg-ex.png",
+      "source": "res/assets/game/gamewindow.png",
+      "bytes": 10065,
+      "sha256": "5889ee2bd790f54ae067725b7439ecde56e05423f2e2c13ae64321d9908075ac",
+      "size": [
+        183,
+        364
+      ],
+      "atlas": "res/assets/game/gamewindow.atlas",
+      "sourceFrame": "skill2025_bg_ex.png",
+      "sourceRect": [
+        0,
+        0,
+        183,
+        364
+      ],
+      "sourceSize": [
+        183,
+        364
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "card-slot.png",
+      "source": "res/assets/game/gamewindow.png",
+      "bytes": 12210,
+      "sha256": "0e81c504a25c31cad8597f814ea81308a6152756fc63dd7581046b9240059018",
+      "size": [
+        128,
+        173
+      ],
+      "atlas": "res/assets/game/gamewindow.atlas",
+      "sourceFrame": "skill2025_bg_card.png",
+      "sourceRect": [
+        495,
+        0,
+        128,
+        173
+      ],
+      "sourceSize": [
+        128,
+        173
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "bg-content.png",
+      "source": "res/assets/game/gamewindow.png",
+      "bytes": 395,
+      "sha256": "2b68212adf27261704f49751c9605dd36dd132af2608c429498cc7bb06663c33",
+      "size": [
+        60,
+        60
+      ],
+      "atlas": "res/assets/game/gamewindow.atlas",
+      "sourceFrame": "skill2025_bg_content.png",
+      "sourceRect": [
+        500,
+        407,
+        60,
+        60
+      ],
+      "sourceSize": [
+        60,
+        60
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "bg-content2.png",
+      "source": "res/assets/game/gamewindow.png",
+      "bytes": 404,
+      "sha256": "0763caf3abe65e54c1f4e17a27ecb876bcd5691d71172b0552039f27a479f9c0",
+      "size": [
+        56,
+        56
+      ],
+      "atlas": "res/assets/game/gamewindow.atlas",
+      "sourceFrame": "skill2025_bg_content2.png",
+      "sourceRect": [
+        562,
+        407,
+        56,
+        56
+      ],
+      "sourceSize": [
+        56,
+        56
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "all-card-bg.png",
+      "source": "res/assets/game/gamewindow.png",
+      "bytes": 905,
+      "sha256": "8b4b1528b76ad0ee459434b11c74c91e6fb3867ed22b4ba296856b4064330fb2",
+      "size": [
+        38,
+        38
+      ],
+      "atlas": "res/assets/game/gamewindow.atlas",
+      "sourceFrame": "skill_all_card_bg.png",
+      "sourceRect": [
+        964,
+        0,
+        38,
+        38
+      ],
+      "sourceSize": [
+        38,
+        38
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "title-vertical.png",
+      "source": "res/assets/game/gamewindow.png",
+      "bytes": 1429,
+      "sha256": "cc18f6561e0078dd2ed77b28a28e65d594676dc70c8720b4624aa6a6362160b3",
+      "size": [
+        41,
+        137
+      ],
+      "atlas": "res/assets/game/gamewindow.atlas",
+      "sourceFrame": "skill2025_title_vertical.png",
+      "sourceRect": [
+        871,
+        0,
+        41,
+        137
+      ],
+      "sourceSize": [
+        41,
+        137
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "title-horizontal.png",
+      "source": "res/assets/game/gamewindow.png",
+      "bytes": 1340,
+      "sha256": "f8b5d7f7dcc2eaaff4ffa6182cb51e8262876a3c566e3bc1839e83417ebfd37b",
+      "size": [
+        136,
+        40
+      ],
+      "atlas": "res/assets/game/gamewindow.atlas",
+      "sourceFrame": "skill2025_title_horizontal.png",
+      "sourceRect": [
+        732,
+        120,
+        136,
+        40
+      ],
+      "sourceSize": [
+        136,
+        40
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "option-normal.png",
+      "source": "res/assets/game/gamewindow.png",
+      "bytes": 16668,
+      "sha256": "98d8e93542b5d7b1bb738d1c3489a8b0f76b52688eb724fbd892bd26bed8b6ab",
+      "size": [
+        308,
+        101
+      ],
+      "atlas": "res/assets/game/gamewindow.atlas",
+      "sourceFrame": "skill2025_option_normal.png",
+      "sourceRect": [
+        185,
+        103,
+        308,
+        101
+      ],
+      "sourceSize": [
+        308,
+        101
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "option-select.png",
+      "source": "res/assets/game/gamewindow.png",
+      "bytes": 19199,
+      "sha256": "1f6da031b764c909ab2a352f867d9d59a760fa3736f6e7a543e7c8feb5596c9e",
+      "size": [
+        308,
+        101
+      ],
+      "atlas": "res/assets/game/gamewindow.atlas",
+      "sourceFrame": "skill2025_option_select.png",
+      "sourceRect": [
+        185,
+        0,
+        308,
+        101
+      ],
+      "sourceSize": [
+        308,
+        101
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "option-disable.png",
+      "source": "res/assets/game/gamewindow.png",
+      "bytes": 14093,
+      "sha256": "08331ce7efda7f9543d65869fecbfbaa5c06d4f31b2f41086f56da1836b356e8",
+      "size": [
+        308,
+        101
+      ],
+      "atlas": "res/assets/game/gamewindow.atlas",
+      "sourceFrame": "skill2025_option_disable.png",
+      "sourceRect": [
+        185,
+        206,
+        308,
+        101
+      ],
+      "sourceSize": [
+        308,
+        101
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "option-lock.png",
+      "source": "res/assets/game/gamewindow.png",
+      "bytes": 2707,
+      "sha256": "23ff543724706c8fc0ad53ab42a17c9335db2eb8a3a4c7982e6fa9332fcf25ad",
+      "size": [
+        44,
+        27
+      ],
+      "atlas": "res/assets/game/gamewindow.atlas",
+      "sourceFrame": "skill2025_option_lock.png",
+      "sourceRect": [
+        822,
+        0,
+        44,
+        27
+      ],
+      "sourceSize": [
+        44,
+        27
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "tab-normal.png",
+      "source": "res/assets/game/gamewindow.png",
+      "bytes": 947,
+      "sha256": "78e6590d739a883f8049bbc8c526c8d57b8b56ce46b582b15a2a7d077ba375ca",
+      "size": [
+        137,
+        42
+      ],
+      "atlas": "res/assets/game/gamewindow.atlas",
+      "sourceFrame": "skill2025_tab_normal.png",
+      "sourceRect": [
+        185,
+        309,
+        137,
+        42
+      ],
+      "sourceSize": [
+        137,
+        42
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "tab-select.png",
+      "source": "res/assets/game/gamewindow.png",
+      "bytes": 4770,
+      "sha256": "8d92ccedf0fa80f934a939d73dacb7db8ec7c661844723c7ebeb481fedcebbcc",
+      "size": [
+        137,
+        42
+      ],
+      "atlas": "res/assets/game/gamewindow.atlas",
+      "sourceFrame": "skill2025_tab_select.png",
+      "sourceRect": [
+        732,
+        76,
+        137,
+        42
+      ],
+      "sourceSize": [
+        137,
+        42
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "skill-tab-normal.png",
+      "source": "res/assets/game/gamewindow.png",
+      "bytes": 24285,
+      "sha256": "15d0b1b486c778479530212de1acff230f3600730e11d828918699b448cc9184",
+      "size": [
+        294,
+        96
+      ],
+      "atlas": "res/assets/game/gamewindow.atlas",
+      "sourceFrame": "skill_tab_normal.png",
+      "sourceRect": [
+        327,
+        309,
+        294,
+        96
+      ],
+      "sourceSize": [
+        294,
+        96
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "skill-tab-select.png",
+      "source": "res/assets/game/gamewindow.png",
+      "bytes": 29101,
+      "sha256": "d11c49e89018b73034f931e879dbb9c0669b407219c62af05fbd1f7b330f7899",
+      "size": [
+        325,
+        118
+      ],
+      "atlas": "res/assets/game/gamewindow.atlas",
+      "sourceFrame": "skill_tab_select.png",
+      "sourceRect": [
+        0,
+        366,
+        325,
+        118
+      ],
+      "sourceSize": [
+        325,
+        118
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "window-hide.png",
+      "source": "res/assets/game/gamewindow.png",
+      "bytes": 2063,
+      "sha256": "e99bb96767fe4a5410d3f3dca28688673b8a8e812365b931d5cb637b4f106885",
+      "size": [
+        44,
+        41
+      ],
+      "atlas": "res/assets/game/gamewindow.atlas",
+      "sourceFrame": "skill_window_close.png",
+      "sourceRect": [
+        568,
+        465,
+        44,
+        41
+      ],
+      "sourceSize": [
+        44,
+        41
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "window-show-btn.png",
+      "source": "res/assets/game/gamewindow.png",
+      "bytes": 15660,
+      "sha256": "4fe122cb7262115bfe81609a96fc10ab39c7851e7653287833102e48539ab2c6",
+      "size": [
+        204,
+        72
+      ],
+      "atlas": "res/assets/game/gamewindow.atlas",
+      "sourceFrame": "window_btn_0_4_2024.png",
+      "sourceRect": [
+        495,
+        175,
+        204,
+        72
+      ],
+      "sourceSize": [
+        204,
+        72
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "card-type-bg.png",
+      "source": "res/assets/game/gamewindow.png",
+      "bytes": 6608,
+      "sha256": "589c87ea5455460caeb18f25713698777e62f23092b31c9358bbabfab6848d66",
+      "size": [
+        53,
+        144
+      ],
+      "atlas": "res/assets/game/gamewindow.atlas",
+      "sourceFrame": "card_type_bg.png",
+      "sourceRect": [
+        623,
+        290,
+        53,
+        144
+      ],
+      "sourceSize": [
+        53,
+        144
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "exchange-arrow.png",
+      "source": "res/assets/game/gamewindow.png",
+      "bytes": 4670,
+      "sha256": "3e6173e6d707b641709ad035e8816438936b966e66890624c26d1f1c5170c244",
+      "size": [
+        48,
+        51
+      ],
+      "atlas": "res/assets/game/gamewindow.atlas",
+      "sourceFrame": "exchange_jiantou_gameWindow.png",
+      "sourceRect": [
+        914,
+        0,
+        48,
+        51
+      ],
+      "sourceSize": [
+        48,
+        51
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "btn-confirm.png",
+      "source": "res/assets/game/gameBase.png",
+      "bytes": 9092,
+      "sha256": "ce360a3332aba3ee541112f1cfb145c5c292fd074cee4e8550b52c526dd26423",
+      "size": [
+        208,
+        72
+      ],
+      "atlas": "res/assets/game/gameBase.atlas",
+      "sourceFrame": "seatui_btns_confirm.png",
+      "sourceRect": [
+        400,
+        353,
+        208,
+        72
+      ],
+      "sourceSize": [
+        208,
+        72
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "btn-confirm-gray.png",
+      "source": "res/assets/game/gameBase.png",
+      "bytes": 4489,
+      "sha256": "fae627ab9521c69c7c27bb822133725c40743b16ac73356d80be0d0174f3d837",
+      "size": [
+        207,
+        72
+      ],
+      "atlas": "res/assets/game/gameBase.atlas",
+      "sourceFrame": "seatui_btns_gray.png",
+      "sourceRect": [
+        0,
+        393,
+        207,
+        72
+      ],
+      "sourceSize": [
+        207,
+        72
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "btn-cancel.png",
+      "source": "res/assets/game/gameBase.png",
+      "bytes": 6729,
+      "sha256": "019da6fe06a7aa3201671efa17e2d3178364c093182f9197afb40ace7a82f11b",
+      "size": [
+        177,
+        63
+      ],
+      "atlas": "res/assets/game/gameBase.atlas",
+      "sourceFrame": "seatui_btns_cancel.png",
+      "sourceRect": [
+        0,
+        467,
+        177,
+        63
+      ],
+      "sourceSize": [
+        177,
+        63
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "btn-cancel-gray.png",
+      "source": "res/assets/game/gameBase.png",
+      "bytes": 3978,
+      "sha256": "b29e30e0544d854ef746754d902f184cc8200607b545c9508a6971bc772b8454",
+      "size": [
+        177,
+        63
+      ],
+      "atlas": "res/assets/game/gameBase.atlas",
+      "sourceFrame": "seatui_btns_cancel_gray.png",
+      "sourceRect": [
+        388,
+        447,
+        177,
+        63
+      ],
+      "sourceSize": [
+        177,
+        63
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "btn-select-all.png",
+      "source": "res/assets/game/gameBase.png",
+      "bytes": 5193,
+      "sha256": "9aa2d049fc16e1037b0eba91b83b6c47be077d4342ca6c966195dd9e6397ff1c",
+      "size": [
+        142,
+        52
+      ],
+      "atlas": "res/assets/game/gameBase.atlas",
+      "sourceFrame": "seatui_btns_allselect.png",
+      "sourceRect": [
+        536,
+        645,
+        142,
+        52
+      ],
+      "sourceSize": [
+        142,
+        52
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "card-selected-frame.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 3702,
+      "sha256": "3eca106fe08295673715d00486f0be099db5f606669ab07c456e819f316373a3",
+      "size": [
+        123,
+        122
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "select_general_kuang_card.png",
+      "sourceRect": [
+        1552,
+        352,
+        123,
+        122
+      ],
+      "sourceSize": [
+        123,
+        122
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "card-selected-check.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 4578,
+      "sha256": "58cd85409fb15487c98bd9ec99f916ba80a76d701c6f6ed6fb42db383e30655a",
+      "size": [
+        93,
+        75
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "skill_select_img_card.png",
+      "sourceRect": [
+        1895,
+        742,
+        93,
+        75
+      ],
+      "sourceSize": [
+        93,
+        75
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "card-mask.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 220,
+      "sha256": "19200579160c14c9a2479d51c3bbf01a403ff33fe4fc8b0d8c0712cfd355db4a",
+      "size": [
+        40,
+        40
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "card_mask_face.png",
+      "sourceRect": [
+        1990,
+        741,
+        40,
+        40
+      ],
+      "sourceSize": [
+        40,
+        40
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "card-tag-bg.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 2417,
+      "sha256": "e0b17197d0d3871206ebeb03a301f2c3d593b0b14135312f3deb05b379ed50c5",
+      "size": [
+        85,
+        37
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "card_tag_bg.png",
+      "sourceRect": [
+        1819,
+        120,
+        85,
+        37
+      ],
+      "sourceSize": [
+        85,
+        37
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "card-back.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 47910,
+      "sha256": "e0364298ffc1b002f861135fe46a62072296cff7cc1a79265a752ff3aee51f1f",
+      "size": [
+        126,
+        174
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "EmptyCard_png.png",
+      "sourceRect": [
+        400,
+        176,
+        126,
+        174
+      ],
+      "sourceSize": [
+        126,
+        174
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/sha.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 21790,
+      "sha256": "860eadce18c12dc621fe194c57493a8c70595c32415f6375bb6467ca0184ad34",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_Sha_Nor.png",
+      "sourceRect": [
+        1318,
+        1060,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/sha_fire.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 22021,
+      "sha256": "152ca3d6c5ba67b06fd876290b4b940436b5e708e5fbec222ce1599b36a13bc3",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_HuoSha_Nor.png",
+      "sourceRect": [
+        1764,
+        1544,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/sha_thunder.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 22458,
+      "sha256": "110b83407c427df21f03b3035197bcd7522c66dd70dbcba896f7ce7dfc6f162f",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_LeiSha_Nor.png",
+      "sourceRect": [
+        1541,
+        1424,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/sha_ice.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 22805,
+      "sha256": "9a748740dfe024ef32198c3cbdc3c6c8999cb4180eeddb574c425db7e6e3cb17",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_BingSha_Nor.png",
+      "sourceRect": [
+        1541,
+        1244,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/shan.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 20236,
+      "sha256": "8d193831dc7df5cfb8de2aedbe57bdf2817413e3660d4f8db0f7336d328ff7ed",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_Shan_Nor.png",
+      "sourceRect": [
+        1764,
+        944,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/tao.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 18477,
+      "sha256": "b42f19d4fe468dd4e56c99e5efb7270f95ac38c06156ead8d6a6f89f2fd09690",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_Tao_Nor.png",
+      "sourceRect": [
+        1672,
+        764,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/jiu.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 18521,
+      "sha256": "fcd9f22337479b0b72d2ecc74f68a88d2b3747c09303143bbcce6047e1cd1d1b",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_Jiu_Nor.png",
+      "sourceRect": [
+        1318,
+        1180,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/guohe.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 18077,
+      "sha256": "953972ad87600f12724bf30ceb26ac9cbda12ba0490e75e107845e6cb2507df0",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_GuoHeChaiQiao_Nor.png",
+      "sourceRect": [
+        1541,
+        1484,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/shunshou.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 18330,
+      "sha256": "93b560c932ca87cce4bc51ed501b1af78ac009c989f37b49de261a706336adb5",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_ShunShouQianYang_Nor.png",
+      "sourceRect": [
+        136,
+        1960,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/wuzhong.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 18376,
+      "sha256": "2006e3efce8684c37e079f40c8682149e6aab689a6e1a79a68d773339ea5d0f3",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_WuZhongShengYou_Nor.png",
+      "sourceRect": [
+        872,
+        1936,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/juedou.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 18248,
+      "sha256": "34abdf5bc728497edbc4c86878243ef56b7432117454b80b66d1b8810a02a9fd",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_JueDou_Nor.png",
+      "sourceRect": [
+        1764,
+        884,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/nanman.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 17878,
+      "sha256": "7ecfb09b6bdc21ef458d4a12425dc41bfa0d462c4c151ce5beb32c278b16e8f4",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_NanManRuQin_Nor.png",
+      "sourceRect": [
+        1318,
+        1300,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/wanjian.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 19455,
+      "sha256": "560044b7a6c75aaa75ad06fc6d47f611764d491c395813516255c1ee788d142a",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_WanJianQiFa_Nor.png",
+      "sourceRect": [
+        1676,
+        596,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/taoyuan.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 17679,
+      "sha256": "45749aa3baaf545b9dcefc62d8fc54055ed52abae917cddc752c12f3db438499",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_TaoYuanJieYi_Nor.png",
+      "sourceRect": [
+        1700,
+        60,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/wugu.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 17864,
+      "sha256": "301edbf7c469c5e2d3441c44b4206b8a78cf1e176cf9b244639ef456776ffd13",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_WuGuFengDeng_Nor.png",
+      "sourceRect": [
+        1676,
+        476,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/wuxie.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 18297,
+      "sha256": "2450a33e151f12728b87dc604473b939afcd52022b8a72eb657195f9471b0def",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_WuXieKeJi_Nor.png",
+      "sourceRect": [
+        1095,
+        1936,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/huogong.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 15883,
+      "sha256": "c556f70bbc7d68af6574498ca5c2f1a4140759f07f3a826732c3ecf4bfbeab20",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_HuoGong_Nor.png",
+      "sourceRect": [
+        1764,
+        1484,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/tiesuo.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 17726,
+      "sha256": "290e28bd5f79a11f6d88378fd9dad409ae0adb6fd1dfcfc7e1c88dd42cb32ee7",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_TieSuoLianHuan_Nor.png",
+      "sourceRect": [
+        1700,
+        0,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/jiedao.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 18772,
+      "sha256": "e266456a024c1ebb5afa6979d231e72a528ae9b9d5009c011cc0554c301802ab",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_JieDaoShaRen_Nor.png",
+      "sourceRect": [
+        1541,
+        1004,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/lebu.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 18236,
+      "sha256": "9291b69d09fbd4e3990c5d31932fdd6d900b2338d3a36d0a56b3d02fa426e6cc",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_LeBuSiShu_Nor.png",
+      "sourceRect": [
+        1677,
+        412,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/bingliang.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 17690,
+      "sha256": "5419582e2aa68431daea54a8bebe701c2d25637ea74d74843f44b8d9c9df0dd2",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_BingLiangCunDuan_Nor.png",
+      "sourceRect": [
+        1764,
+        1184,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/shandian.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 14714,
+      "sha256": "7492a689495e8ac506f7cdc48c43f1d7926413f82d75f6d3a8de060f7bcb2b38",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_ShanDian_Nor.png",
+      "sourceRect": [
+        1318,
+        1000,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/shuiyanqijun.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 19153,
+      "sha256": "609d36f09adacffc6cdf94b32b3da4b991d703c79b45ccab6b6784da5db75ea8",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_ShuiYanQiJun_Nor.png",
+      "sourceRect": [
+        1541,
+        884,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/chuqibuyi.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 18084,
+      "sha256": "303ffe1499cf9dae66fd6fefacf011eb5384f496d8c84ac917dd675af8e8364e",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_ChuQiBuYi_Nor.png",
+      "sourceRect": [
+        1318,
+        1660,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/dongzhuxianji.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 18092,
+      "sha256": "e2dfcd64fd7a5eafa49acc04375c126787f68cfe828d177cbf52a8284856a8c1",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_DongZhuXianJi_Nor.png",
+      "sourceRect": [
+        1764,
+        1424,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/zhijizhibi.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 16827,
+      "sha256": "35e571d169d6b873be7d0b72d3e1e92e3fad0939ad67766750a2df7bcc73a136",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_ZhiJiZhiBi_Nor.png",
+      "sourceRect": [
+        1318,
+        1600,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/yuanjiao.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 17298,
+      "sha256": "e309179facf405bd25ca48e8bf6df5999c5e8e3ab687873b558e81076cdc18b9",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_YuanJiaoJinGong_Nor.png",
+      "sourceRect": [
+        1160,
+        1720,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/yiyi.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 19476,
+      "sha256": "563eaaf6e2b63cf543d33ebe76360b354f9649e4b6823d3c38e3cc609da46934",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_YiYiDaiLao_Nor.png",
+      "sourceRect": [
+        1541,
+        1544,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/suijiyingbian.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 15348,
+      "sha256": "c825b5b6ce6b04946fe2ed637cbe9782b4efbe1cc15aed45a324091988a7de8c",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_SuiJiYingBian_Nor.png",
+      "sourceRect": [
+        1672,
+        824,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/other.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 10804,
+      "sha256": "e60328cb99439676454c9bf1321c60d8eecf40b1c3bd52c1607e6da5bd1a1a24",
+      "size": [
+        222,
+        59
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_OtherSkill_Nor.png",
+      "sourceRect": [
+        648,
+        1936,
+        222,
+        59
+      ],
+      "sourceSize": [
+        222,
+        59
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "soft-divider.png",
+      "source": "res/assets/Common/baseUI1.png",
+      "bytes": 966,
+      "sha256": "dd2d594673df064aed3d54a1e548c68fdb6bcb695c5170696aea2e99af72ea5d",
+      "size": [
+        64,
+        64
+      ],
+      "atlas": "res/assets/Common/baseUI1.atlas",
+      "sourceFrame": "softMask_Vertictal.png",
+      "sourceRect": [
+        60,
+        1071,
+        64,
+        64
+      ],
+      "sourceSize": [
+        64,
+        64
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "avatar-border.png",
+      "source": "res/assets/Common/baseUI1.png",
+      "bytes": 7251,
+      "sha256": "34c9cdcb481f1377aaf847270d486571b2313827f3a9990467a33acbcef08dc6",
+      "size": [
+        106,
+        106
+      ],
+      "atlas": "res/assets/Common/baseUI1.atlas",
+      "sourceFrame": "shopitem_border_0.png",
+      "sourceRect": [
+        1083,
+        560,
+        106,
+        106
+      ],
+      "sourceSize": [
+        106,
+        106
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "pindian-result/FX_eff_yingmeiying.skel",
+      "source": "res/assets/animate/game/fight/FX_eff_yingmeiying.skel",
+      "bytes": 2421,
+      "sha256": "95eb71f45afe0cd166787d005bbf1f710fd9faf902089872783fd24d09107ec6",
+      "crc": "5cd9ad19"
+    },
+    {
+      "file": "pindian-result/FX_eff_yingmeiying.atlas.txt",
+      "source": "res/assets/animate/game/fight/FX_eff_yingmeiying.atlas.txt",
+      "bytes": 1499,
+      "sha256": "835e1538cb493f9b63bcfecd08ef42afd53ac106fe09624d14c3b580759672a4",
+      "crc": "93c704e9"
+    },
+    {
+      "file": "pindian-result/FX_eff_yingmeiying.png",
+      "source": "res/assets/animate/game/fight/FX_eff_yingmeiying.png",
+      "bytes": 173388,
+      "sha256": "fbea896b899f7123ca41bf421444163e681879da4b39c8dac4977793ac19b701",
+      "size": [
+        1024,
+        1024
+      ],
+      "crc": "f49246c1"
+    }
+  ],
+  "derived": [
+    {
+      "file": "bg-big.png",
+      "from": "bg-big-half.png",
+      "size": [
+        1746,
+        495
+      ],
+      "bytes": 239926,
+      "sha256": "351a049df790dadf1e8b2510ece23a9916536e3fd20ea836f9298de5c33b1be9"
+    },
+    {
+      "file": "bg-small.png",
+      "from": "bg-small-half.png",
+      "size": [
+        1748,
+        415
+      ],
+      "bytes": 232320,
+      "sha256": "77aa8bb8b74ccf2863deb1c78bb0b6261fc5f7c3937ee5155e65e9abcded2189"
+    },
+    {
+      "file": "bg-decide.png",
+      "from": "bg-decide-half.png",
+      "size": [
+        1444,
+        352
+      ],
+      "bytes": 102899,
+      "sha256": "251d1d3a82b41a67ad0a5be81ca566831ca93807d12b6f3556b3f11cd732f1d4"
+    },
+    {
+      "file": "panel-half.png",
+      "from": "bg-big-half.png",
+      "size": [
+        873,
+        495
+      ],
+      "bytes": 122400,
+      "sha256": "0f18f27d5f051b5ca0e8c0b27fb9d667d28332c99513d46e64c43d9844d510ee"
+    },
+    {
+      "file": "panel.png",
+      "from": "bg-big.png",
+      "size": [
+        1746,
+        495
+      ],
+      "bytes": 239926,
+      "sha256": "351a049df790dadf1e8b2510ece23a9916536e3fd20ea836f9298de5c33b1be9"
+    },
+    {
+      "file": "row-label.png",
+      "from": "title-vertical.png",
+      "size": [
+        41,
+        137
+      ],
+      "bytes": 1429,
+      "sha256": "cc18f6561e0078dd2ed77b28a28e65d594676dc70c8720b4624aa6a6362160b3"
+    },
+    {
+      "file": "expand.png",
+      "from": "window-hide.png",
+      "size": [
+        44,
+        41
+      ],
+      "bytes": 2063,
+      "sha256": "e99bb96767fe4a5410d3f3dca28688673b8a8e812365b931d5cb637b4f106885"
+    },
+    {
+      "file": "slot-tile.png",
+      "from": "card-slot.png",
+      "size": [
+        141,
+        173
+      ],
+      "bytes": 12331,
+      "sha256": "c72492d61258eeff90f43c3c36d6c3c599422ddbfe32d70553fc17be4a9d5354"
+    }
+  ]
 }
