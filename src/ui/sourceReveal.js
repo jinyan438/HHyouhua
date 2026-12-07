@@ -34,6 +34,10 @@ export function isSourceRevealCard(arena, card) {
 	return arenas.get(arena)?.hasCard(card) || false;
 }
 
+export function closeSourceRevealSession(arena, owner) {
+	arenas.get(arena)?.close(owner);
+}
+
 function getBoard({ ui, lib, game }) {
 	let board = arenas.get(ui.arena);
 	if (board) return board;
@@ -93,6 +97,7 @@ function getBoard({ ui, lib, game }) {
 	}
 	function resize() { for (const session of sessions.values()) layout(session, false); }
 	board = {
+		close,
 		hasCard(card) { return [...sessions.values()].some(session => session.items.some(item => item.card === card)); },
 		suspend(cards) {
 			const token = Symbol('move-window'), covered = new Set(cards);
