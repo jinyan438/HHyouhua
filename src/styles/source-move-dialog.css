@@ -508,6 +508,21 @@
 }
 
 /* ---------- 7. Move / Guanxing Dialog ($Ss / MRs) ---------- */
+.hh-move-row-detail {
+	position: absolute;
+	font-size: clamp(10px, calc(16px * var(--hh-sw-unit, 1)), 18px);
+	line-height: 1.2;
+	color: #d9ad7e;
+	text-align: left;
+	white-space: nowrap;
+	pointer-events: none;
+	z-index: 3;
+}
+
+.hh-move-row-detail[hidden] {
+	display: none !important;
+}
+
 .hh-source-move-dialog .hh-move-original:not(.hh-move-cards):not(.hh-move-grid-row):not(.hh-move-select-all) {
 	display: none !important;
 }

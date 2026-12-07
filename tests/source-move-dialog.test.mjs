@@ -15,7 +15,9 @@ import {
 	decorateSourceMoveDialog,
 	closeSourceMoveDialog,
 	createAiMovePreviewController,
+	getSourceMoveAreaLabel,
 } from "../src/ui/sourceMoveDialog.js";
+import { decorateSourceRevealDialog } from "../src/ui/sourceReveal.js";
 import {
 	decorateSourcePlayerCardDialog,
 	decorateSourceSwapCardDialog,
@@ -297,6 +299,71 @@ test("human Guanxing dialog mounts 2025 chrome, 5+5 slots, yxt pills, and authen
 
 	closeSourceSkillWindow(dialog);
 	assert.equal(dialog.classList.contains("hh-skill2025-window"), false);
+});
+
+test("Yicheng keeps 5+7 swap slots, separates changing point totals, and conceals duplicate public reveals", async () => {
+	const env = createTestBrowserEnv();
+	const top = Array.from({ length: 5 }, (_, i) => ({ name: "sha", number: i + 1 }));
+	const hand = Array.from({ length: 7 }, (_, i) => ({ name: "shan", number: i + 2 }));
+	const after = [];
+	const owner = { name: "olyicheng", insertAfter(fn) { after.push(fn); } };
+	const context = { ui: { arena: env.arena }, lib: { config: { animation: false }, skill: { olyicheng: {} } }, game: {}, _status: {}, get: { position: () => "c", owner: () => null, translation: () => "易城" } };
+	const reveal = env.makeDialog();
+	reveal.buttons = top.map(card => env.makeCardButton(card));
+	reveal.content.append(...reveal.buttons);
+	assert.equal(decorateSourceRevealDialog(reveal, { name: "showCards", cards: top, parent: owner }, context), true);
+	const clones = reveal.buttons.slice();
+	const dialog = env.makeDialog();
+	const groups = [top, hand].map((cards, i) => {
+		const label = env.document.createElement("div");
+		label.textContent = i ? "手牌" : "牌堆顶（现15=原15）";
+		const row = env.document.createElement("div");
+		row.className = "buttons popup guanxing";
+		row.append(...cards.map(card => env.makeCardButton(card)));
+		dialog.content.append(label, row);
+		return { label, row };
+	});
+	const event = { name: "chooseToMove", parent: owner, dialog, filterMove: (from, to) => typeof to !== "number" };
+	assert.equal(decorateSourceMoveDialog(dialog, event, context), true);
+	assert.equal(dialog.querySelectorAll(".hh-skill2025-slot").length, 12);
+	assert.deepEqual(dialog.querySelectorAll(".hh-skill2025-area-title-text").map(node => node.textContent), ["牌堆顶", "手牌"]);
+	assert.equal(dialog.querySelector(".hh-move-row-detail").textContent, "现15 = 原15");
+	assert.ok(clones.every(node => node.style.visibility === "hidden"));
+	assert.ok(clones.every((node, i) => top[i].clone === node && node.fixed));
+	groups[0].label.textContent = "牌堆顶（现22>原15）";
+	env.notifyMutations(dialog.content);
+	assert.equal(dialog.querySelector(".hh-move-row-detail").textContent, "现22 > 原15");
+	assert.equal(dialog.querySelector(".hh-skill2025-area-title-text").textContent, "牌堆顶");
+	const chrome = getSkillWindowChrome(dialog);
+	chrome.setCollapsed(true);
+	assert.ok(clones.every(node => node.style.visibility === ""));
+	chrome.setCollapsed(false);
+	assert.ok(clones.every(node => node.style.visibility === "hidden"));
+	closeSourceMoveDialog(dialog);
+	assert.ok(clones.every(node => node.style.visibility === ""));
+	// A spectator sees the same public top cards, while the AI hand stays private.
+	context.game.me = {};
+	context.ui.create = { button: card => env.makeCardButton(card) };
+	const ai = { isUnderControl: () => false };
+	const controller = createAiMovePreviewController(context, { ...env.environment, setInterval: () => 1, clearInterval() {} });
+	const token = controller.start(ai, 1000, { ...event, player: ai, list: [["牌堆顶", top], ["手牌", hand]], result: { bool: true, moved: [top, hand] } });
+	assert.ok(token);
+	const preview = env.arena.querySelector(".hh-skill2025-ai-move");
+	assert.equal(preview.querySelectorAll(".hh-skill2025-slot").length, 12);
+	assert.equal(preview.querySelectorAll(".is-facedown").length, 7);
+	assert.equal(preview.querySelectorAll(".button.hh-skill2025-ai-card").length, 5);
+	assert.ok(clones.every(node => node.style.visibility === "hidden"));
+	controller.stop(token);
+	assert.ok(clones.every(node => node.style.visibility === ""));
+	await after[0]();
+	assert.ok(clones.every(node => !node.parentNode));
+});
+
+test("move area labels preserve all native comparison signs outside the vertical pill", () => {
+	for (const sign of ["<", "=", ">"] ) {
+		assert.deepEqual(getSourceMoveAreaLabel(`牌堆顶（现22${sign}原30）`), { label: "牌堆顶", detail: `现22 ${sign} 原30` });
+	}
+	assert.deepEqual(getSourceMoveAreaLabel("手牌"), { label: "手牌", detail: "" });
 });
 
 test("AI spectator Guanxing preview renders face-down cards, '{武将名}正在排列卡牌', countdown bar, and animates into final moved rows", () => {

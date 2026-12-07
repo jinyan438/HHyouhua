@@ -24,14 +24,27 @@ export function getSourceRevealOwner(event, lib) {
 
 const arenas = new WeakMap();
 
+// A sorting window already contains these cards. Keep their central clones for
+// gain animations, but reveal them only when the window is collapsed or closed.
+export function suspendSourceRevealCards(arena, cards) {
+	return arenas.get(arena)?.suspend(cards);
+}
+
+export function isSourceRevealCard(arena, card) {
+	return arenas.get(arena)?.hasCard(card) || false;
+}
+
 function getBoard({ ui, lib, game }) {
 	let board = arenas.get(ui.arena);
 	if (board) return board;
-	const sessions = new Map(), doc = ui.arena.ownerDocument, view = doc.defaultView;
+	const sessions = new Map(), suspended = new Map(), doc = ui.arena.ownerDocument, view = doc.defaultView;
 	const transform = point => `translate(${point.x}px,${point.y}px) scale(${point.scale})`;
 	const current = () => [...sessions.values()].at(-1);
 	const showCurrent = () => {
-		for (const session of sessions.values()) for (const item of session.items) item.node.style.visibility = session === current() ? '' : 'hidden';
+		for (const session of sessions.values()) for (const item of session.items) {
+			const covered = [...suspended.values()].some(cards => cards.has(item.card));
+			item.node.style.visibility = session === current() && !covered ? '' : 'hidden';
+		}
 	};
 	function layout(session, animate = true) {
 		const bounds = globalThis.decadeUI?.boundsCaches?.arena;
@@ -76,6 +89,19 @@ function getBoard({ ui, lib, game }) {
 	}
 	function resize() { for (const session of sessions.values()) layout(session, false); }
 	board = {
+		hasCard(card) { return [...sessions.values()].some(session => session.items.some(item => item.card === card)); },
+		suspend(cards) {
+			const token = Symbol('move-window'), covered = new Set(cards);
+			let disposed = false;
+			const setActive = active => {
+				if (disposed) return;
+				if (active) suspended.set(token, covered);
+				else suspended.delete(token);
+				showCurrent();
+			};
+			setActive(true);
+			return { setActive, dispose() { suspended.delete(token); disposed = true; showCurrent(); } };
+		},
 		open(owner) {
 			let session = sessions.get(owner);
 			if (session) return session;

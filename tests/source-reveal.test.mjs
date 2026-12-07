@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { decorateSourceRevealDialog, getSourceRevealOwner } from '../src/ui/sourceReveal.js';
+import { decorateSourceRevealDialog, getSourceRevealOwner, suspendSourceRevealCards, isSourceRevealCard } from '../src/ui/sourceReveal.js';
 import { domFixture } from './helpers/catalog-dom.mjs';
 
 function fixture() {
@@ -90,4 +90,22 @@ test('public central reveals ignore the disabled discard size setting', async ()
 	const scale = Number(shown.node.style.transform.match(/scale\(([^)]+)\)/)[1]);
 	assert.ok(Math.abs(scale - 650 / 750 * .87) < 1e-12);
 	await h.after[0]();
+});
+
+test('overlapping card windows release only their own reveal suspension', async () => {
+	const h = fixture(), first = h.reveal(1), second = h.reveal(2);
+	const a = suspendSourceRevealCards(h.context.ui.arena, [first.card]);
+	const b = suspendSourceRevealCards(h.context.ui.arena, [first.card, second.card]);
+	assert.equal(first.node.style.visibility, 'hidden');
+	assert.equal(second.node.style.visibility, 'hidden');
+	assert.equal(isSourceRevealCard(h.context.ui.arena, first.card), true);
+	a.dispose();
+	assert.equal(first.node.style.visibility, 'hidden');
+	b.setActive(false);
+	assert.equal(first.node.style.visibility, '');
+	assert.equal(second.node.style.visibility, '');
+	b.setActive(true);
+	await h.after[0]();
+	b.dispose();
+	assert.equal(isSourceRevealCard(h.context.ui.arena, first.card), false);
 });

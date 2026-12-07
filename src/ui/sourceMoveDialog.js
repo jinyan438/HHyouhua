@@ -14,6 +14,7 @@ import {
 	syncShowButtonMetrics,
 	unmountSkillWindowChrome,
 } from "./sourceSkillWindowCore.js";
+import { suspendSourceRevealCards, isSourceRevealCard } from "./sourceReveal.js";
 
 const states = new WeakMap();
 const moveEvents = new Set(["chooseToMove", "chooseToMove_new"]);
@@ -32,7 +33,7 @@ function chooseMoveWinStyle(rowCount) {
 	return { winStyle: 1, showEx: true };
 }
 
-export function getSourceMoveLayout(width, height, rows, columns, groups = 1, expanded = false) {
+export function getSourceMoveLayout(width, height, rows, columns, groups = 1, expanded = false, rowHeaderHeight = 0) {
 	const rowCount = Math.max(1, Number(rows) || 1);
 	const colCount = Math.max(1, Number(columns) || 1);
 	const groupCount = Math.max(1, Number(groups) || 1);
@@ -44,7 +45,7 @@ export function getSourceMoveLayout(width, height, rows, columns, groups = 1, ex
 	const designContentWidth = groupCount * singleGroupDesignW + Math.max(0, groupCount - 1) * DESIGN_GROUP_GAP;
 	const designRowGap = rowCount <= 2 ? 6 : 10;
 	const designBodyH = rowCount * NATIVE_CARD.height + Math.max(0, rowCount - 1) * designRowGap;
-	const designContentHeight = rowCount > 2 ? designBodyH + 16 : 0;
+	const designContentHeight = rowCount > 2 ? designBodyH + 16 + rowHeaderHeight : 0;
 
 	const metrics = computeSkillWindowMetrics(width, height, {
 		winStyle,
@@ -71,6 +72,7 @@ export function getSourceMoveLayout(width, height, rows, columns, groups = 1, ex
 		const rowStep = Math.round((NATIVE_CARD.height + designRowGap) * unit);
 		for (let r = 0; r < rowCount; r++) rowPositions.push(startY + r * rowStep);
 	}
+	for (let r = 0; r < rowPositions.length; r++) rowPositions[r] += Math.round(rowHeaderHeight * unit);
 
 	const contentTop = rowPositions[0];
 	const lastRowBottom = rowPositions[rowPositions.length - 1] + cardHeight;
@@ -141,6 +143,7 @@ function findRows(dialog) {
 
 function resolveGroupSlotCounts(rows, event) {
 	const allGroups = rows.flatMap(r => r.groups);
+	const fixedSize = isSwapOnlyMove(event, allGroups.map(group => Array.from(group.cards?.children || [])));
 	const totalCards = Math.max(1, allGroups.reduce((sum, g) => sum + (g.cards?.children?.length || 0), 0));
 	const skillName = String(event?.skill || event?.getParent?.()?.skill || event?.getParent?.()?.name || "");
 	const isXunxun = /xunxun/i.test(skillName);
@@ -148,6 +151,7 @@ function resolveGroupSlotCounts(rows, event) {
 	return rows.map(row =>
 		row.groups.map(group => {
 			const currentCount = group.cards?.children?.length || 0;
+			if (fixedSize) return Math.max(1, currentCount);
 			const labelText = stripHtml(group.label?.textContent || "");
 			if (row.groups.length > 1) {
 				return Math.max(1, currentCount, Math.ceil(totalCards / row.groups.length));
@@ -158,6 +162,33 @@ function resolveGroupSlotCounts(rows, event) {
 			return Math.max(1, currentCount, totalCards);
 		})
 	);
+}
+
+function isSwapOnlyMove(event, groups) {
+	if (typeof event?.filterMove !== "function" || groups.length < 2) return false;
+	const moved = groups.map(buttons => buttons.map(button => button.link));
+	let checked = false;
+	try {
+		for (const [index, buttons] of groups.entries()) {
+			for (const button of buttons) {
+				for (let target = 0; target < groups.length; target++) {
+					if (target === index) continue;
+					checked = true;
+					if (event.filterMove(button, target, moved)) return false;
+				}
+			}
+		}
+	} catch {
+		// Specialized filters may require an active native drag; retain free slots.
+		return false;
+	}
+	return checked;
+}
+
+export function getSourceMoveAreaLabel(value) {
+	const clean = stripHtml(value);
+	const match = clean.match(/^([^（(]+)[（(](.*)[）)]$/);
+	return match ? { label: match[1].trim(), detail: match[2].replace(/\s*([<>=])\s*/g, " $1 ").trim() } : { label: clean, detail: "" };
 }
 
 export function decorateSourceMoveDialog(dialog, event, context = {}) {
@@ -178,8 +209,10 @@ export function decorateSourceMoveDialog(dialog, event, context = {}) {
 	const slotMatrix = resolveGroupSlotCounts(rows, event);
 	const maxRowSlots = Math.max(1, ...slotMatrix.map(counts => counts.reduce((a, b) => a + b, 0)));
 	const maxGroupsPerRow = Math.max(1, ...rows.map(r => r.groups.length));
+	const rowHeaderHeight = allGroups.some(group => typeof group.cards.textPrompt === "function" || getSourceMoveAreaLabel(group.label?.textContent).detail) ? 24 : 0;
 
 	dialog.classList.add("hh-source-move-dialog");
+	const revealVisibility = suspendSourceRevealCards(ui?.arena, allGroups.flatMap(group => Array.from(group.cards.children, button => button.link)));
 	const title = getSourceMoveTitle(event, get, lib);
 	const desc = resolveSkillWindowDesc(event, dialog, { get, lib, game, isSelf: true });
 	const chrome = mountSkillWindowChrome(dialog, {
@@ -188,6 +221,7 @@ export function decorateSourceMoveDialog(dialog, event, context = {}) {
 		title,
 		desc,
 		needHideWindow: true,
+		onToggleCollapse: collapsed => revealVisibility?.setActive(!collapsed),
 	});
 
 	for (const child of Array.from(dialog.content.children)) {
@@ -204,9 +238,14 @@ export function decorateSourceMoveDialog(dialog, event, context = {}) {
 			group.label?.classList.add("hh-move-label");
 			group.selectAll?.classList.add("hh-move-select-all");
 
-			const labelText = stripHtml(group.label?.textContent || "");
-			const areaTitle = createAreaTitleNode(doc, labelText);
+			const areaLabel = getSourceMoveAreaLabel(group.label?.textContent || "");
+			const areaTitle = createAreaTitleNode(doc, areaLabel.label);
 			chrome.stage.appendChild(areaTitle);
+			const detailEl = doc.createElement("div");
+			detailEl.className = "hh-move-row-detail";
+			detailEl.textContent = areaLabel.detail;
+			detailEl.hidden = !areaLabel.detail;
+			chrome.stage.appendChild(detailEl);
 
 			const slotCount = slotMatrix[rowIndex][groupIndex];
 			const slots = [];
@@ -222,6 +261,7 @@ export function decorateSourceMoveDialog(dialog, event, context = {}) {
 				rowContainer: row.container,
 				group,
 				areaTitle,
+				detailEl,
 				slots,
 				slotCount,
 			});
@@ -231,12 +271,14 @@ export function decorateSourceMoveDialog(dialog, event, context = {}) {
 	let currentUnit = 1;
 	const syncCardScales = () => {
 		for (const meta of groupMeta) {
-			const text = stripHtml(meta.group.label?.textContent || "");
+			const { label: text, detail } = getSourceMoveAreaLabel(meta.group.label?.textContent || "");
 			const textSpan = meta.areaTitle.querySelector(".hh-skill2025-area-title-text");
 			if (textSpan && text && textSpan.textContent !== text) {
 				textSpan.textContent = text;
 				meta.areaTitle.classList.toggle("is-long", text.length > 4);
 			}
+			if (meta.detailEl.textContent !== detail) meta.detailEl.textContent = detail;
+			meta.detailEl.hidden = !detail;
 			for (const card of Array.from(meta.group.cards.children)) {
 				const scale = scaleCardNode(card, currentUnit);
 				const isOriginal = card.classList?.contains("hh-original-card");
@@ -253,7 +295,7 @@ export function decorateSourceMoveDialog(dialog, event, context = {}) {
 		const arena = ui?.arena || dialog.parentElement;
 		const arenaW = arena?.clientWidth || view.innerWidth || 1280;
 		const arenaH = arena?.clientHeight || view.innerHeight || 720;
-		const sizing = getSourceMoveLayout(arenaW, arenaH, rows.length, maxRowSlots, maxGroupsPerRow, false);
+		const sizing = getSourceMoveLayout(arenaW, arenaH, rows.length, maxRowSlots, maxGroupsPerRow, false, rowHeaderHeight);
 		currentUnit = sizing.unit;
 
 		applySkillWindowMetricsToElement(dialog, sizing.metrics, sizing.showEx);
@@ -305,6 +347,11 @@ export function decorateSourceMoveDialog(dialog, event, context = {}) {
 					width: `${Math.round(44 * sizing.unit)}px`,
 					height: `${Math.round(160 * sizing.unit)}px`,
 				});
+				Object.assign(meta.detailEl.style, {
+					left: `${cardsX}px`,
+					top: `${Math.round(rowY - 22 * sizing.unit)}px`,
+					width: `${cardsW}px`,
+				});
 
 				meta.slots.forEach((slotNode, sIdx) => {
 					Object.assign(slotNode.style, {
@@ -352,6 +399,7 @@ export function decorateSourceMoveDialog(dialog, event, context = {}) {
 			mutation.disconnect();
 			resize?.disconnect();
 			view.removeEventListener("resize", layout);
+			revealVisibility?.dispose();
 			unmountSkillWindowChrome(dialog);
 			dialog.classList.remove("hh-source-move-dialog");
 		},
@@ -421,13 +469,14 @@ function extractMoveGroupsForPreview(event) {
 	return rows.length ? rows : null;
 }
 
-function isMoveCardVisibleToViewer(card, event, { get, game, lib } = {}) {
+function isMoveCardVisibleToViewer(card, event, { get, game, lib, ui } = {}) {
 	if (!card) return false;
 	if (event?.visible) return true;
 	const player = event?.player;
 	if (player && player === game?.me) return true;
 	if (player?.isUnderControl?.(true, game?.me)) return true;
 	if (get?.is?.shownCard?.(card)) return true;
+	if (isSourceRevealCard(ui?.arena, card)) return true;
 	const seen = new Set();
 	for (let cur = event; cur && !seen.has(cur); cur = cur.getParent?.() || cur.parent) {
 		seen.add(cur);
@@ -459,6 +508,7 @@ export function createAiMovePreviewController(context, environment = {}) {
 		if (session.tickId !== null) env.clearInterval(session.tickId);
 		session.resize?.disconnect();
 		session.view?.removeEventListener("resize", session.layout);
+		session.revealVisibility?.dispose();
 		unmountSkillWindowChrome(session.dialog);
 		session.dialog.remove();
 	}
@@ -479,12 +529,14 @@ export function createAiMovePreviewController(context, environment = {}) {
 		dialog.className = "dialog hh-source-move-dialog hh-skill2025-ai-move";
 		const title = getSourceMoveTitle(event, get, lib);
 		const desc = resolveSkillWindowDesc(event, dialog, { get, lib, game, isSelf: false });
+		let revealVisibility;
 		const chrome = mountSkillWindowChrome(dialog, {
 			ui,
 			_status,
 			title,
 			desc,
 			needHideWindow: true,
+			onToggleCollapse: collapsed => revealVisibility?.setActive(!collapsed),
 		});
 
 		const flatGroups = rows.flat();
@@ -494,13 +546,15 @@ export function createAiMovePreviewController(context, environment = {}) {
 			for (const c of g.finalCards) if (c && !allCards.includes(c)) allCards.push(c);
 		}
 		const totalCards = Math.max(1, allCards.length);
+		revealVisibility = suspendSourceRevealCards(ui.arena, allCards);
+		const fixedSize = isSwapOnlyMove(event, flatGroups.map(group => group.initialCards.map(card => ({ link: card }))));
 		const skillName = String(event?.skill || event?.getParent?.()?.skill || "");
 		const isXunxun = /xunxun/i.test(skillName);
 
 		const groupViews = rows.map((rowGroups, rIdx) =>
 			rowGroups.map((g, gIdx) => {
 				const slotCount =
-					rowGroups.length > 1
+					fixedSize ? Math.max(1, g.initialCards.length, g.finalCards.length) : rowGroups.length > 1
 						? Math.max(1, g.initialCards.length, g.finalCards.length, Math.ceil(totalCards / rowGroups.length))
 						: isXunxun && g.label.includes("顶")
 							? Math.max(g.initialCards.length, g.finalCards.length, Math.min(2, totalCards))
@@ -525,7 +579,7 @@ export function createAiMovePreviewController(context, environment = {}) {
 
 		const flatGroupViews = groupViews.flat();
 		const cardEntries = allCards.map((card, index) => {
-			const visible = isMoveCardVisibleToViewer(card, event, { get, game, lib });
+			const visible = isMoveCardVisibleToViewer(card, event, { get, game, lib, ui });
 			let node;
 			if (visible && typeof ui?.create?.button === "function") {
 				node = ui.create.button(card, "card", undefined, true);
@@ -719,6 +773,7 @@ export function createAiMovePreviewController(context, environment = {}) {
 			resize,
 			view,
 			layout,
+			revealVisibility,
 		};
 		return token;
 	}
