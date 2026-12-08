@@ -72,7 +72,7 @@ body[data-style] .hand-cards > .handcards > .card {
 }
 
 .card.hh-original-card.infohidden {
-	background-image: var(--cardback-url) !important;
+	background-image: var(--hh-cardback-url, var(--cardback-url)) !important;
 }
 
 .card.hh-original-card > .suit-num,

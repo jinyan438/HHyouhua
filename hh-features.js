@@ -1348,12 +1348,13 @@ export function createHHFeatures(lib, game, ui, get, ai, _status) {
 				
 				// 使用扩展名 "HH优化" 作为目录名
 				const extName = 'HH优化';
-				const cardBackUrl = `${lib.assetURL}extension/${extName}/assets/image/kb1.png`;
+				// Custom-property URLs resolve against the consuming stylesheet, so share an absolute URL.
+				const cardBackUrl = new URL(`${lib.assetURL}extension/${extName}/assets/image/kb1.png`, document.baseURI).href;
 				
 				// 创建样式 - 使用与HH优化完全相同的格式
 				const style = document.createElement('style');
 				style.id = 'speed_control_cardback';
-				style.innerHTML = `.card:empty,.card.infohidden{background:url('${cardBackUrl}');background-size:100% 100% !important;}`;
+				style.innerHTML = `:root{--hh-cardback-url:url('${cardBackUrl}');}:root .card:empty,:root .card.infohidden,:root .card.fullimage.infohidden{background:var(--hh-cardback-url) center / 100% 100% no-repeat !important;}`;
 				document.head.appendChild(style);
 			};
 			

@@ -472,7 +472,7 @@
 
 .hh-skill2025-window .button.card.hh-skill2025-facedown-btn,
 .hh-skill2025-ai-card.is-facedown {
-	background-image: url("../../assets/move-dialog/card-back.png") !important;
+	background-image: var(--hh-cardback-url, var(--cardback-url, url("../../assets/move-dialog/card-back.png"))) !important;
 	background-size: 100% 100% !important;
 	background-position: center !important;
 	background-repeat: no-repeat !important;
