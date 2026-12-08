@@ -115,6 +115,85 @@
 }
 
 /* ---------- 2. Header Title & Hide/Show Window Controls ---------- */
+.hh-mark-view-layer {
+	position: absolute;
+	inset: 0;
+	z-index: 219;
+	background: transparent;
+}
+
+#arena > .dialog.hh-skill2025-mark-view {
+	z-index: 220 !important;
+	animation: none !important;
+}
+
+.hh-skill2025-mark-view .hh-skill2025-bg {
+	pointer-events: none;
+}
+
+.hh-skill2025-mark-view .content > :is(.hh-mark-view-title-source, .placeholder) {
+	display: none !important;
+}
+
+.hh-skill2025-mark-view .hh-mark-view-card-host {
+	display: contents !important;
+}
+
+.hh-skill2025-mark-view :is(.button.card, .button.character) {
+	zoom: 1 !important;
+}
+
+.hh-skill2025-mark-view .button.noclick:hover {
+	z-index: 31;
+}
+
+.hh-mark-view-notes {
+	position: absolute;
+	left: 50%;
+	transform: translateX(-50%);
+	width: min(88%, calc(1000px * var(--hh-sw-unit, 1)));
+	overflow: auto;
+	color: #e5d9be;
+	font-size: clamp(12px, calc(22px * var(--hh-sw-unit, 1)), 24px);
+	line-height: 1.4;
+	text-align: center;
+	pointer-events: auto;
+}
+
+.hh-mark-view-notes .text {
+	font-size: inherit !important;
+	text-align: center !important;
+}
+
+.hh-mark-view-notes .caption {
+	position: static !important;
+	display: block !important;
+	width: auto !important;
+	transform: none !important;
+	font-size: inherit !important;
+	margin: 0 !important;
+	padding: 0 !important;
+}
+
+.hh-mark-view-close {
+	position: absolute;
+	left: 50%;
+	top: calc(478px * var(--hh-sw-unit, 1));
+	transform: translate(-50%, -50%);
+	width: calc(177px * var(--hh-sw-unit, 1));
+	height: calc(63px * var(--hh-sw-unit, 1));
+	padding: 0;
+	border: 0;
+	background: url("../../assets/move-dialog/btn-cancel.png") center / 100% 100% no-repeat;
+	color: #faf2da;
+	font-family: "FZLBGBK", "shousha", serif;
+	font-size: calc(30px * var(--hh-sw-unit, 1));
+	text-shadow: 0 1px 2px #4b3a10, 1px 0 2px #4b3a10, -1px 0 2px #4b3a10;
+	cursor: pointer;
+	pointer-events: auto;
+	z-index: 40;
+}
+
 .hh-skill2025-header {
 	position: absolute;
 	left: 50%;

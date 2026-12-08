@@ -1868,5 +1868,45 @@
     "fontSize": 28,
     "claimedScale": 0.75,
     "portraitCrop": "cover; center 20% (same as Happy Versus hh-versus-portrait)"
+  },
+  "markViewer": {
+    "logic": "CheckSeatCardWindow (xRs) -> tEs -> Z2i -> rki",
+    "clientMetadata": {
+      "path": "E:/AI/sanguosha/sanguosha2/work/main.js",
+      "bytes": 23787998,
+      "modifiedUtc": "2026-10-14T08:54:20.239047+00:00"
+    },
+    "packageMetadata": {
+      "path": "E:/AI/sanguosha/sanguosha2/yoka.game_g_android_4.0.2.apk",
+      "bytes": 2139158890,
+      "modifiedUtc": "2026-10-14T08:27:50.934834+00:00"
+    },
+    "atlasEntry": "assets/cache/https.__web.sanguosha.com_220_sgsolApp/48fbc971",
+    "imageEntry": "assets/cache/https.__web.sanguosha.com_220_sgsolApp/c98511fc",
+    "backgroundEntry": "assets/cache/https.__web.sanguosha.com_220_sgsolApp/d997c40e",
+    "winStyle": 2,
+    "backgroundY": 56,
+    "titleY": 78,
+    "cardY": 180,
+    "cardSize": [
+      126,
+      174
+    ],
+    "maximumCardGap": 38,
+    "closeButton": {
+      "asset": "btn-cancel.png",
+      "frame": "seatui_btns_cancel.png",
+      "size": [
+        177,
+        63
+      ],
+      "centerY": 478,
+      "labelSize": 30
+    },
+    "needHideWindow": false,
+    "isFightWindow": false,
+    "onClickCard": "no operation",
+    "onClickCancel": "Close()",
+    "inAnimation": false
   }
 }

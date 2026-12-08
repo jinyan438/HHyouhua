@@ -6,6 +6,7 @@
 
 import { lib, game, ui, get, _status } from "noname";
 import { getBaseUiClickIntro } from "./base.js";
+import { openSourceMarkWindow, closeSourceMarkWindow, isSourceCardMark } from "../../ui/sourceMarkWindow.js";
 
 /**
  * 卡牌点击处理
@@ -209,6 +210,10 @@ export function uiClickIntro() {
 	}
 
 	if (this.classList.contains("infohidden")) return;
+	if (isSourceCardMark(this)) {
+		const dialog = openSourceMarkWindow(this, arguments[0], { lib, game, ui, get, _status });
+		if (dialog) return dialog;
+	} else closeSourceMarkWindow(ui.arena);
 
 	// 修复HH优化触屏布局下装备介绍被压缩的问题
 	if (

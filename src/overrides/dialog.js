@@ -22,8 +22,9 @@ export function setBaseDialogMethods(base) {
  */
 export function dialogOpen() {
 	if (this.noopen) return;
+	const markView = this.classList.contains("hh-skill2025-mark-view");
 	game.hhDialogVisibility?.attach(this, true);
-	decorateSourceRevealDialog(this, _status.event, { ui, get, lib, game, _status });
+	if (!markView) decorateSourceRevealDialog(this, _status.event, { ui, get, lib, game, _status });
 
 	for (let i = 0; i < ui.dialogs.length; i++) {
 		if (ui.dialogs[i] === this) {
@@ -32,7 +33,7 @@ export function dialogOpen() {
 			ui.dialogs.remove(this);
 			ui.dialogs.unshift(this);
 			ui.update();
-			decorateSourceSkillWindow(this, _status.event, { lib, game, ui, get, _status });
+			if (!markView) decorateSourceSkillWindow(this, _status.event, { lib, game, ui, get, _status });
 			return this;
 		}
 		if (!this.peaceDialog) {
@@ -48,7 +49,7 @@ export function dialogOpen() {
 	ui.arena.appendChild(this);
 	ui.dialogs.unshift(this);
 	ui.update();
-	decorateSourceSkillWindow(this, _status.event, { lib, game, ui, get, _status });
+	if (!markView) decorateSourceSkillWindow(this, _status.event, { lib, game, ui, get, _status });
 
 	if (!this.classList.contains("prompt") && !this.classList.contains("hh-skill2025-window")) {
 		this.style.animation = "open-dialog 0.5s";
