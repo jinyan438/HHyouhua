@@ -116,3 +116,14 @@ HH优化在 `hh-features.js` 中使用 `assets/image/kb1.png` 作为统一牌背
 桌面展示的暗牌继承了本体的 `3px` 轮廓线和矩形阴影，透过牌背透明边缘形成额外的框。统一暗牌样式现在将边框、轮廓线和阴影清零，技能弹窗与 AI 暗牌采用同样规则。卡背图片仍使用同一份原版素材。
 
 通过真实 `$throw(3)` 复现桌面的三张暗牌，记录修复前后的计算样式及截图；另检查破军查看、拆顺、通用暗牌和 AI 暗牌。桌面与手机横竖屏共 9 个场景通过，确认暗牌 `border/outline=0`、`box-shadow=none`。记录：`artifacts/hh-cardback-border-20261208/`。
+
+### 2025 原版技能卡牌弹窗资源与逻辑全量对齐（2026-12-08）
+
+对照 `E:\AI\sanguosha`（`sanguosha2/work/main.js` 及 `sanguosha2/yoka.game_g_android_4.0.2.apk` 图集与源码模块 `rki`、`Z2i`、`$Ss`、`xSs`、`ZSs`、`mSs`、`USs`、`VSs`、`tEs`、`ySs`、`ags`/`ogs`）全量核查并修复 2025 技能弹窗系列：
+
+1. **原版贴图补齐（`tools/import-skill-dialog-fixes.py`）**：从 `cards.atlas` 补充提取 `normalcard_selected2.png`（`assets/move-dialog/card-selected-gold.png`）与 20 张此前缺失的虚拟牌条纹 `C_*_Nor.png`，同步写入 `assets/move-dialog/sources.json`。
+2. **`USs` 虚拟牌条纹与基本/锦囊分组（`src/ui/sourceGeneralDialogs.js`、`src/styles/original-cards.css`）**：解除 `original-cards.css` 对 `.hh-skill2025-vcard-bar` 背景图的清空限制；改用 `resolveSkillAssetUrl` 生成绝对 URL，缺省条纹回退 `other.png` 并保留 `data-vcard-label`；按原版在基本牌行与锦囊牌行之间保留 `24px × unit` 间距。
+3. **区牌拆顺 / 场牌交换 / 多行选牌对齐（`src/ui/sourceZoneDialog.js`、`src/ui/sourceGeneralDialogs.js`、`src/ui/sourceSkillWindowCore.js`）**：修正 `xSs` 暗牌基础宽度与 `layout.css` 一致（`126px`）、开启手牌+装备+判定全区时的 `ShowExBg` 与大于 8 张手牌悬停让位；修正 `ZSs` 延时锦囊误落入防具格、补充 `已废除` 槽位文本、`card-selected-gold.png` 金框与纵向拖拽换位；保持 `winStyle=1` 固定背景并在第 3 行及以上将 `.content-container` 裁剪滚动在标题与底部控制栏之间。
+4. **移动选牌 / 拼点 / 交互与样式（`src/ui/sourceMoveDialog.js`、`src/ui/sourcePindianWindow.js`、`src/styles/source-move-dialog.css`）**：统一移动窗口内卡片缩放与间距基准，为 AI 预览移动增加 `150ms` 平滑过渡；拼点补充双面翻牌动画；启用 `border-image` 九宫格边框、`50.08%` 镜像半幅底图、2025 原版底部 `确定`/`取消` 与 `全选` 按钮、`.hh-skill2025-window` 与 `.content-container` 禁掉本体 `div` 默认 `0.5s` 过渡并压低 `#arena.hh-skill2025-has-desc > .hand-tip` 避免遮挡说明文字。
+
+浏览器验证在 `1650×750`、`390×844`、`844×390` 三个视口下全量运行 `move`、`move-new`、`move-touch`、`zones`、`swap`、`wugu`、`options`、`vcards`、`cards`、`pindian`、`ai`、`ai-fallback`、`ai-hook` 共 13 组场景，全部通过且无资源 404 或未捕获异常。截图与验证脚本保存在 `artifacts/hh-skill-dialog-fix-20261208/`。

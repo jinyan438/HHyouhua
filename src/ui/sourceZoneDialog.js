@@ -9,6 +9,7 @@ import {
 	computeSkillWindowMetrics,
 	resolveSkillWindowTitle,
 	resolveSkillWindowDesc,
+	resolveSkillWindowPlayerName,
 	createAreaTitleNode,
 	createCardSlotNode,
 	getEquipmentSlotIndex,
@@ -138,6 +139,38 @@ export function decorateSourcePlayerCardDialog(dialog, event, context = {}) {
 				titleNode: createAreaTitleNode(doc, "手牌区"),
 			}
 		: null;
+	let currentUnit = 1;
+	let handLayoutState = { baseLefts: [], maxTrackW: 0, cardW: 0, overlap: false };
+	const restoreHandLefts = () => {
+		if (!handMeta) return;
+		handMeta.buttons.forEach((btn, idx) => {
+			if (handLayoutState.baseLefts[idx] !== undefined) {
+				btn.style.left = `${handLayoutState.baseLefts[idx]}px`;
+			}
+			btn.style.zIndex = String(idx + 2);
+		});
+	};
+	const spreadHandFrom = idx => {
+		if (!handMeta || !handLayoutState.overlap) return;
+		const btns = handMeta.buttons;
+		const n = btns.length;
+		if (idx < 0 || idx >= n - 1) return;
+		const { baseLefts, maxTrackW, cardW } = handLayoutState;
+		const exposedLeft = baseLefts[idx] + cardW + 3 * currentUnit;
+		const remainingCount = n - 1 - idx;
+		const remainingTrack = Math.max(cardW, maxTrackW - exposedLeft);
+		const remStep = remainingCount <= 1
+			? 0
+			: Math.max(0, Math.min((NATIVE_CARD.width + DESIGN_HAND_GAP) * currentUnit, (remainingTrack - cardW) / (remainingCount - 1)));
+		for (let j = 0; j < n; j++) {
+			if (j <= idx) {
+				btns[j].style.left = `${baseLefts[j]}px`;
+			} else {
+				btns[j].style.left = `${Math.round(exposedLeft + (j - idx - 1) * remStep)}px`;
+			}
+		}
+	};
+
 	if (handMeta) {
 		handMeta.container.classList.add("hh-zone-buttons", "is-hand");
 		chrome.stage.appendChild(handMeta.titleNode);
@@ -147,11 +180,13 @@ export function decorateSourcePlayerCardDialog(dialog, event, context = {}) {
 			}
 			btn.addEventListener("mouseenter", () => {
 				btn.style.zIndex = "30";
+				spreadHandFrom(idx);
 			});
 			btn.addEventListener("mouseleave", () => {
 				btn.style.zIndex = String(idx + 2);
 			});
 		});
+		handMeta.container.addEventListener("mouseleave", restoreHandLefts);
 	}
 
 	const equipAssign = zones.e
@@ -205,7 +240,6 @@ export function decorateSourcePlayerCardDialog(dialog, event, context = {}) {
 		}
 	};
 
-	let currentUnit = 1;
 	const layout = () => {
 		const arena = ui?.arena || dialog.parentElement;
 		const arenaW = arena?.clientWidth || view.innerWidth || 1280;
@@ -243,7 +277,7 @@ export function decorateSourcePlayerCardDialog(dialog, event, context = {}) {
 
 		const rowCount = Math.max(1, rowsSpec.length);
 		const winStyle = rowCount === 1 ? 2 : 1;
-		const showEx = rowCount >= 3;
+		const showEx = Boolean(handMeta && equipMeta && judgeMeta) || rowCount >= 3;
 		const designContentWidth = Math.max(540, handDesignW, combinedFieldW);
 		const designRowGap = 8;
 		const designContentHeight = rowCount >= 3 ? rowCount * NATIVE_CARD.height + (rowCount - 1) * designRowGap + 18 : 0;
@@ -293,16 +327,27 @@ export function decorateSourcePlayerCardDialog(dialog, event, context = {}) {
 						top: `${rowY}px`,
 						width: `${Math.round(Math.max(cardW, maxTrackW))}px`,
 						height: `${Math.round(cardH)}px`,
+						pointerEvents: n > 8 ? "auto" : "none",
 					});
+					const baseLefts = [];
 					handMeta.buttons.forEach((btn, idx) => {
+						const bx = Math.round(idx * stepX);
+						baseLefts.push(bx);
 						Object.assign(btn.style, {
 							position: "absolute",
-							left: `${Math.round(idx * stepX)}px`,
+							left: `${bx}px`,
 							top: "0px",
 							margin: "0px",
 							zIndex: String(idx + 2),
+							transition: "left 180ms cubic-bezier(0.22, 1, 0.36, 1), transform 140ms ease, opacity 140ms ease",
 						});
 					});
+					handLayoutState = {
+						baseLefts,
+						maxTrackW,
+						cardW,
+						overlap: n > 8,
+					};
 				} else if (key === "e" && equipMeta) {
 					Object.assign(equipMeta.titleNode.style, {
 						left: `${Math.round(cursorX)}px`,
@@ -423,8 +468,8 @@ export function decorateSourceSwapCardDialog(dialog, event, context = {}) {
 	dialog.classList.add("hh-skill2025-zone-dialog", "hh-skill2025-swap-dialog");
 
 	const title = resolveSkillWindowTitle(parent || event, dialog, { get, lib });
-	const srcName = stripHtml(get?.slimName?.(sourceSeat) || get?.translation?.(sourceSeat) || "来源");
-	const dstName = stripHtml(get?.slimName?.(destSeat) || get?.translation?.(destSeat) || "目标");
+	const srcName = resolveSkillWindowPlayerName(sourceSeat, { lib, get }) || stripHtml(get?.slimName?.(sourceSeat) || get?.translation?.(sourceSeat) || "来源");
+	const dstName = resolveSkillWindowPlayerName(destSeat, { lib, get }) || stripHtml(get?.slimName?.(destSeat) || get?.translation?.(destSeat) || "目标");
 	const desc = `点击或拖动卡牌，将其从${srcName}移动至${dstName}`;
 	const chrome = mountSkillWindowChrome(dialog, {
 		ui,
@@ -445,23 +490,34 @@ export function decorateSourceSwapCardDialog(dialog, event, context = {}) {
 	const botTitle = createAreaTitleNode(doc, dstName);
 	chrome.stage.append(topTitle, botTitle);
 
+	const isSlotAbolished = (seat, slotIdx) => {
+		if (!seat) return false;
+		if (slotIdx < 5) {
+			return Boolean(seat.isDisabled?.(`equip${slotIdx + 1}`) || seat.disabledEquip?.includes?.(`equip${slotIdx + 1}`));
+		}
+		return Boolean(seat.isDisabledJudge?.() || seat.disabledJudge);
+	};
+
 	const slotLabels = needJudge ? [...EQUIP_SLOT_NAMES, ...JUDGE_SLOT_NAMES] : [...EQUIP_SLOT_NAMES];
-	const topSlots = slotLabels.map(lbl => {
-		const s = createCardSlotNode(doc, lbl);
+	const topSlots = slotLabels.map((lbl, idx) => {
+		const abolished = isSlotAbolished(sourceSeat, idx);
+		const s = createCardSlotNode(doc, abolished ? "已废除" : lbl, abolished ? "is-abolished" : "");
 		chrome.stage.appendChild(s);
 		return s;
 	});
-	const botSlots = slotLabels.map(lbl => {
-		const s = createCardSlotNode(doc, lbl);
+	const botSlots = slotLabels.map((lbl, idx) => {
+		const abolished = isSlotAbolished(destSeat, idx);
+		const s = createCardSlotNode(doc, abolished ? "已废除" : lbl, abolished ? "is-abolished" : "");
 		chrome.stage.appendChild(s);
 		return s;
 	});
 
 	const getBoardSlot = card => {
 		const pos = get?.position?.(card);
-		if (pos === "j" || (!pos && getJudgeSlotIndex(card) >= 0 && get?.type?.(card) !== "equip")) {
-			const j = getJudgeSlotIndex(card);
-			return 5 + (j >= 0 ? j : 0);
+		const cardType = get?.type?.(card);
+		const judgeIdx = getJudgeSlotIndex(card);
+		if (pos === "j" || cardType === "delay" || (cardType !== "equip" && judgeIdx >= 0)) {
+			return 5 + (judgeIdx >= 0 ? judgeIdx : 0);
 		}
 		return getEquipmentSlotIndex(card, { get });
 	};
@@ -516,13 +572,12 @@ export function decorateSourceSwapCardDialog(dialog, event, context = {}) {
 
 	const syncMovablePositions = (animate = true) => {
 		for (const [btn, sIdx] of buttonSlotMap.entries()) {
+			if (btn === dragState?.btn) continue;
 			scaleCardNode(btn, currentUnit);
 			const x = slotXMap[sIdx] ?? 0;
 			const selected = btn.classList.contains("selected");
 			const y = selected ? currentBotY : currentTopY;
 			btn.style.transition = animate ? "left 150ms ease, top 150ms cubic-bezier(0.22, 1, 0.36, 1)" : "none";
-			btn.style.position = "fixed";
-			// Positioned relative to dialog (which spans arena left=0, width=100%)
 			btn.style.position = "absolute";
 			btn.style.left = `${x}px`;
 			btn.style.top = `${y}px`;
@@ -530,6 +585,91 @@ export function decorateSourceSwapCardDialog(dialog, event, context = {}) {
 			btn.style.zIndex = selected ? "25" : "15";
 		}
 	};
+
+	let dragState = null;
+	let suppressClickBtn = null;
+	const getPointerXY = ev => {
+		const point = ev.touches?.[0] || ev.changedTouches?.[0] || ev;
+		return { x: Number(point?.clientX) || 0, y: Number(point?.clientY) || 0 };
+	};
+	const onDragMove = ev => {
+		if (!dragState) return;
+		const pt = getPointerXY(ev);
+		const dx = pt.x - dragState.startX;
+		const dy = pt.y - dragState.startY;
+		if (!dragState.moved && Math.hypot(dx, dy) >= 8) {
+			dragState.moved = true;
+			dragState.btn.style.transition = "none";
+			dragState.btn.style.zIndex = "35";
+		}
+		if (dragState.moved) {
+			if (ev.cancelable) ev.preventDefault();
+			dragState.btn.style.left = `${Math.round(dragState.origLeft + dx)}px`;
+			dragState.btn.style.top = `${Math.round(dragState.origTop + dy)}px`;
+		}
+	};
+	const onDragEnd = ev => {
+		if (!dragState) return;
+		const active = dragState;
+		dragState = null;
+		view.removeEventListener("mousemove", onDragMove);
+		view.removeEventListener("mouseup", onDragEnd);
+		view.removeEventListener("touchmove", onDragMove);
+		view.removeEventListener("touchend", onDragEnd);
+		view.removeEventListener("touchcancel", onDragEnd);
+		if (!active.moved) return;
+
+		const pt = getPointerXY(ev);
+		const dy = pt.y - active.startY;
+		const currentTop = active.origTop + dy;
+		const midY = (currentTopY + currentBotY) / 2;
+		const wasSelected = active.btn.classList.contains("selected");
+		const shouldToggle = wasSelected ? currentTop < midY : currentTop >= midY;
+		if (shouldToggle && typeof active.btn.click === "function") {
+			active.btn.click();
+		}
+		suppressClickBtn = active.btn;
+		setTimeout(() => {
+			if (suppressClickBtn === active.btn) suppressClickBtn = null;
+		}, 60);
+		syncMovablePositions(true);
+	};
+
+	for (const [btn, sIdx] of buttonSlotMap.entries()) {
+		btn.addEventListener(
+			"click",
+			ev => {
+				if (suppressClickBtn === btn) {
+					suppressClickBtn = null;
+					ev.stopImmediatePropagation?.();
+					ev.preventDefault();
+				}
+			},
+			true
+		);
+		const startDrag = ev => {
+			if (!(btn.classList.contains("selectable") || btn.classList.contains("selected"))) return;
+			if (ev.button && ev.button !== 0) return;
+			const pt = getPointerXY(ev);
+			const origLeft = slotXMap[sIdx] ?? (parseFloat(btn.style.left) || 0);
+			const origTop = btn.classList.contains("selected") ? currentBotY : currentTopY;
+			dragState = {
+				btn,
+				startX: pt.x,
+				startY: pt.y,
+				origLeft,
+				origTop,
+				moved: false,
+			};
+			view.addEventListener("mousemove", onDragMove);
+			view.addEventListener("mouseup", onDragEnd);
+			view.addEventListener("touchmove", onDragMove, { passive: false });
+			view.addEventListener("touchend", onDragEnd);
+			view.addEventListener("touchcancel", onDragEnd);
+		};
+		btn.addEventListener("mousedown", startDrag);
+		btn.addEventListener("touchstart", startDrag, { passive: true });
+	}
 
 	const layout = () => {
 		const arena = ui?.arena || dialog.parentElement;
@@ -626,6 +766,12 @@ export function decorateSourceSwapCardDialog(dialog, event, context = {}) {
 	states.set(dialog, {
 		layout,
 		cleanup() {
+			dragState = null;
+			view.removeEventListener("mousemove", onDragMove);
+			view.removeEventListener("mouseup", onDragEnd);
+			view.removeEventListener("touchmove", onDragMove);
+			view.removeEventListener("touchend", onDragEnd);
+			view.removeEventListener("touchcancel", onDragEnd);
 			mutation.disconnect();
 			resize?.disconnect();
 			view.removeEventListener("resize", layout);

@@ -10,6 +10,10 @@ import {
 	getSkillWindowChrome,
 	createGeneralBadgeNode,
 	resolveSkillWindowPlayerName,
+	scaleCardNode,
+	resolveSkillAssetUrl,
+	mountSkillWindowChrome,
+	unmountSkillWindowChrome,
 } from "../src/ui/sourceSkillWindowCore.js";
 import {
 	getSourceMoveLayout,
@@ -778,4 +782,185 @@ test("character selection dialogs and plain prompt bars are excluded from 2025 S
 	cap.textContent = "出牌阶段，请选择一张牌";
 	promptDialog.content.appendChild(cap);
 	assert.equal(decorateSourceSkillWindow(promptDialog, { name: "chooseToUse", dialog: promptDialog }, { ui: { arena: env.arena }, lib: {}, get: {}, game: {}, _status: {} }), false);
+});
+
+test("scaleCardNode scales face-down blank card buttons by native 126px width rather than 108px legacy width", () => {
+	const env = createTestBrowserEnv(1650, 750);
+	const facedownBtn = env.document.createElement("div");
+	facedownBtn.className = "button card hh-skill2025-facedown-btn";
+	const scale = scaleCardNode(facedownBtn, 0.89);
+	assert.equal(scale, 0.89);
+	assert.equal(facedownBtn.style.scale, "0.89");
+});
+
+test("USs virtual card bar dialog resolves asset URLs, splits basic and trick rows with 24px gap, and preserves bar backgrounds", () => {
+	const env = createTestBrowserEnv(1650, 750);
+	env.document.baseURI = "http://127.0.0.1:8080/app/index.html";
+	const dialog = env.makeDialog();
+	const wrap = env.document.createElement("div");
+	wrap.className = "buttons";
+	const links = [
+		["", "", "sha"],
+		["", "", "shan"],
+		["", "", "tao"],
+		["", "", "jiu"],
+		["", "", "guohe"],
+		["", "", "shunshou"],
+		["", "", "chiling"],
+	];
+	const btns = links.map(link => {
+		const btn = env.makeCardButton({ name: link[2] });
+		btn.link = link;
+		btn.classList.add("selectable");
+		wrap.appendChild(btn);
+		return btn;
+	});
+	dialog.content.appendChild(wrap);
+	dialog.buttons = btns;
+	const get = { type: name => (["sha", "shan", "tao", "jiu"].includes(name) ? "basic" : "trick"), translation: id => id };
+	const lib = { assetURL: "" };
+	assert.equal(decorateSourceGeneralDialog(dialog, { name: "chooseButton", dialog }, { ui: { arena: env.arena }, get, lib, game: {}, _status: {} }), true);
+	assert.ok(dialog.classList.contains("is-vcard-bars"));
+	assert.equal(dialog.dataset.winStyle, "1");
+	assert.equal(btns[0].style.backgroundImage, 'url("http://127.0.0.1:8080/app/extension/HH%E4%BC%98%E5%8C%96/assets/move-dialog/vcard-bars/sha.png")');
+	assert.equal(btns[6].style.backgroundImage, 'url("http://127.0.0.1:8080/app/extension/HH%E4%BC%98%E5%8C%96/assets/move-dialog/vcard-bars/chiling.png")');
+	assert.equal(resolveSkillAssetUrl("assets/move-dialog/vcard-bars/sha.png", { lib, doc: env.document }), "http://127.0.0.1:8080/app/extension/HH%E4%BC%98%E5%8C%96/assets/move-dialog/vcard-bars/sha.png");
+	const unit = Number(dialog.style["--hh-sw-unit"]);
+	const baseTop = parseInt(btns[0].style.top, 10);
+	const trickTop = parseInt(btns[4].style.top, 10);
+	assert.ok(trickTop - baseTop >= Math.round((65 + 24) * unit) - 2);
+	closeSourceGeneralDialog(dialog);
+});
+
+test("SwapCardWindow maps delay judge cards with non-empty position to judge slots, marks abolished zones, and supports drag-to-swap", () => {
+	const env = createTestBrowserEnv(1650, 750);
+	const dialog = env.makeDialog();
+	const btnsWrap = env.document.createElement("div");
+	btnsWrap.className = "buttons";
+	const lebuCard = { name: "lebu" };
+	const lebuBtn = env.makeCardButton(lebuCard);
+	lebuBtn.classList.add("selectable");
+	let clicks = 0;
+	lebuBtn.click = () => {
+		clicks++;
+		lebuBtn.classList.toggle("selected");
+	};
+	btnsWrap.appendChild(lebuBtn);
+	dialog.content.appendChild(btnsWrap);
+	dialog.buttons = [lebuBtn];
+
+	const src = { label: "张郃", getCards: () => [lebuCard], isDisabled: slot => slot === "equip2" };
+	const dst = { label: "刘备", getCards: () => [] };
+	const parent = { name: "moveCard", skill: "qiaobian", result: { targets: [src, dst] } };
+	const event = { name: "chooseButton", targets0: src, targets1: dst, nojudge: false, dialog, getParent: () => parent };
+	const lib = { skill: { qiaobian: {} } };
+	const get = {
+		translation: id => ({ qiaobian: "巧变" })[id] || String(id),
+		slimName: p => p?.label || "",
+		subtype: () => "",
+		type: () => "delay",
+		position: () => "o",
+	};
+	const ui = { arena: env.arena, create: { button: c => env.makeCardButton(c) } };
+
+	assert.equal(decorateSourceSwapCardDialog(dialog, event, { ui, get, lib, game: {}, _status: {} }), true);
+	const slots = dialog.querySelectorAll(".hh-skill2025-slot");
+	// Slot 1 is abolished on sourceSeat ("已废除"), Slot 6 is "乐不思蜀"
+	assert.ok(slots[1].classList.contains("is-abolished"));
+	assert.equal(slots[1].querySelector(".hh-skill2025-slot-label").textContent, "已废除");
+	assert.equal(parseInt(lebuBtn.style.left, 10), parseInt(slots[6].style.left, 10));
+
+	// Vertical drag from top row down past midpoint toggles selection
+	const topY = parseInt(lebuBtn.style.top, 10);
+	lebuBtn.emit("mousedown", { button: 0, clientX: 500, clientY: topY });
+	env.document.emit("mousemove", { clientX: 500, clientY: topY + 200 });
+	env.document.emit("mouseup", { clientX: 500, clientY: topY + 200 });
+	assert.equal(clicks, 1);
+	assert.ok(lebuBtn.classList.contains("selected"));
+	closeSourceZoneDialog(dialog);
+});
+
+test("SelectCardWindow enables bg-ex for 3 zones and spreads overlapping >8 hand cards on hover", () => {
+	const env = createTestBrowserEnv(1650, 750);
+	const dialog = env.makeDialog();
+	const hTitle = env.document.createElement("div");
+	hTitle.textContent = "手牌区";
+	const hBtns = env.document.createElement("div");
+	hBtns.className = "buttons";
+	const handBtns = Array.from({ length: 10 }, (_, i) => env.makeCardButton({ name: "sha", number: i + 1 }, "blank"));
+	hBtns.append(...handBtns);
+
+	const eTitle = env.document.createElement("div");
+	eTitle.textContent = "装备区";
+	const eBtns = env.document.createElement("div");
+	eBtns.className = "buttons";
+	const equipBtn = env.makeCardButton({ name: "qinggang", subtype: "equip1" });
+	eBtns.appendChild(equipBtn);
+
+	const jTitle = env.document.createElement("div");
+	jTitle.textContent = "判定区";
+	const jBtns = env.document.createElement("div");
+	jBtns.className = "buttons";
+	const judgeBtn = env.makeCardButton({ name: "lebu" });
+	jBtns.appendChild(judgeBtn);
+
+	dialog.content.append(hTitle, hBtns, eTitle, eBtns, jTitle, jBtns);
+	dialog.buttons = [...handBtns, equipBtn, judgeBtn];
+
+	const get = { translation: id => id, slimName: () => "曹操", subtype: c => c?.subtype || "", select: s => [s, s] };
+	const event = { name: "discardPlayerCard", target: { label: "曹操" }, selectButton: 1, dialog };
+	assert.equal(decorateSourcePlayerCardDialog(dialog, event, { ui: { arena: env.arena }, get, lib: {}, game: {}, _status: {} }), true);
+	assert.ok(dialog.classList.contains("hh-skill2025-has-ex"));
+
+	const beforeLeft2 = parseInt(handBtns[2].style.left, 10);
+	handBtns[1].emit("mouseenter");
+	assert.ok(parseInt(handBtns[2].style.left, 10) > beforeLeft2);
+	hBtns.emit("mouseleave");
+	assert.equal(parseInt(handBtns[2].style.left, 10), beforeLeft2);
+	closeSourceZoneDialog(dialog);
+});
+
+test("multi-row card dialogs keep fixed bg-big height inside [68u, 440u] and PinDian uses 3D flipper reveal", () => {
+	const env = createTestBrowserEnv(1650, 750);
+	const dialog = env.makeDialog();
+	const wrap = env.document.createElement("div");
+	wrap.className = "buttons";
+	const btns = Array.from({ length: 35 }, (_, i) => env.makeCardButton({ name: "sha", number: (i % 13) + 1 }));
+	wrap.append(...btns);
+	dialog.content.appendChild(wrap);
+	dialog.buttons = btns;
+	assert.equal(decorateSourceGeneralDialog(dialog, { name: "chooseButton", dialog }, { ui: { arena: env.arena }, get: {}, lib: {}, game: {}, _status: {} }), true);
+	const unit = Number(dialog.style["--hh-sw-unit"]);
+	assert.equal(dialog.dataset.winStyle, "1");
+	assert.equal(parseInt(dialog.style["--hh-sw-bg-height"], 10), Math.round(495 * unit));
+	assert.ok(dialog.classList.contains("is-scrollable-cards"));
+	assert.equal(parseInt(dialog.contentContainer.style.top, 10), Math.round(68 * unit));
+	assert.equal(parseInt(dialog.contentContainer.style.height, 10), Math.round(372 * unit));
+	closeSourceGeneralDialog(dialog);
+
+	// Active chrome toggles #arena.hh-skill2025-active & hh-skill2025-has-desc cleanly
+	const d2 = env.makeDialog();
+	const c2 = mountSkillWindowChrome(d2, { ui: { arena: env.arena }, title: "观星", desc: "说明", needHideWindow: true });
+	assert.ok(env.arena.classList.contains("hh-skill2025-active"));
+	assert.ok(env.arena.classList.contains("hh-skill2025-has-desc"));
+	c2.setCollapsed(true);
+	assert.equal(env.arena.classList.contains("hh-skill2025-active"), false);
+	c2.setCollapsed(false);
+	assert.equal(env.arena.classList.contains("hh-skill2025-active"), true);
+	unmountSkillWindowChrome(d2);
+	assert.equal(env.arena.classList.contains("hh-skill2025-active"), false);
+
+	// PinDian 3D flipper transitions from facedown to revealed
+	const _status = { event: { name: "chooseToCompare", skill: "quhu", num1: 10, num2: 6 } };
+	const ctrl = createSourcePindianController(
+		{ lib: { config: { animation: false }, skill: { quhu: {} }, assetURL: "" }, game: {}, ui: { arena: env.arena }, get: { translation: () => "驱虎", number: c => c.number }, _status },
+		{ document: env.document, now: env.environment.now, setTimer: env.environment.setTimer, clearTimer: env.environment.clearTimer, requestFrame: () => 1, cancelFrame: () => {} }
+	);
+	ctrl.openCompare({ label: "荀彧" }, { name: "sha", number: 10 }, [{ label: "吕布" }], [{ name: "shan", number: 6 }], _status.event);
+	const flippers = ctrl.activeDialog.querySelectorAll(".hh-skill2025-pindian-flipper");
+	assert.equal(flippers.length, 2);
+	assert.ok(flippers.every(f => f.classList.contains("is-facedown")));
+	env.advance(350);
+	assert.ok(flippers.every(f => f.classList.contains("is-revealed") && !f.classList.contains("is-facedown")));
+	ctrl.closeActive();
 });

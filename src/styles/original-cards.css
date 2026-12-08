@@ -21,13 +21,13 @@
 	display: none;
 }
 
-.card.hh-original-card:not(.infohidden):not(.equips > .card, .judges > .card) {
+.card.hh-original-card:not(.infohidden):not(.equips > .card, .judges > .card):not(.hh-skill2025-vcard-bar) {
 	background-image: none !important;
 	isolation: isolate;
 }
 
 /* Blur in card coordinates so it follows hand, table and dialog scaling. */
-.card.hh-original-card:not(.infohidden):not(.equips > .card, .judges > .card) > .hh-original-card-face {
+.card.hh-original-card:not(.infohidden):not(.equips > .card, .judges > .card):not(.hh-skill2025-vcard-bar) > .hh-original-card-face {
 	display: block;
 	position: absolute;
 	inset: 0;

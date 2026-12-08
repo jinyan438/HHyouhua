@@ -282,8 +282,11 @@ export function decorateSourceMoveDialog(dialog, event, context = {}) {
 			meta.detailEl.hidden = !detail;
 			for (const card of Array.from(meta.group.cards.children)) {
 				const scale = scaleCardNode(card, currentUnit);
-				const isOriginal = card.classList?.contains("hh-original-card");
-				const baseW = isOriginal ? NATIVE_CARD.width : NATIVE_CARD.legacyWidth;
+				const usesNativeCardSize =
+					card.classList?.contains("hh-original-card") ||
+					card.classList?.contains("hh-skill2025-facedown-btn") ||
+					card.classList?.contains("card");
+				const baseW = usesNativeCardSize && card.dataset?.hhLegacyCard !== "true" ? NATIVE_CARD.width : NATIVE_CARD.legacyWidth;
 				card.style.marginRight = `${Math.round((NATIVE_CARD.width * currentUnit - baseW) * 100) / 100}px`;
 				if (card.copy?.style && scale) {
 					card.copy.style.scale = String(scale);
@@ -637,7 +640,9 @@ export function createAiMovePreviewController(context, environment = {}) {
 				const key = `${gv.groupIndex}:${clampedSlot}`;
 				const pt = slotCoords.get(key);
 				if (!pt) continue;
-				entry.node.style.transition = animate ? "transform 150ms cubic-bezier(0.22, 1, 0.36, 1)" : "none";
+				entry.node.style.transition = animate
+					? "left 150ms cubic-bezier(0.22, 1, 0.36, 1), top 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1)"
+					: "none";
 				if (entry.visible && entry.node.classList.contains("button")) {
 					scaleCardNode(entry.node, unit);
 					entry.node.style.left = `${pt.x}px`;

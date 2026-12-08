@@ -1,6 +1,23 @@
 // 2025 WuGuFengDengWindow (mSs), ChooseCardWindow / WatchCardWindow (tEs / ySs),
 // SelectTurnCardWindow (USs), and MultipleChoiceWindow (VSs / BSs).
-import { NATIVE_CARD, WIN_STYLES, stripHtml, computeSkillWindowMetrics, resolveSkillWindowTitle, resolveSkillWindowDesc, resolveSkillWindowPlayerName, createAreaTitleNode, createGeneralBadgeNode, resolveVCardBarKey, applySkillWindowMetricsToElement, scaleCardNode, mountSkillWindowChrome, syncShowButtonMetrics, unmountSkillWindowChrome } from "./sourceSkillWindowCore.js";
+import {
+	NATIVE_CARD,
+	WIN_STYLES,
+	stripHtml,
+	computeSkillWindowMetrics,
+	resolveSkillWindowTitle,
+	resolveSkillWindowDesc,
+	resolveSkillWindowPlayerName,
+	createAreaTitleNode,
+	createGeneralBadgeNode,
+	resolveVCardBarKey,
+	resolveSkillAssetUrl,
+	applySkillWindowMetricsToElement,
+	scaleCardNode,
+	mountSkillWindowChrome,
+	syncShowButtonMetrics,
+	unmountSkillWindowChrome,
+} from "./sourceSkillWindowCore.js";
 import { suspendSourceRevealCards } from "./sourceReveal.js";
 
 const states = new WeakMap();
@@ -319,16 +336,33 @@ export function decorateSourceGeneralDialog(dialog, event, context = {}) {
 	let syncState = () => {};
 
 	if (spec.kind === "vcard-bars") {
+		const BASIC_VCARD_NAMES = new Set(["sha", "shan", "tao", "jiu", "du"]);
+		const baseBtns = [];
+		const trickBtns = [];
 		for (const btn of spec.allBtns) {
 			const barKey = resolveVCardBarKey(btn.link);
+			const cardName = Array.isArray(btn.link) ? btn.link[2] : btn.link?.name || "";
+			const imgPath = `assets/move-dialog/vcard-bars/${barKey || "other"}.png`;
+			const url = resolveSkillAssetUrl(imgPath, { lib, doc });
 			btn.classList.add("hh-skill2025-vcard-bar");
-			if (barKey) {
-				btn.style.setProperty("--hh-vcard-bar-img", `url("${lib?.assetURL || ""}extension/HH优化/assets/move-dialog/vcard-bars/${barKey}.png")`);
+			btn.style.setProperty("--hh-vcard-bar-img", `url("${url}")`);
+			btn.style.backgroundImage = `url("${url}")`;
+			if (!barKey) {
+				const fallbackLabel = stripHtml(get?.translation?.(cardName) || btn.textContent || cardName);
+				if (fallbackLabel) btn.dataset.vcardLabel = fallbackLabel;
+			} else if (btn.dataset?.vcardLabel) {
+				delete btn.dataset.vcardLabel;
 			}
+			const isBasic = get?.type?.(cardName) === "basic" || BASIC_VCARD_NAMES.has(cardName);
+			if (isBasic) baseBtns.push(btn);
+			else trickBtns.push(btn);
 		}
 		const cols = 5;
-		const rows = Math.max(1, Math.ceil(spec.allBtns.length / cols));
-		const winStyle = rows <= 2 ? 2 : 1;
+		const baseRows = baseBtns.length ? Math.ceil(baseBtns.length / cols) : 0;
+		const trickRows = trickBtns.length ? Math.ceil(trickBtns.length / cols) : 0;
+		const totalRows = Math.max(1, baseRows + trickRows);
+		const hasSplitGap = Boolean(baseBtns.length && trickBtns.length);
+		const winStyle = totalRows <= 2 && !hasSplitGap ? 2 : 1;
 
 		syncState = () => {
 			for (const btn of spec.allBtns) {
@@ -341,58 +375,97 @@ export function decorateSourceGeneralDialog(dialog, event, context = {}) {
 			const arena = ui?.arena || dialog.parentElement;
 			const arenaW = arena?.clientWidth || view.innerWidth || 1280;
 			const arenaH = arena?.clientHeight || view.innerHeight || 720;
-			const designW = Math.min(cols, spec.allBtns.length) * 232;
-			const designH = rows * 65 + 24;
+			const maxRowCols = Math.max(1, Math.min(cols, baseBtns.length || 0), Math.min(cols, trickBtns.length || 0));
+			const designW = maxRowCols * 232;
+			const designSplitGap = hasSplitGap ? 24 : 0;
+			const designH = totalRows * 65 - 7 + designSplitGap;
 			const metrics = computeSkillWindowMetrics(arenaW, arenaH, {
 				winStyle,
 				designContentWidth: Math.max(680, designW + 40),
-				designContentHeight: rows > 5 ? designH : 0,
+				designContentHeight: 0,
 			});
 			const u = metrics.unit;
-			applySkillWindowMetricsToElement(dialog, metrics, rows > 5);
+			applySkillWindowMetricsToElement(dialog, metrics, false);
 			syncShowButtonMetrics(dialog, metrics);
 
 			const barW = Math.round(221 * u);
 			const barH = Math.round(58 * u);
 			const stepX = 232 * u;
 			const stepY = 65 * u;
-			const actualCols = Math.min(cols, spec.allBtns.length);
-			const gridW = (actualCols - 1) * stepX + barW;
-			const gridH = (rows - 1) * stepY + barH;
+			const splitGapPx = Math.round(designSplitGap * u);
+			const gridW = (maxRowCols - 1) * stepX + barW;
+			const gridH = totalRows * stepY - 7 * u + splitGapPx;
 			const startX = Math.round((arenaW - gridW) / 2);
-			const startY = Math.round(metrics.contentTop + Math.max(8 * u, (metrics.contentHeight - gridH) / 2));
+
+			const scrollable = gridH > 368 * u;
+			dialog.classList.toggle("is-scrollable-cards", scrollable);
+			if (scrollable) {
+				Object.assign(dialog.contentContainer.style, {
+					top: `${Math.round(68 * u)}px`,
+					height: `${Math.round(372 * u)}px`,
+					overflowY: "auto",
+					pointerEvents: "auto",
+				});
+				Object.assign(dialog.content.style, {
+					height: `${Math.round(gridH + 16 * u)}px`,
+				});
+				dialog.style.setProperty("--hh-sw-scroll-body-height", `${Math.round(gridH + 16 * u)}px`);
+			} else {
+				for (const prop of ["top", "height", "overflow-y"]) {
+					if (typeof dialog.contentContainer.style.removeProperty === "function") {
+						dialog.contentContainer.style.removeProperty(prop);
+					} else {
+						delete dialog.contentContainer.style[prop];
+					}
+				}
+				if (typeof dialog.content.style.removeProperty === "function") {
+					dialog.content.style.removeProperty("height");
+				} else {
+					delete dialog.content.style.height;
+				}
+			}
+
+			const startY = scrollable
+				? Math.round(8 * u)
+				: winStyle === 1
+					? Math.round(120 * u)
+					: Math.round(metrics.contentTop + Math.max(8 * u, (metrics.contentHeight - gridH) / 2));
 
 			for (const g of spec.buttonGroups) {
 				Object.assign(g.container.style, {
-					position: "absolute",
-					left: "0px",
-					top: "0px",
-					width: `${arenaW}px`,
-					height: `${metrics.panelHeight}px`,
-					pointerEvents: "none",
+					position: "static",
+					display: "contents",
 				});
 			}
 
-			spec.allBtns.forEach((btn, idx) => {
-				const c = idx % cols;
-				const r = Math.floor(idx / cols);
-				if (typeof btn.style.removeProperty === "function") {
-					btn.style.removeProperty("scale");
-					btn.style.removeProperty("zoom");
-				} else {
-					delete btn.style.scale;
-					delete btn.style.zoom;
-				}
-				Object.assign(btn.style, {
-					position: "absolute",
-					left: `${Math.round(startX + c * stepX)}px`,
-					top: `${Math.round(startY + r * stepY)}px`,
-					width: `${barW}px`,
-					height: `${barH}px`,
-					margin: "0px",
-					pointerEvents: "auto",
+			const placeBarGroup = (groupBtns, groupTopY) => {
+				groupBtns.forEach((btn, idx) => {
+					const c = idx % cols;
+					const r = Math.floor(idx / cols);
+					if (typeof btn.style.removeProperty === "function") {
+						btn.style.removeProperty("scale");
+						btn.style.removeProperty("zoom");
+					} else {
+						delete btn.style.scale;
+						delete btn.style.zoom;
+					}
+					Object.assign(btn.style, {
+						position: "absolute",
+						left: `${Math.round(startX + c * stepX)}px`,
+						top: `${Math.round(groupTopY + r * stepY)}px`,
+						width: `${barW}px`,
+						height: `${barH}px`,
+						margin: "0px",
+						pointerEvents: "auto",
+					});
 				});
-			});
+			};
+
+			placeBarGroup(baseBtns, startY);
+			if (trickBtns.length) {
+				const trickTopY = startY + (baseRows ? baseRows * stepY + splitGapPx : 0);
+				placeBarGroup(trickBtns, trickTopY);
+			}
 			syncState();
 		};
 	} else if (spec.kind === "options" || spec.kind === "text-buttons") {
@@ -427,18 +500,18 @@ export function decorateSourceGeneralDialog(dialog, event, context = {}) {
 
 			const optDesignW = items.some(it => (it.textContent || "").length > 14) ? 460 : 308;
 			const optDesignH = 101;
-			const gapX = 12;
-			const gapY = 10;
+			const gapX = 10;
+			const gapY = 7;
 			const designGridW = cols * optDesignW + Math.max(0, cols - 1) * gapX;
 			const designGridH = rows * optDesignH + Math.max(0, rows - 1) * gapY;
 
 			const metrics = computeSkillWindowMetrics(arenaW, arenaH, {
 				winStyle,
 				designContentWidth: Math.max(580, designGridW + 48),
-				designContentHeight: rows > 3 ? designGridH + 24 : 0,
+				designContentHeight: 0,
 			});
 			const u = metrics.unit;
-			applySkillWindowMetricsToElement(dialog, metrics, rows > 3);
+			applySkillWindowMetricsToElement(dialog, metrics, false);
 			syncShowButtonMetrics(dialog, metrics);
 
 			const btnW = Math.round(optDesignW * u);
@@ -448,7 +521,38 @@ export function decorateSourceGeneralDialog(dialog, event, context = {}) {
 			const gridW = (cols - 1) * stepX + btnW;
 			const gridH = (rows - 1) * stepY + btnH;
 			const startX = Math.round((arenaW - gridW) / 2);
-			const startY = Math.round(metrics.contentTop + Math.max(6 * u, (metrics.contentHeight - gridH) / 2));
+
+			const scrollable = rows > 3 && gridH > 368 * u;
+			dialog.classList.toggle("is-scrollable-cards", scrollable);
+			if (scrollable) {
+				Object.assign(dialog.contentContainer.style, {
+					top: `${Math.round(68 * u)}px`,
+					height: `${Math.round(372 * u)}px`,
+					overflowY: "auto",
+					pointerEvents: "auto",
+				});
+				Object.assign(dialog.content.style, {
+					height: `${Math.round(gridH + 16 * u)}px`,
+				});
+				dialog.style.setProperty("--hh-sw-scroll-body-height", `${Math.round(gridH + 16 * u)}px`);
+			} else {
+				for (const prop of ["top", "height", "overflow-y"]) {
+					if (typeof dialog.contentContainer.style.removeProperty === "function") {
+						dialog.contentContainer.style.removeProperty(prop);
+					} else {
+						delete dialog.contentContainer.style[prop];
+					}
+				}
+				if (typeof dialog.content.style.removeProperty === "function") {
+					dialog.content.style.removeProperty("height");
+				} else {
+					delete dialog.content.style.height;
+				}
+			}
+
+			const startY = scrollable
+				? Math.round(8 * u)
+				: Math.round(metrics.contentTop + Math.max(6 * u, (metrics.contentHeight - gridH) / 2));
 
 			for (const host of [...(spec.buttonGroups?.map(g => g.container) || []), ...(spec.tdnodeContainers?.map(c => c.container) || []), ...(spec.skillOptionNodes || [])]) {
 				if (!items.includes(host)) {
@@ -476,7 +580,7 @@ export function decorateSourceGeneralDialog(dialog, event, context = {}) {
 					top: `${Math.round(startY + r * stepY)}px`,
 					width: `${btnW}px`,
 					height: `${btnH}px`,
-					fontSize: `${Math.max(13, Math.round((optDesignW > 320 ? 22 : 30) * u))}px`,
+					fontSize: `${Math.max(13, Math.round((optDesignW > 320 ? 22 : 34) * u))}px`,
 					margin: "0px",
 					pointerEvents: "auto",
 				});
@@ -532,11 +636,11 @@ export function decorateSourceGeneralDialog(dialog, event, context = {}) {
 
 			const rowCount = Math.max(1, visualRows.length);
 			const winStyle = rowCount === 1 ? 2 : 1;
-			const showEx = rowCount >= 3;
+			const showEx = false;
 
 			const widestCols = Math.max(1, ...visualRows.map(r => r.buttons.length));
 			const hasAnyLabel = visualRows.some(r => r.hasLabelOffset);
-			const designGap = rowCount === 1 && widestCols <= 5 ? 28 : 13;
+			const designGap = rowCount === 1 && widestCols <= 7 ? 38 : 13;
 			const designRowW = (hasAnyLabel ? 56 : 0) + widestCols * NATIVE_CARD.width + Math.max(0, widestCols - 1) * designGap;
 			const designRowGap = 8;
 			const designTotalH = rowCount * NATIVE_CARD.height + Math.max(0, rowCount - 1) * designRowGap;
@@ -544,7 +648,7 @@ export function decorateSourceGeneralDialog(dialog, event, context = {}) {
 			const metrics = computeSkillWindowMetrics(arenaW, arenaH, {
 				winStyle,
 				designContentWidth: Math.max(540, designRowW + 40),
-				designContentHeight: rowCount >= 3 ? Math.min(480, designTotalH + 20) : 0,
+				designContentHeight: 0,
 			});
 			currentUnit = metrics.unit;
 			applySkillWindowMetricsToElement(dialog, metrics, showEx);
@@ -558,29 +662,28 @@ export function decorateSourceGeneralDialog(dialog, event, context = {}) {
 				});
 			}
 
-			const specWin = WIN_STYLES[winStyle];
 			const cardW = NATIVE_CARD.width * currentUnit;
 			const cardH = NATIVE_CARD.height * currentUnit;
 			const gapX = designGap * currentUnit;
 			const stepX = cardW + gapX;
 			const stepY = (NATIVE_CARD.height + designRowGap) * currentUnit;
 
-			const startY = rowCount === 1 ? Math.round(specWin.topCardY * currentUnit) : rowCount === 2 ? Math.round(70 * currentUnit) : Math.round(66 * currentUnit);
+			const startY = rowCount === 1 ? Math.round(180 * currentUnit) : Math.round(70 * currentUnit);
 
-			// Enable vertical scroll on contentContainer only when > 3 rows
-			const scrollable = rowCount > 3;
+			// Clip 3+ card rows strictly inside bg-big's inner content band [68*u, 440*u]
+			const scrollable = rowCount >= 3;
 			dialog.classList.toggle("is-scrollable-cards", scrollable);
 			if (scrollable) {
 				Object.assign(dialog.contentContainer.style, {
-					top: `${Math.round(64 * currentUnit)}px`,
-					height: `${Math.round(metrics.contentHeight)}px`,
+					top: `${Math.round(68 * currentUnit)}px`,
+					height: `${Math.round(372 * currentUnit)}px`,
 					overflowY: "auto",
 					pointerEvents: "auto",
 				});
 				Object.assign(dialog.content.style, {
-					height: `${Math.round(designTotalH * currentUnit + 16)}px`,
+					height: `${Math.round((designTotalH + 18) * currentUnit)}px`,
 				});
-				dialog.style.setProperty("--hh-sw-scroll-body-height", `${Math.round(designTotalH * currentUnit + 16)}px`);
+				dialog.style.setProperty("--hh-sw-scroll-body-height", `${Math.round((designTotalH + 18) * currentUnit)}px`);
 			} else {
 				for (const prop of ["top", "height", "overflow-y"]) {
 					if (typeof dialog.contentContainer.style.removeProperty === "function") {
@@ -597,7 +700,7 @@ export function decorateSourceGeneralDialog(dialog, event, context = {}) {
 			}
 
 			visualRows.forEach((vRow, rIdx) => {
-				const rowY = scrollable ? Math.round(rIdx * stepY) : Math.round(startY + rIdx * stepY);
+				const rowY = scrollable ? Math.round(6 * currentUnit + rIdx * stepY) : Math.round(startY + rIdx * stepY);
 				const labelOff = vRow.hasLabelOffset ? 56 * currentUnit : 0;
 				const rowCardsW = vRow.buttons.length * cardW + Math.max(0, vRow.buttons.length - 1) * gapX;
 				const totalW = labelOff + rowCardsW;
@@ -606,7 +709,7 @@ export function decorateSourceGeneralDialog(dialog, event, context = {}) {
 				if (vRow.titleNode) {
 					Object.assign(vRow.titleNode.style, {
 						left: `${rowLeft}px`,
-						top: `${Math.round((scrollable ? 64 * currentUnit : 0) + rowY + 5 * currentUnit)}px`,
+						top: `${Math.round((scrollable ? 68 * currentUnit : 0) + rowY + 5 * currentUnit)}px`,
 						width: `${Math.round(44 * currentUnit)}px`,
 						height: `${Math.round(160 * currentUnit)}px`,
 						display: scrollable ? "none" : "",

@@ -117,6 +117,12 @@ export function createSourcePindianController(context, environment = {}) {
 		const slotEl = createCardSlotNode(doc, "");
 		slotEl.classList.add("hh-skill2025-pindian-slot");
 
+		const flipperEl = doc.createElement("div");
+		flipperEl.className = "hh-skill2025-pindian-flipper is-facedown";
+
+		const backEl = doc.createElement("div");
+		backEl.className = "hh-skill2025-pindian-card-back";
+
 		let cardEl = null;
 		if (card) {
 			if (typeof card.copy === "function") {
@@ -131,6 +137,7 @@ export function createSourcePindianController(context, environment = {}) {
 			cardEl.className = "card hh-original-card";
 		}
 		cardEl.classList.add("hh-skill2025-pindian-card", "is-flipping");
+		flipperEl.append(backEl, cardEl);
 
 		const badgeEl = owner ? createGeneralBadgeNode(doc, owner, { lib, get }) : null;
 		if (badgeEl) badgeEl.classList.add("is-pindian-badge");
@@ -139,7 +146,7 @@ export function createSourcePindianController(context, environment = {}) {
 		resultStamp.className = "hh-skill2025-pindian-stamp";
 		resultStamp.hidden = true;
 
-		wrap.append(pointEl, slotEl, cardEl);
+		wrap.append(pointEl, slotEl, flipperEl);
 		if (badgeEl) wrap.appendChild(badgeEl);
 		wrap.appendChild(resultStamp);
 
@@ -150,6 +157,8 @@ export function createSourcePindianController(context, environment = {}) {
 			wrap,
 			pointEl,
 			slotEl,
+			flipperEl,
+			backEl,
 			cardEl,
 			badgeEl,
 			resultStamp,
@@ -230,6 +239,8 @@ export function createSourcePindianController(context, environment = {}) {
 			const idx = parentCompare.targets.indexOf(targets[0]);
 			if (idx >= 0 && activeSession.targetItems[idx]) {
 				const item = activeSession.targetItems[idx];
+				item.flipperEl.classList.remove("is-facedown");
+				item.flipperEl.classList.add("is-revealed");
 				item.cardEl.classList.remove("is-flipping");
 				if (activeSession.frameId !== null) env.cancelFrame(activeSession.frameId);
 				renderer?.gl?.clear(renderer.gl.COLOR_BUFFER_BIT);
@@ -317,7 +328,7 @@ export function createSourcePindianController(context, environment = {}) {
 
 			const cardW = Math.round(NATIVE_CARD.width * u);
 			const cardH = Math.round(NATIVE_CARD.height * u);
-			const cardY = Math.round(168 * u);
+			const cardY = Math.round(148 * u);
 
 			const placeItem = (item, x) => {
 				Object.assign(item.wrap.style, {
@@ -327,6 +338,18 @@ export function createSourcePindianController(context, environment = {}) {
 					height: `${cardH}px`,
 				});
 				Object.assign(item.slotEl.style, {
+					left: "0px",
+					top: "0px",
+					width: `${cardW}px`,
+					height: `${cardH}px`,
+				});
+				Object.assign(item.flipperEl.style, {
+					left: "0px",
+					top: "0px",
+					width: `${cardW}px`,
+					height: `${cardH}px`,
+				});
+				Object.assign(item.backEl.style, {
 					left: "0px",
 					top: "0px",
 					width: `${cardW}px`,
@@ -342,7 +365,7 @@ export function createSourcePindianController(context, environment = {}) {
 			};
 
 			if (!isMulti) {
-				const gap = 140 * u;
+				const gap = 174 * u;
 				const totalW = cardW * 2 + gap;
 				const leftX = (arenaW - totalW) / 2;
 				placeItem(sourceItem, leftX);
@@ -371,9 +394,11 @@ export function createSourcePindianController(context, environment = {}) {
 		ui.arena.appendChild(dialog);
 		layout();
 
-		// Flip reveal timing (source 180ms, targets staggered 320ms+)
+		// Flip reveal timing (source 160ms, targets staggered 320ms+)
 		session.timers.push(
 			env.setTimer(() => {
+				sourceItem.flipperEl.classList.remove("is-facedown");
+				sourceItem.flipperEl.classList.add("is-revealed");
 				sourceItem.cardEl.classList.remove("is-flipping");
 			}, 160)
 		);
@@ -382,6 +407,8 @@ export function createSourcePindianController(context, environment = {}) {
 				session.timers.push(
 					env.setTimer(
 						() => {
+							item.flipperEl.classList.remove("is-facedown");
+							item.flipperEl.classList.add("is-revealed");
 							item.cardEl.classList.remove("is-flipping");
 						},
 						320 + idx * 160

@@ -31,6 +31,7 @@
 	white-space: normal !important;
 	overflow: visible !important;
 	pointer-events: none !important;
+	transition: none !important;
 	z-index: 6;
 }
 
@@ -59,6 +60,7 @@
 	top: var(--hh-sw-bg-top, 0px);
 	width: 100%;
 	height: var(--hh-sw-bg-height, 495px);
+	overflow: hidden;
 	pointer-events: auto;
 	z-index: 0;
 }
@@ -74,7 +76,7 @@
 .hh-skill2025-bg-half {
 	position: absolute;
 	top: 0;
-	width: 50.08%;
+	width: var(--hh-sw-bg-half-width, 50.08%);
 	height: 100%;
 	background-image: url("../../assets/move-dialog/bg-big-half.png");
 	background-size: 100% 100%;
@@ -83,11 +85,13 @@
 }
 
 .hh-skill2025-bg-half.is-left {
-	left: 0;
+	left: auto;
+	right: 50%;
 }
 
 .hh-skill2025-bg-half.is-right {
-	right: 0;
+	left: 50%;
+	right: auto;
 	transform: scaleX(-1);
 }
 
@@ -211,11 +215,11 @@
 	position: relative;
 	display: inline-block;
 	font-family: "FZLBGBK", "yuanli", "shousha", serif;
-	font-size: clamp(16px, calc(32px * var(--hh-sw-unit, 1)), 34px);
+	font-size: clamp(14px, calc(38px * var(--hh-sw-unit, 1)), 40px);
 	font-weight: 600;
 	line-height: 1.15;
 	letter-spacing: 0.06em;
-	background: linear-gradient(180deg, #ffead0 12%, #d2ac84 88%);
+	background: linear-gradient(180deg, #f2d6af 0%, #c99d69 100%);
 	-webkit-background-clip: text;
 	background-clip: text;
 	color: transparent;
@@ -228,18 +232,18 @@
 
 .hh-skill2025-hide-btn {
 	position: absolute;
-	left: calc(100% + max(6px, calc(10px * var(--hh-sw-unit, 1))));
+	left: calc(100% + max(10px, calc(24px * var(--hh-sw-unit, 1))));
 	top: 50%;
-	transform: translateY(-46%);
-	width: clamp(18px, calc(24px * var(--hh-sw-unit, 1)), 28px);
-	height: clamp(18px, calc(24px * var(--hh-sw-unit, 1)), 28px);
+	transform: translateY(-48%);
+	width: clamp(24px, calc(44px * var(--hh-sw-unit, 1)), 44px);
+	height: clamp(22px, calc(41px * var(--hh-sw-unit, 1)), 41px);
 	margin: 0;
 	padding: 0;
 	border: 0;
 	background: url("../../assets/move-dialog/window-hide.png") center / 100% 100% no-repeat;
 	cursor: pointer;
 	pointer-events: auto;
-	opacity: 0.92;
+	opacity: 0.94;
 	transition: transform 0.12s ease, filter 0.12s ease;
 }
 
@@ -248,7 +252,7 @@
 }
 
 .hh-skill2025-hide-btn:active {
-	transform: translateY(-46%) scale(0.92);
+	transform: translateY(-48%) scale(0.92);
 }
 
 .hh-skill2025-show-btn {
@@ -262,7 +266,7 @@
 	border: 0;
 	background: url("../../assets/move-dialog/window-show-btn.png") center / 100% 100% no-repeat;
 	font-family: "FZLBGBK", "shousha", serif;
-	font-size: clamp(13px, calc(22px * var(--hh-sw-unit, 1)), 24px);
+	font-size: clamp(14px, calc(30px * var(--hh-sw-unit, 1)), 32px);
 	font-weight: 600;
 	color: #caaf8f;
 	text-shadow:
@@ -314,26 +318,37 @@
 }
 
 .hh-skill2025-area-title.is-vertical {
-	background: url("../../assets/move-dialog/title-vertical.png") center / 100% 100% no-repeat;
-	padding: 8px 2px;
+	border-width: calc(22px * var(--hh-sw-unit, 1)) calc(8px * var(--hh-sw-unit, 1));
+	border-style: solid;
+	border-color: transparent;
+	border-image: url("../../assets/move-dialog/title-vertical.png") 60 18 60 18 fill / calc(22px * var(--hh-sw-unit, 1)) calc(8px * var(--hh-sw-unit, 1)) stretch;
+	padding: 0;
 }
 
 .hh-skill2025-area-title.is-horizontal {
-	background: url("../../assets/move-dialog/title-horizontal.png") center / 100% 100% no-repeat;
-	padding: 2px 10px;
+	border-width: calc(8px * var(--hh-sw-unit, 1)) calc(22px * var(--hh-sw-unit, 1));
+	border-style: solid;
+	border-color: transparent;
+	border-image: url("../../assets/move-dialog/title-horizontal.png") 18 60 18 60 fill / calc(8px * var(--hh-sw-unit, 1)) calc(22px * var(--hh-sw-unit, 1)) stretch;
+	padding: 0;
 }
 
 .hh-skill2025-area-title.is-vertical > .hh-skill2025-area-title-text {
+	position: absolute;
+	inset: 4px 2px;
+	display: flex;
+	align-items: center;
+	justify-content: center;
 	writing-mode: vertical-rl;
 	text-orientation: upright;
-	font-size: clamp(12px, calc(23px * var(--hh-sw-unit, 1)), 25px);
-	line-height: 1.15;
-	letter-spacing: 0.08em;
+	font-size: clamp(12px, calc(24px * var(--hh-sw-unit, 1)), 25px);
+	line-height: 1.12;
+	letter-spacing: 0.06em;
 	text-align: center;
 }
 
 .hh-skill2025-area-title.is-vertical.is-long > .hh-skill2025-area-title-text {
-	font-size: clamp(10px, calc(18px * var(--hh-sw-unit, 1)), 20px);
+	font-size: clamp(10px, calc(19px * var(--hh-sw-unit, 1)), 20px);
 	letter-spacing: 0.02em;
 }
 
@@ -348,6 +363,10 @@
 	z-index: 2;
 }
 
+.hh-skill2025-slot.is-abolished {
+	opacity: 0.72;
+}
+
 .hh-skill2025-slot-label {
 	width: 82%;
 	text-align: center;
@@ -360,6 +379,10 @@
 	user-select: none;
 }
 
+.hh-skill2025-slot.is-abolished > .hh-skill2025-slot-label {
+	color: #c46a54;
+}
+
 .hh-skill2025-desc {
 	position: absolute;
 	left: 50%;
@@ -367,15 +390,15 @@
 	transform: translateX(-50%);
 	max-width: 86%;
 	font-family: "FZLBGBK", "shousha", serif;
-	font-size: clamp(12px, calc(22px * var(--hh-sw-unit, 1)), 24px);
+	font-size: clamp(13px, calc(28px * var(--hh-sw-unit, 1)), 30px);
 	line-height: 1.25;
-	color: #e5d9be;
+	color: #f9ecce;
 	text-align: center;
 	text-shadow:
-		0 1px 2px #26160b,
-		1px 0 2px #26160b,
-		-1px 0 2px #26160b,
-		0 -1px 2px #26160b;
+		0 2px 3px #582b0c,
+		2px 0 2px #582b0c,
+		-2px 0 2px #582b0c,
+		0 -2px 2px #582b0c;
 	white-space: nowrap;
 	overflow: hidden;
 	text-overflow: ellipsis;
@@ -431,6 +454,7 @@
 	background: none !important;
 	overflow: visible !important;
 	pointer-events: none !important;
+	transition: none !important;
 	z-index: 10;
 }
 
@@ -444,6 +468,7 @@
 	padding: 0 !important;
 	background: none !important;
 	pointer-events: none !important;
+	transition: none !important;
 }
 
 #arena.decadeUI > .dialog.hh-skill2025-window :is(.buttons, .item-container, .row-container) {
@@ -452,11 +477,13 @@
 }
 
 #arena > .dialog.hh-skill2025-window.is-scrollable-cards > .content-container {
-	top: calc(64px * var(--hh-sw-unit, 1)) !important;
-	height: var(--hh-sw-content-height) !important;
+	top: max(calc(70px * var(--hh-sw-unit, 1)), calc(var(--hh-sw-title-top, 33px) + 16px)) !important;
+	height: calc(440px * var(--hh-sw-unit, 1) - max(calc(70px * var(--hh-sw-unit, 1)), calc(var(--hh-sw-title-top, 33px) + 16px))) !important;
 	overflow-x: hidden !important;
 	overflow-y: auto !important;
 	pointer-events: auto !important;
+	scrollbar-width: thin;
+	scrollbar-color: rgba(217, 173, 126, 0.55) transparent;
 }
 
 #arena > .dialog.hh-skill2025-window.is-scrollable-cards > .content-container > .content {
@@ -464,14 +491,17 @@
 }
 
 /* ---------- 5. Card Selection Frame, Checkmark, Dimming Mask & Card Back ---------- */
-.hh-skill2025-window .button.card {
+.hh-skill2025-window .button.card:not(.hh-skill2025-vcard-bar) {
+	width: 126px;
+	height: 174px;
 	box-shadow: none !important;
 	pointer-events: auto !important;
 	transition-property: transform, left, top, opacity !important;
 }
 
 .hh-skill2025-window .button.card.hh-skill2025-facedown-btn,
-.hh-skill2025-ai-card.is-facedown {
+.hh-skill2025-ai-card.is-facedown,
+.hh-skill2025-pindian-card-back {
 	background-image: var(--hh-cardback-url, var(--cardback-url, url("../../assets/move-dialog/card-back.png"))) !important;
 	background-size: 100% 100% !important;
 	background-position: center !important;
@@ -493,33 +523,38 @@
 	z-index: 12;
 }
 
-/* Selected border + centered gold checkmark (eCs: select_general_kuang_card + skill_select_img_card) */
-.hh-skill2025-window .button.card:is(.selected, .glow2)::before {
+/* Selected border + centered gold/green checkmark (eCs / Rns: select_general_kuang_card + skill_select_img_card + normalcard_selected2) */
+.hh-skill2025-window .button.card:not(.hh-skill2025-vcard-bar):is(.selected, .glow2)::before {
 	content: "" !important;
 	position: absolute !important;
-	left: -8px !important;
-	top: -8px !important;
-	right: -8px !important;
-	bottom: -8px !important;
+	left: -10px !important;
+	top: -10px !important;
+	right: -10px !important;
+	bottom: -10px !important;
 	width: auto !important;
 	height: auto !important;
-	background: url("../../assets/move-dialog/card-selected-frame.png") center / 100% 100% no-repeat !important;
+	background: none !important;
 	box-shadow: none !important;
-	border: 0 !important;
+	border: 15px solid transparent !important;
+	border-image: url("../../assets/move-dialog/card-selected-frame.png") 15 15 15 15 fill / 15px stretch !important;
 	opacity: 1 !important;
 	pointer-events: none !important;
 	z-index: 18 !important;
 }
 
-.hh-skill2025-window:not(.hh-source-move-dialog) .button.card.selected::after {
+.hh-skill2025-window:is(.hh-source-move-dialog, .hh-skill2025-swap-dialog) .button.card:not(.hh-skill2025-vcard-bar):is(.selected, .glow2)::before {
+	border-image-source: url("../../assets/move-dialog/card-selected-gold.png") !important;
+}
+
+.hh-skill2025-window:not(.hh-source-move-dialog):not(.hh-skill2025-swap-dialog) .button.card:not(.hh-skill2025-vcard-bar).selected::after {
 	content: "" !important;
 	position: absolute !important;
 	left: 50% !important;
 	top: 50% !important;
-	width: 57px !important;
-	height: 49px !important;
+	width: 93px !important;
+	height: 75px !important;
 	transform: translate(-50%, -50%) !important;
-	background: url("../../assets/move-dialog/card-selected-check.png") center / contain no-repeat !important;
+	background: url("../../assets/move-dialog/card-selected-check.png") center / 100% 100% no-repeat !important;
 	box-shadow: none !important;
 	opacity: 1 !important;
 	pointer-events: none !important;
@@ -527,7 +562,7 @@
 }
 
 /* Unselectable / Claimed card mask (Rns.createBmpMask: card_mask_face) */
-.hh-skill2025-window .button.card:is(.hh-skill2025-unselectable, .hh-skill2025-claimed)::after {
+.hh-skill2025-window .button.card:not(.hh-skill2025-vcard-bar):is(.hh-skill2025-unselectable, .hh-skill2025-claimed):not(.selected)::after {
 	content: "" !important;
 	position: absolute !important;
 	inset: 0 !important;
@@ -667,14 +702,17 @@
 
 .hh-source-move-dialog .hh-move-select-all {
 	position: absolute !important;
-	width: calc(44px * var(--hh-sw-unit, 1)) !important;
-	height: calc(24px * var(--hh-sw-unit, 1)) !important;
-	line-height: calc(24px * var(--hh-sw-unit, 1)) !important;
+	width: calc(96px * var(--hh-sw-unit, 1)) !important;
+	height: calc(35px * var(--hh-sw-unit, 1)) !important;
+	line-height: calc(35px * var(--hh-sw-unit, 1)) !important;
 	margin: 0 !important;
 	padding: 0 !important;
-	background: url("../../assets/move-dialog/option-normal.png") center / 100% 100% no-repeat !important;
-	font-size: clamp(10px, calc(13px * var(--hh-sw-unit, 1)), 14px) !important;
+	border: 0 !important;
+	background: url("../../assets/move-dialog/btn-select-all.png") center / 100% 100% no-repeat !important;
+	font-family: "FZLBGBK", "shousha", serif !important;
+	font-size: clamp(11px, calc(16px * var(--hh-sw-unit, 1)), 18px) !important;
 	color: #f5cda1 !important;
+	text-shadow: 0 1px 2px #5b3115 !important;
 	text-align: center !important;
 	pointer-events: auto !important;
 	cursor: pointer !important;
@@ -724,7 +762,14 @@
 	display: none !important;
 }
 
-.hh-skill2025-vcard-bar {
+#arena > .dialog.hh-skill2025-general-dialog .button.card.hh-skill2025-vcard-bar,
+.hh-skill2025-window .button.card.hh-skill2025-vcard-bar {
+	width: auto;
+	height: auto;
+	display: flex !important;
+	align-items: center !important;
+	justify-content: center !important;
+	background-color: transparent !important;
 	background-image: var(--hh-vcard-bar-img, url("../../assets/move-dialog/option-normal.png")) !important;
 	background-size: 100% 100% !important;
 	background-position: center !important;
@@ -733,19 +778,33 @@
 	border-radius: 4px !important;
 	box-shadow: none !important;
 	cursor: pointer !important;
+	transition: filter 0.14s ease, transform 0.14s ease !important;
 }
 
 .hh-skill2025-vcard-bar > * {
 	display: none !important;
 }
 
+.hh-skill2025-vcard-bar[data-vcard-label]::before {
+	content: attr(data-vcard-label);
+	font-family: "FZLBGBK", "shousha", serif;
+	font-size: clamp(12px, calc(22px * var(--hh-sw-unit, 1)), 24px);
+	color: #f5cda1;
+	text-shadow: 0 1px 2px #3c210e;
+	pointer-events: none;
+}
+
+.hh-skill2025-vcard-bar:not(.is-disabled):hover {
+	filter: brightness(1.12);
+}
+
 .hh-skill2025-vcard-bar.selected {
-	outline: 2px solid #ffd88a !important;
-	filter: brightness(1.15);
+	filter: brightness(1.16) drop-shadow(0 0 6px #ffd88a);
 }
 
 .hh-skill2025-vcard-bar.is-disabled {
 	filter: grayscale(0.9) brightness(0.65);
+	cursor: default !important;
 }
 
 /* VSs / BSs option buttons (skill2025_option_normal / select / disable + option-lock) */
@@ -757,9 +816,10 @@
 	justify-content: center !important;
 	box-sizing: border-box !important;
 	padding: 6px 14px !important;
-	border: 0 !important;
+	border: 10px solid transparent !important;
 	border-radius: 0 !important;
-	background: url("../../assets/move-dialog/option-normal.png") center / 100% 100% no-repeat !important;
+	background: none !important;
+	border-image: url("../../assets/move-dialog/option-normal.png") 10 10 10 10 fill / 10px stretch !important;
 	box-shadow: none !important;
 	font-family: "FZLBGBK", "shousha", serif !important;
 	color: #f5cda1 !important;
@@ -782,22 +842,25 @@
 	content: attr(data-option-label);
 }
 
-#arena.decadeUI > .dialog.hh-skill2025-general-dialog .hh-skill2025-option-btn:is(.is-selected, .bluebg, .selected) {
-	background-image: url("../../assets/move-dialog/option-select.png") !important;
+#arena.decadeUI > .dialog.hh-skill2025-general-dialog .hh-skill2025-option-btn:is(.is-selected, .bluebg, .selected),
+.hh-skill2025-window .hh-skill2025-option-btn:is(.is-selected, .bluebg, .selected) {
+	border-image-source: url("../../assets/move-dialog/option-select.png") !important;
 	color: #fff2d6 !important;
 }
 
-#arena.decadeUI > .dialog.hh-skill2025-general-dialog .hh-skill2025-option-btn:is(.is-disabled, .disabled) {
-	background-image: url("../../assets/move-dialog/option-disable.png") !important;
+#arena.decadeUI > .dialog.hh-skill2025-general-dialog .hh-skill2025-option-btn:is(.is-disabled, .disabled),
+.hh-skill2025-window .hh-skill2025-option-btn:is(.is-disabled, .disabled) {
+	border-image-source: url("../../assets/move-dialog/option-disable.png") !important;
 	color: #c5bdb2 !important;
-	padding-left: 42px !important;
+	padding-left: 36px !important;
 	cursor: default !important;
 }
 
-#arena.decadeUI > .dialog.hh-skill2025-general-dialog .hh-skill2025-option-btn:is(.is-disabled, .disabled)::after {
+#arena.decadeUI > .dialog.hh-skill2025-general-dialog .hh-skill2025-option-btn:is(.is-disabled, .disabled)::after,
+.hh-skill2025-window .hh-skill2025-option-btn:is(.is-disabled, .disabled)::after {
 	content: "" !important;
 	position: absolute !important;
-	left: 12px !important;
+	left: 10px !important;
 	top: 50% !important;
 	width: 24px !important;
 	height: 24px !important;
@@ -808,6 +871,7 @@
 /* ---------- 11. PinDian Window (ags / ogs) ---------- */
 .hh-skill2025-pindian-item {
 	position: absolute;
+	perspective: 900px;
 	pointer-events: none;
 	z-index: 12;
 }
@@ -824,6 +888,30 @@
 	text-align: center;
 	text-shadow: 0 1px 2px #1c1008;
 	white-space: nowrap;
+}
+
+.hh-skill2025-pindian-flipper {
+	position: relative;
+	transform-style: preserve-3d;
+	transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+	z-index: 5;
+}
+
+.hh-skill2025-pindian-flipper.is-facedown {
+	transform: rotateY(180deg);
+}
+
+.hh-skill2025-pindian-flipper.is-revealed {
+	transform: rotateY(0deg);
+}
+
+.hh-skill2025-pindian-card-back {
+	position: absolute;
+	left: 0;
+	top: 0;
+	transform: rotateY(180deg);
+	backface-visibility: hidden;
+	z-index: 4;
 }
 
 .hh-skill2025-pindian-card {
@@ -983,4 +1071,77 @@
 	text-align: center;
 	text-shadow: 0 1px 2px #24170c;
 	pointer-events: none;
+}
+
+/* ---------- 14. Active 2025 Confirm/Cancel Controls & Duplicate Hand-Tip Suppression ---------- */
+#arena.hh-skill2025-has-desc > .hand-tip {
+	opacity: 0 !important;
+	pointer-events: none !important;
+}
+
+#arena.hh-skill2025-active > #dui-controls > .control.lbtn-confirm > div.primary,
+#arena.hh-skill2025-active > #dui-controls > .control > div.primary {
+	min-width: calc(180px * var(--hh-sw-active-unit, 1)) !important;
+	height: calc(64px * var(--hh-sw-active-unit, 1)) !important;
+	max-height: none !important;
+	padding: 0 18px !important;
+	margin: 0 calc(20px * var(--hh-sw-active-unit, 1)) !important;
+	background-image: url("../../assets/move-dialog/btn-confirm.png") !important;
+	background-size: 100% 100% !important;
+	background-position: center !important;
+	background-repeat: no-repeat !important;
+	font-family: "FZLBGBK", "shousha", serif !important;
+	font-size: clamp(18px, calc(34px * var(--hh-sw-active-unit, 1)), 38px) !important;
+	line-height: 1 !important;
+	color: #ffeea8 !important;
+	text-shadow:
+		0 2px 2px #9e4a1b,
+		2px 0 2px #9e4a1b,
+		-2px 0 2px #9e4a1b,
+		0 -1px 2px #9e4a1b !important;
+	letter-spacing: 0.08em !important;
+}
+
+#arena.hh-skill2025-active > #dui-controls > .control.lbtn-confirm > div.primary.disabled,
+#arena.hh-skill2025-active > #dui-controls > .control > div.primary.disabled {
+	background-image: url("../../assets/move-dialog/btn-confirm-gray.png") !important;
+	filter: none !important;
+	color: #b0a9a3 !important;
+	text-shadow:
+		0 1px 2px #423d35,
+		1px 0 1px #423d35,
+		-1px 0 1px #423d35 !important;
+}
+
+#arena.hh-skill2025-active > #dui-controls > .control.lbtn-confirm > div.primary2,
+#arena.hh-skill2025-active > #dui-controls > .control > div.primary2 {
+	min-width: calc(160px * var(--hh-sw-active-unit, 1)) !important;
+	height: calc(58px * var(--hh-sw-active-unit, 1)) !important;
+	max-height: none !important;
+	padding: 0 16px !important;
+	margin: 0 calc(20px * var(--hh-sw-active-unit, 1)) !important;
+	background-image: url("../../assets/move-dialog/btn-cancel.png") !important;
+	background-size: 100% 100% !important;
+	background-position: center !important;
+	background-repeat: no-repeat !important;
+	font-family: "FZLBGBK", "shousha", serif !important;
+	font-size: clamp(16px, calc(28px * var(--hh-sw-active-unit, 1)), 30px) !important;
+	line-height: 1 !important;
+	color: #faf2da !important;
+	text-shadow:
+		0 2px 2px #4b3a10,
+		1px 0 2px #4b3a10,
+		-1px 0 2px #4b3a10 !important;
+	letter-spacing: 0.08em !important;
+}
+
+#arena.hh-skill2025-active > #dui-controls > .control.lbtn-confirm > div.primary2.disabled,
+#arena.hh-skill2025-active > #dui-controls > .control > div.primary2.disabled {
+	background-image: url("../../assets/move-dialog/btn-cancel-gray.png") !important;
+	filter: none !important;
+	color: #b0a9a3 !important;
+	text-shadow:
+		0 1px 2px #423d35,
+		1px 0 1px #423d35,
+		-1px 0 1px #423d35 !important;
 }

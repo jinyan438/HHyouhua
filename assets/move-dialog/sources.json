@@ -1745,6 +1745,552 @@
         0,
         0
       ]
+    },
+    {
+      "file": "card-selected-gold.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 1604,
+      "sha256": "f73430e6366b40113615130c42934af63bf570e743b88c9125d2d61151fe3b2a",
+      "size": [
+        84,
+        84
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "normalcard_selected2.png",
+      "sourceRect": [
+        1895,
+        656,
+        84,
+        84
+      ],
+      "sourceSize": [
+        84,
+        84
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/chiling.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 15412,
+      "sha256": "1e9e8fd888da26e4172018b523c278e8f40ef46a2dda82d8b3c9dc2329a17a53",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_ChiLing_Nor.png",
+      "sourceRect": [
+        1764,
+        1364,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/lianjunshenyan.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 18639,
+      "sha256": "36a7f1ce208486d105524df57277d795a9c7a555179e20b4d59802469eb94f39",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_LianJunShenYan_Nor.png",
+      "sourceRect": [
+        1764,
+        1124,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/lulitongxin.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 20410,
+      "sha256": "a9c9c8c41ef300025020b40747a1ee871f5000ce1ce7df9bc7e51bb7e3e602c1",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_LuLiTongXin_Nor.png",
+      "sourceRect": [
+        1541,
+        1304,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/mantianguohai.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 18730,
+      "sha256": "36b4ab2d5705f988e57580a9ce7fb809fa12a038a9bd40d6155c036465b1ba83",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_ManTianGuoHaiRace_Nor.png",
+      "sourceRect": [
+        1541,
+        1184,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/shengsiyugong.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 17472,
+      "sha256": "77a003c386e52fd41d1fee4c61fe2196eb2ebe40838a216852740713d92b14b9",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_ShengSiYuGong_Nor.png",
+      "sourceRect": [
+        1541,
+        944,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/tongzhougongji.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 17499,
+      "sha256": "f4db1a78c98621c9662515d99a1695abae54bf5b6717f65228699a15e0b77829",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_TongZhouGongJi_Nor.png",
+      "sourceRect": [
+        1680,
+        236,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/xiongdiqixin.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 16566,
+      "sha256": "df4929741ada23023642afbcc437164b8c96eb79b04c38d1be55cd8c2c83f8bb",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_XiongDiQiXin_Nor.png",
+      "sourceRect": [
+        1318,
+        880,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/yihuajiemu.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 17452,
+      "sha256": "a694d8196b7f20efbb4f1d17f2e63edb267d0914d469237c2bf740af9826ded9",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_YiHuaJieMu_Nor.png",
+      "sourceRect": [
+        1541,
+        1364,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/yuanjun.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 17185,
+      "sha256": "f7146707e7e32e73fb56b803f5f5467c2506a5ecb6c97df146980ff5b79a8447",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_YuanJun_Nor.png",
+      "sourceRect": [
+        1541,
+        1604,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/quanjiu.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 18941,
+      "sha256": "2b2cc59f26e23b5be76ab13c79a3c964931f31a3b7ef8d0065d9847c783e1ef7",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_QuanJiu_Nor.png",
+      "sourceRect": [
+        1541,
+        1064,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/xujiu.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 18126,
+      "sha256": "ef60986e4ab078912aa0611fec09cdf3f44085d686a3ade322d9c64e6a804488",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_XuJiu_Nor.png",
+      "sourceRect": [
+        359,
+        1960,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/tunliang.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 13847,
+      "sha256": "a1d4a5567b9eb73073f930c76d347a8ff4c2de1f4df054f4583c2ff48337a781",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_TunLiang_Nor.png",
+      "sourceRect": [
+        1680,
+        176,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/langguzhiji.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 18094,
+      "sha256": "d1280097823e133f448c3bdc14147017e1a2820d2e955595189b0e8b9582a7a3",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_LangGuZhiJi_Nor.png",
+      "sourceRect": [
+        1676,
+        536,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/leigongzhuwo.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 18603,
+      "sha256": "b9edd4bcea71e5e99fe1b897b10e6f499b2a5b9d4f5055c50a003d784f98812c",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_LeiGongZhuWo_Nor.png",
+      "sourceRect": [
+        1677,
+        352,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/piliche.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 17548,
+      "sha256": "c4b03fc4b0f3734c47a9693c25c3d7eefd36ccd3cb8608ff47c71009b2f0cde7",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_PiLiChe_Nor.png",
+      "sourceRect": [
+        1318,
+        1120,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/sadouchengbing.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 17848,
+      "sha256": "4332764c5716893603d53d4fb90132efb26cc340dd843adfdf12056698156e04",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_SaDouChengBing_Nor.png",
+      "sourceRect": [
+        1764,
+        1004,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/liaoyuanzhihuo.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 18156,
+      "sha256": "103701f7d2b1121ff950a27d4e47c1b4347b5fc382ced6990f06f266d8980975",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_LiaoYuanZhiHuo_Nor.png",
+      "sourceRect": [
+        1764,
+        1304,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/luojingxiashi.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 17289,
+      "sha256": "57d786d9060bb8d83aaadeb77f2c2a7c38928f0d06c5d10d49f826e477a75082",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_LuoJingXiaShi_Nor.png",
+      "sourceRect": [
+        1764,
+        1244,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/nishuixingzhou.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 17592,
+      "sha256": "3eb1765bdaebe8a9070bcc0d2859eaed914f6b9f85f5ac3b125763f4f36a9854",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_NiShuiXingZhou_Nor.png",
+      "sourceRect": [
+        1541,
+        1124,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
+    },
+    {
+      "file": "vcard-bars/younantongdang.png",
+      "source": "res/assets/cards/cards.png",
+      "bytes": 16961,
+      "sha256": "ea259431a096cd7cfb6c0fddb79f34d9f8437a8add86c62196510b8023acdd33",
+      "size": [
+        221,
+        58
+      ],
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "C_YouNanTongDang_Nor.png",
+      "sourceRect": [
+        1764,
+        1604,
+        221,
+        58
+      ],
+      "sourceSize": [
+        221,
+        58
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ]
     }
   ],
   "derived": [

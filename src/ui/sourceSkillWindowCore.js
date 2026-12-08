@@ -20,6 +20,7 @@ export const WIN_STYLES = Object.freeze({
 	1: Object.freeze({
 		style: 1,
 		bg: "bg-big",
+		bgHalfWidth: 873,
 		panelHeight: 545,
 		bgY: 0,
 		bgTexHeight: 495,
@@ -34,6 +35,7 @@ export const WIN_STYLES = Object.freeze({
 	2: Object.freeze({
 		style: 2,
 		bg: "bg-small",
+		bgHalfWidth: 874,
 		panelHeight: 545,
 		bgY: 56,
 		bgTexHeight: 415,
@@ -48,6 +50,7 @@ export const WIN_STYLES = Object.freeze({
 	3: Object.freeze({
 		style: 3,
 		bg: "bg-decide",
+		bgHalfWidth: 722,
 		panelHeight: 545,
 		bgY: 92,
 		bgTexHeight: 352,
@@ -62,6 +65,7 @@ export const WIN_STYLES = Object.freeze({
 	4: Object.freeze({
 		style: 4,
 		bg: "bg-big",
+		bgHalfWidth: 873,
 		panelHeight: 545,
 		bgY: 0,
 		bgTexHeight: 495,
@@ -88,7 +92,31 @@ export const COUNTRY_BAR_COLORS = Object.freeze({
 export const EQUIP_SLOT_NAMES = Object.freeze(["武器", "防具", "防御马", "进攻马", "宝物"]);
 export const JUDGE_SLOT_NAMES = Object.freeze(["闪电", "乐不思蜀", "兵粮寸断"]);
 
-export const VCARD_BAR_NAMES = new Set(["sha", "sha_fire", "sha_thunder", "sha_ice", "shan", "tao", "jiu", "guohe", "shunshou", "wuzhong", "juedou", "nanman", "wanjian", "taoyuan", "wugu", "wuxie", "huogong", "tiesuo", "jiedao", "lebu", "bingliang", "shandian", "shuiyanqijun", "chuqibuyi", "dongzhuxianji", "zhijizhibi", "yuanjiao", "yiyi", "suijiyingbian"]);
+export const VCARD_BAR_NAMES = new Set([
+	"sha", "sha_fire", "sha_thunder", "sha_ice", "shan", "tao", "jiu",
+	"guohe", "shunshou", "wuzhong", "juedou", "nanman", "wanjian", "taoyuan",
+	"wugu", "wuxie", "huogong", "tiesuo", "jiedao", "lebu", "bingliang",
+	"shandian", "shuiyanqijun", "chuqibuyi", "dongzhuxianji", "zhijizhibi",
+	"yuanjiao", "yiyi", "suijiyingbian",
+	"chiling", "lianjunshenyan", "lulitongxin", "mantianguohai", "shengsiyugong",
+	"tongzhougongji", "xiongdiqixin", "yihuajiemu", "yuanjun", "quanjiu",
+	"xujiu", "tunliang", "langguzhiji", "leigongzhuwo", "piliche",
+	"sadouchengbing", "liaoyuanzhihuo", "luojingxiashi", "nishuixingzhou",
+	"younantongdang",
+]);
+
+export function resolveSkillAssetUrl(relativePath, { lib, doc } = {}) {
+	const raw = `${lib?.assetURL || ""}extension/HH优化/${String(relativePath || "").replace(/^\/+/, "")}`;
+	const base = doc?.baseURI || globalThis.location?.href;
+	if (base) {
+		try {
+			return new URL(raw, base).href;
+		} catch {
+			// Fall back to relative extension path when URL resolution is unavailable.
+		}
+	}
+	return raw;
+}
 
 export function stripHtml(value) {
 	return String(value ?? "")
@@ -118,11 +146,13 @@ export function computeSkillWindowMetrics(arenaWidth, arenaHeight, { winStyle = 
 	const rawTop = h - (spec.panelHeight + extraDesignH - spec.windowY - windowYOffset) * unit - bottomReserve;
 	const maxTop = Math.max(0, h - bgTop - bgHeight - (isSpectator ? 46 * unit : 4));
 	const panelTop = Math.round(Math.max(-bgTop + 2, Math.min(rawTop, maxTop)));
-	const titleTop = Math.round((33 + spec.titleOffset) * unit);
+	const bgHalfWidth = Math.round(Math.max(w * 0.5008, spec.bgHalfWidth * unit));
+	const titleTop = Math.round((33 + spec.titleOffset + 15) * unit);
 	const contentTop = Math.round(spec.contentTop * unit);
 	const contentHeight = Math.round((spec.contentHeight + extraDesignH) * unit);
 	const cardWidth = NATIVE_CARD.width * unit;
 	const cardHeight = NATIVE_CARD.height * unit;
+	const btnTop = Math.round(478 * unit);
 	const descTop = Math.round(isSpectator ? (spec.bgY + spec.bgTexHeight + extraDesignH + 6) * unit : (spec.bgY + spec.bgTexHeight + extraDesignH - 36) * unit);
 	const timerTop = Math.round((spec.bgY + spec.bgTexHeight + extraDesignH + 31) * unit);
 	const timerWidth = Math.round(Math.min(w - 32, 748 * unit));
@@ -135,6 +165,7 @@ export function computeSkillWindowMetrics(arenaWidth, arenaHeight, { winStyle = 
 		arenaHeight: h,
 		winStyle: spec.style,
 		bgName: spec.bg,
+		bgHalfWidth,
 		unit,
 		panelTop,
 		panelHeight: Math.round(panelHeight),
@@ -147,6 +178,7 @@ export function computeSkillWindowMetrics(arenaWidth, arenaHeight, { winStyle = 
 		contentHeight,
 		cardWidth,
 		cardHeight,
+		btnTop,
 		topCardY: Math.round(spec.topCardY * unit),
 		bottomCardY: Math.round(spec.bottomCardY * unit),
 		descTop,
@@ -384,6 +416,7 @@ export function applySkillWindowMetricsToElement(element, metrics, showEx = fals
 		"--hh-sw-height": `${metrics.panelHeight}px`,
 		"--hh-sw-bg-top": `${metrics.bgTop}px`,
 		"--hh-sw-bg-height": `${metrics.bgHeight}px`,
+		"--hh-sw-bg-half-width": `${metrics.bgHalfWidth || Math.ceil(metrics.arenaWidth * 0.5008)}px`,
 		"--hh-sw-ex-top": `${metrics.exTop}px`,
 		"--hh-sw-ex-height": `${metrics.exHeight}px`,
 		"--hh-sw-title-top": `${metrics.titleTop}px`,
@@ -391,6 +424,7 @@ export function applySkillWindowMetricsToElement(element, metrics, showEx = fals
 		"--hh-sw-content-height": `${metrics.contentHeight}px`,
 		"--hh-sw-card-width": `${metrics.cardWidth}px`,
 		"--hh-sw-card-height": `${metrics.cardHeight}px`,
+		"--hh-sw-btn-top": `${metrics.btnTop || Math.round(478 * metrics.unit)}px`,
 		"--hh-sw-desc-top": `${metrics.descTop}px`,
 		"--hh-sw-timer-top": `${metrics.timerTop}px`,
 		"--hh-sw-timer-width": `${metrics.timerWidth}px`,
@@ -401,12 +435,16 @@ export function applySkillWindowMetricsToElement(element, metrics, showEx = fals
 	for (const [k, v] of Object.entries(props)) {
 		element.style.setProperty(k, v);
 	}
+	syncArenaSkillWindowState(element.parentElement);
 }
 
 export function scaleCardNode(card, unit) {
 	if (!card?.style) return;
-	const isOriginal = card.classList?.contains("hh-original-card");
-	const baseW = isOriginal ? NATIVE_CARD.width : NATIVE_CARD.legacyWidth;
+	const usesNativeCardSize =
+		card.classList?.contains("hh-original-card") ||
+		card.classList?.contains("hh-skill2025-facedown-btn") ||
+		card.classList?.contains("card");
+	const baseW = usesNativeCardSize && card.dataset?.hhLegacyCard !== "true" ? NATIVE_CARD.width : NATIVE_CARD.legacyWidth;
 	const scale = (NATIVE_CARD.width * unit) / baseW;
 	if (typeof card.style.removeProperty === "function") card.style.removeProperty("zoom");
 	else delete card.style.zoom;
@@ -420,6 +458,34 @@ export function scaleCardNode(card, unit) {
 }
 
 const chromeStates = new WeakMap();
+const activeChromeDialogs = new Set();
+
+export function syncArenaSkillWindowState(arena) {
+	if (!arena?.classList) return;
+	let hasVisibleInteractive = false;
+	let hasVisibleDesc = false;
+	let activeUnit = null;
+	for (const dialog of Array.from(activeChromeDialogs)) {
+		const state = chromeStates.get(dialog);
+		if (!state || !dialog.isConnected) {
+			activeChromeDialogs.delete(dialog);
+			continue;
+		}
+		if (typeof arena.contains === "function" && !arena.contains(dialog)) continue;
+		if (dialog.classList.contains("hh-skill2025-mark-view") || state.collapsed) continue;
+		hasVisibleInteractive = true;
+		if (state.descEl?.textContent) hasVisibleDesc = true;
+		const unit = dialog.style?.getPropertyValue?.("--hh-sw-unit");
+		if (unit) activeUnit = unit;
+	}
+	arena.classList.toggle("hh-skill2025-active", hasVisibleInteractive);
+	arena.classList.toggle("hh-skill2025-has-desc", hasVisibleDesc);
+	if (activeUnit) {
+		arena.style?.setProperty?.("--hh-sw-active-unit", activeUnit);
+	} else if (typeof arena.style?.removeProperty === "function") {
+		arena.style.removeProperty("--hh-sw-active-unit");
+	}
+}
 
 export function mountSkillWindowChrome(dialog, { ui, _status, title = "", desc = "", needHideWindow = true, onToggleCollapse = null } = {}) {
 	let state = chromeStates.get(dialog);
@@ -517,6 +583,7 @@ export function mountSkillWindowChrome(dialog, { ui, _status, title = "", desc =
 				} else {
 					showBtn.hidden = true;
 				}
+				syncArenaSkillWindowState(ui?.arena || dialog.parentElement);
 				onToggleCollapse?.(collapsed);
 			},
 		};
@@ -538,6 +605,9 @@ export function mountSkillWindowChrome(dialog, { ui, _status, title = "", desc =
 			showBtn.addEventListener(type, e => e.stopPropagation(), { passive: true });
 		}
 		chromeStates.set(dialog, state);
+		if (!dialog.classList.contains("hh-skill2025-mark-view")) {
+			activeChromeDialogs.add(dialog);
+		}
 	}
 
 	state.titleEl.textContent = title;
@@ -546,6 +616,7 @@ export function mountSkillWindowChrome(dialog, { ui, _status, title = "", desc =
 	state.descEl.textContent = desc || "";
 	state.descEl.dataset.text = desc || "";
 	state.descEl.style.display = desc ? "" : "none";
+	syncArenaSkillWindowState(ui?.arena || dialog.parentElement);
 	return state;
 }
 
@@ -564,6 +635,8 @@ export function getSkillWindowChrome(dialog) {
 export function unmountSkillWindowChrome(dialog) {
 	const state = chromeStates.get(dialog);
 	if (!state) return;
+	const arena = state.showBtn.parentElement || dialog.parentElement;
+	activeChromeDialogs.delete(dialog);
 	state.showBtn.remove();
 	state.bg.remove();
 	state.header.remove();
@@ -572,4 +645,5 @@ export function unmountSkillWindowChrome(dialog) {
 	state.timerEl.remove();
 	dialog.classList.remove("hh-skill2025-window", "hh-skill2025-collapsed", "hh-skill2025-has-ex");
 	chromeStates.delete(dialog);
+	syncArenaSkillWindowState(arena);
 }
