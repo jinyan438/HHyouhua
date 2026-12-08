@@ -477,6 +477,9 @@
 	background-position: center !important;
 	background-repeat: no-repeat !important;
 	border-radius: 6px;
+	border: 0 !important;
+	outline: 0 !important;
+	box-shadow: none !important;
 }
 
 .hh-skill2025-window .button.card.hh-skill2025-facedown-btn > * {

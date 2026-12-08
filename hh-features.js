@@ -1354,7 +1354,12 @@ export function createHHFeatures(lib, game, ui, get, ai, _status) {
 				// 创建样式 - 使用与HH优化完全相同的格式
 				const style = document.createElement('style');
 				style.id = 'speed_control_cardback';
-				style.innerHTML = `:root{--hh-cardback-url:url('${cardBackUrl}');}:root .card:empty,:root .card.infohidden,:root .card.fullimage.infohidden{background:var(--hh-cardback-url) center / 100% 100% no-repeat !important;}`;
+				style.innerHTML = `
+					:root{--hh-cardback-url:url('${cardBackUrl}');}
+					:root .card:empty,:root .card.infohidden,:root .card.fullimage.infohidden{
+						background:var(--hh-cardback-url) center / 100% 100% no-repeat !important;
+						border:0 !important;outline:0 !important;box-shadow:none !important;
+					}`;
 				document.head.appendChild(style);
 			};
 			
