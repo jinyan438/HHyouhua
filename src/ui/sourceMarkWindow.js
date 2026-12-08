@@ -104,6 +104,9 @@ export function openSourceMarkWindow(mark, input, { lib, game, ui, get, _status 
 	button.addEventListener("click", clickClose);
 	button.addEventListener("touchend", clickClose);
 	for (const type of ["mousedown", "touchstart"]) button.addEventListener(type, stop, { passive: true });
+	// Viewing a card must not reach the game's arena/window selection handlers.
+	dialog.addEventListener("click", stop);
+	dialog.addEventListener("touchend", event => { event.preventDefault(); stop(event); }, { passive: false });
 	layer.addEventListener("click", clickClose);
 	layer.addEventListener("touchend", clickClose);
 	doc.addEventListener("keydown", onKey, true);

@@ -82,6 +82,15 @@ test("private mark intros keep their native explanatory text without inspecting 
 	closeSourceMarkWindow(h.context.ui.arena);
 });
 
+test("read-only window taps stop before the arena without closing or resuming the choice", () => {
+	const h = fixture(), view = h.open();
+	assert.equal(view.emit('click').stopped, true);
+	const tap = view.emit('touchend');
+	assert.equal(tap.stopped, true); assert.equal(tap.defaultPrevented, true);
+	assert.equal(view.isConnected, true); assert.equal(h.calls.resume, 0);
+	view.close(); assert.equal(h.calls.resume, 1);
+});
+
 test("Escape and touch Close clean up once without resuming a game paused before the viewer", () => {
 	const h = fixture({ paused: true });
 	const view = h.open();

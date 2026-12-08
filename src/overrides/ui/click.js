@@ -21,7 +21,12 @@ export function uiClickCard(e) {
 	_status.clicked = true;
 
 	// 判定区/标记区卡牌点击
-	if (this.parentNode && (this.parentNode.classList.contains("judges") || this.parentNode.classList.contains("dui-marks"))) {
+	if (this.parentNode && (this.parentNode.classList.contains("judges") || this.parentNode.classList.contains("dui-marks") || this.parentNode.classList.contains("marks"))) {
+		// Cancel the compatibility click before replacing a touched mark with the viewer's backdrop.
+		// Otherwise the same tap opens the window on touchend and immediately closes it on click.
+		if (_status.longpressing) ui.click.longpresscancel.call(_status.longpressing);
+		e?.preventDefault?.();
+		e?.stopPropagation?.();
 		if (!(e && e instanceof MouseEvent)) {
 			const rect = this.getBoundingClientRect();
 			const zoom = game.hasExtension && game.hasExtension("皮肤切换") ? game.documentZoom : 1;

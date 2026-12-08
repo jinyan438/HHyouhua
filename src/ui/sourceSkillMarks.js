@@ -22,6 +22,30 @@ function updateContent(mark) {
 }
 
 const tipObservers = new WeakMap();
+const cardStorageMarks = new WeakMap();
+
+function hasCardContent(mark, lib, skill) {
+	const keys = new Set([skill, mark.skill, mark.info?.id].filter(Boolean));
+	const intros = [mark.info];
+	// Some native/extension marks inherit their intro or receive it directly at creation.
+	for (const key of keys) {
+		const info = lib.skill[key];
+		if (info?.intro) intros.push(info.intro);
+		if (typeof info?.inherit === 'string') keys.add(info.inherit);
+	}
+	if (intros.some(intro => intro && (typeof intro.mark === 'function' || ['expansion', 'card', 'cards'].includes(intro.content) || intro.markcount === 'expansion'))) return true;
+	// Function-based intros also serve card areas. Inspect only card presence, never invoke
+	// an intro to classify it: the native intro remains responsible for visibility permissions.
+	const player = mark.parentNode?.parentNode;
+	for (const key of keys) {
+		const storage = player?.storage?.[key];
+		if (player?.getExpansions?.(key)?.length || Array.isArray(storage) && storage.some(item => item?.classList?.contains('card'))) {
+			cardStorageMarks.set(mark, skill);
+			return true;
+		}
+	}
+	return cardStorageMarks.has(mark) && cardStorageMarks.get(mark) === skill;
+}
 
 function syncTips(container, marks) {
 	const player = container.parentNode;
@@ -60,8 +84,7 @@ export function decorateSourceSkillMark(mark, lib, { skill = mark.skill || mark.
 	const translated = label || lib.translate[skill] || lib.translate[skill + '_bg'] || mark.text.dataset.hhSourceMarkLabel || mark.text.textContent;
 	const text = typeof translated === 'string' ? translated.replace(/<[^>]*>/g, '').trim() : '';
 	if (!text || text.includes('☯')) return;
-	const intros = [info?.intro, mark.info];
-	const gold = intros.some(intro => intro && (typeof intro.mark === 'function' || ['expansion', 'card', 'cards'].includes(intro.content) || intro.markcount === 'expansion'));
+	const gold = hasCardContent(mark, lib, skill);
 	mark.classList.toggle('other-skill', gold);
 	mark.classList.toggle('own-skill', !gold);
 	mark.classList.add('hh-source-mark');

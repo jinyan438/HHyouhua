@@ -137,6 +137,38 @@ test('native markSkill broadcasts preserve state and source styling on a separat
 	assert.equal(remote.player.marks.pojun.text.dataset.hhSourceMarkLabel, '破军');
 });
 
+test('direct marks classify their supplied native intro before registration or a later counter update', () => {
+	const h = fixture();
+	const intro = nativeSkill('refresh', 'repojun2').intro;
+	h.lib.translate.dynamic_pojun = '破军';
+	const mark = h.player.mark('dynamic_pojun', intro);
+	assert.equal(h.player.marks.dynamic_pojun, undefined);
+	assert.equal(mark.info, intro);
+	assert.equal(mark.dataset.hhSourceMark, 'gold');
+	assert.equal(mark.hhSourceMarkContent.textContent, '破军');
+	assert.equal(mark.listeners.click, h.ui.click.card);
+});
+
+test('inherited intros and function-based card storage stay gold without executing private intro callbacks', () => {
+	const h = fixture(), p = h.player;
+	const forbidden = () => { throw Error('classification must not render private details'); };
+	h.lib.skill.inherited = { inherit: 'pojun' }; h.lib.translate.inherited = '继承牌区';
+	const inherited = p.mark('inherited', {}); assert.equal(inherited.dataset.hhSourceMark, 'gold');
+	h.lib.skill.stored = { intro: { content: forbidden } }; h.lib.translate.stored = '存牌';
+	p.storage.stored = [new Element('card')]; p.markSkill('stored');
+	assert.equal(p.marks.stored.dataset.hhSourceMark, 'gold');
+	p.storage.stored = []; p.updateMark('stored');
+	assert.equal(p.marks.stored.dataset.hhSourceMark, 'gold');
+	h.lib.skill.expanded = { intro: { content: forbidden } }; h.lib.translate.expanded = '牌区';
+	p.getExpansions = key => key === 'expanded' ? [new Element('card')] : [];
+	p.markSkill('expanded'); assert.equal(p.marks.expanded.dataset.hhSourceMark, 'gold');
+	h.lib.skill.numeric = { intro: { content: forbidden } }; h.lib.translate.numeric = '次数';
+	p.storage.numeric = [1, 2]; p.markSkill('numeric');
+	assert.equal(p.marks.numeric.dataset.hhSourceMark, 'gray');
+	h.lib.skill.cycle = { inherit: 'cycle', intro: { content: '状态' } }; h.lib.translate.cycle = '状态';
+	p.markSkill('cycle'); assert.equal(p.marks.cycle.dataset.hhSourceMark, 'gray');
+});
+
 const nativePacks = new Map();
 function nativeSkill(pack, name, realm) {
 	if (!nativePacks.has(pack)) nativePacks.set(pack, ts.createSourceFile(pack + '.js', fs.readFileSync(new URL('../../../character/' + pack + '/skill.js', import.meta.url), 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.JS));

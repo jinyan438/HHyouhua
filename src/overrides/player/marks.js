@@ -125,6 +125,7 @@ export function playerMark(item, info, skill) {
 	bindMarkEvents(mark);
 
 	this.node.marks.appendChild(mark);
+	if (typeof item === "string") decorateSourceSkillMark(mark, lib);
 	this.updateMarks();
 	ui.updatem(this);
 	refreshSourceSkillMarks(this.node.marks);
@@ -231,8 +232,6 @@ function createMarkElement(item, skill) {
 		const hasCardDisplay = typeof skillIntro?.mark === "function" || ["expansion", "card", "cards"].includes(skillIntro?.content);
 		mark.classList.add(hasCardDisplay ? "other-skill" : "own-skill");
 	}
-	if (typeof item === "string") decorateSourceSkillMark(mark, lib);
-
 	return mark;
 }
 
