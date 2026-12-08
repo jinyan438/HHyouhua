@@ -35,9 +35,9 @@
    - `src/styles/source-card-motion.css` 启用 `normalcard_selected2.png`、`card_mask_face.png`、`change_card_bg2.png`（`#CAB99D` SemiBold）。
    - `src/ui/card-utils.js` 在中央转化牌/虚拟牌创建 `.temp-name` 时通过 `resolveVCardBarFile` 自动匹配 `assets/move-dialog/vcard-bars/*.png`（`123×35` 贴在 `x=1, y=72`），无对应贴图时回退原版 `SetChangeLabel`（`#FFF0BE` + `#2F1D0B` 描边）。
 3. **延时锦囊、判定流程与装备扫光（`src/ui/sourceJudgeMotion.js` + `src/features/judgeMotion.js`）**：
-   - 延时锦囊通过 `useCard` 或 `addJudge`（如闪电转移）置入判定区时执行原版二阶段飞入（Stage 1 `200/267ms sineOut` 1.2× 抬升 → Stage 2 `1000ms linear` 缩至 `0.1` 飞入判定图标位置，`1500ms` watchdog 兜底），到达前隐藏判定区新图标。
-   - 判定区支持原版自己/他人图标、循环 Spine 图标、多牌队列亮/灰箭头与暗化、移除时 `300ms linear` 滑移重排。
-   - `playerPhaseJudge` 改由 `playPhaseJudge` 从判定图标坐标 `scale(0)` 以 `200ms linear` 弹出至展示位并附着 `judge_status_0.png`，无懈取消时切换 `judge_status_2.png`。
+   - 使用延时锦囊时让牌先按中央牌区正常亮相；进入 `addJudge` / `addVirtualJudge` 后由 `handlesMoveDelete` 接管并交由 `placed` 启动单次二阶段飞入（Stage 1 `200/267ms sineOut` 原位居中放大至 `1.1×` 并轻抬 → Stage 2 `367ms sineOut` 缩至 `0.1` 飞入判定图标中心，`1200ms` watchdog 兜底），避免重影、头像瞬移与巨幅放大；到达前隐藏判定区新图标。
+   - 判定区支持原版自己/他人图标（`background-size: 62% 65%` 对齐旧版核心图案视效）、循环 Spine 图标（按 `iconBaseSize: 68` 缩放对齐旧版标记尺寸）、多牌队列等比缩放亮/灰箭头与暗化、移除时 `300ms linear` 滑移重排。
+   - `playerPhaseJudge` 改由 `playPhaseJudge` 沿用卡牌居中 `transform-origin` 从判定图标坐标 `scale(0)` 以 `200ms linear` 弹出至最终展示位（无坐标跳变）并附着 `judge_status_0.png`，无懈取消时切换 `judge_status_2.png`。
    - `handleJudgeTag` 替换旧 Spine 3.8 `effect_panding`：等待期间显示 `judge_status_0.png`，结果阶段播放原版 Spine 4.0 `panding.skel`（`play` / `play2`）并保持 `1500ms` 后用 `300ms` 线性淡出。
    - `sourceCardAnimations.js` 装备技能发动时同步触发 `playEquipSaoGuang` 在装备条上播放 `FX_PaiJu_ZhuangBei_saoguang.skel`（整栏 `play` / 半栏双马 `play2`）。
 4. **自己获公开牌缩放平滑过渡（`src/features/drawMotion.js`）**：

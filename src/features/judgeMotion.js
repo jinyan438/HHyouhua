@@ -1,6 +1,7 @@
 import { decodeKillCombo, KillComboRenderer, loadSpine4Runtime, readSpine4Asset, loadSpine4Image } from "../effects/killCombo.js";
 import { resolveSkillAssetUrl } from "../ui/sourceSkillWindowCore.js";
 import {
+	nativeStackMotion,
 	nativeJudgeMotion,
 	judgeEntryPlan,
 	judgeArrivalPose,
@@ -40,7 +41,7 @@ export function setupJudgeMotion({ lib, game, ui, get, _status }, environment = 
 	const assetBase = `${lib?.assetURL || ""}extension/HH优化/assets/card-motion/`;
 	const states = new WeakMap();
 	const sources = new WeakMap();
-	const delayEvents = new WeakSet();
+	const heldClones = new Map();
 	const activeFlights = new Set();
 	const activePhases = new Set();
 	const spineCache = new Map();
@@ -77,11 +78,20 @@ export function setupJudgeMotion({ lib, game, ui, get, _status }, environment = 
 		};
 	}
 
-	function delayUseEvent(source, current = _status.event) {
-		const matches = event => event?.name === "useCard" && get.type?.(event.card) === "delay" && (event.cards?.includes(source) || event.card === source);
-		if (matches(current)) return current;
-		const parent = current?.getParent?.("useCard", true, true);
-		return matches(parent) ? parent : null;
+	function consumeHeldClone(clone) {
+		if (!clone) return;
+		const timerId = heldClones.get(clone);
+		if (timerId != null) {
+			env.clearTimer(timerId);
+			heldClones.delete(clone);
+		}
+		if (clone._hhClearTimer) {
+			env.clearTimer(clone._hhClearTimer);
+			clone._hhClearTimer = null;
+		}
+		const idx = ui.thrown?.indexOf?.(clone) ?? -1;
+		if (idx >= 0) ui.thrown.splice(idx, 1);
+		clone.remove?.();
 	}
 
 	function judgeMarkIcon(node) {
@@ -393,7 +403,7 @@ export function setupJudgeMotion({ lib, game, ui, get, _status }, environment = 
 		const dest = destinationRect(state);
 		if (!dest || state.clone.isConnected === false) return finishFlight(state);
 		const pose = judgeArrivalPose(dest, state.width, state.height, state.plan.endScale);
-		tweenFlight(state, pose, state.plan.shrinkMs, false, () => finishFlight(state));
+		tweenFlight(state, pose, state.plan.shrinkMs, true, () => finishFlight(state));
 	}
 
 	function prepareFlightState(source, clone, cardName, target, event, originRect) {
@@ -584,14 +594,22 @@ export function setupJudgeMotion({ lib, game, ui, get, _status }, environment = 
 			return activeSpines.size;
 		},
 
-		prepareClone(source, clone, actor) {
-			if (!enabled() || !source || !clone || clone === source) return false;
-			if (source.parentNode?.classList?.contains("judges")) return false;
-			const event = delayUseEvent(source);
-			if (!event) return false;
-			const target = event.targets?.[0] || event.player || actor;
-			const originRect = localRect(source);
-			prepareFlightState(source, clone, event.card?.name || source.name, target, event, originRect);
+		prepareClone() {
+			return false;
+		},
+
+		handlesMoveDelete(clone, player) {
+			if (!enabled() || !clone || clone.parentNode !== ui.arena) return false;
+			const current = _status.event;
+			if (current?.name !== "addJudge" && !current?.getParent?.("addJudge", true, true)) return false;
+			if (clone._hhClearTimer) {
+				env.clearTimer(clone._hhClearTimer);
+				clone._hhClearTimer = null;
+			}
+			const existing = heldClones.get(clone);
+			if (existing != null) env.clearTimer(existing);
+			const safetyTimer = env.setTimer(() => consumeHeldClone(clone), 120);
+			heldClones.set(clone, safetyTimer);
 			return true;
 		},
 
@@ -613,14 +631,19 @@ export function setupJudgeMotion({ lib, game, ui, get, _status }, environment = 
 					zIndex: "100",
 				});
 				ui.arena.appendChild(clone);
-				const seat = localRect(state.target);
+				const arenaBox = localRect(ui.arena) || {
+					left: 0,
+					top: 0,
+					width: ui.arena.offsetWidth || 1280,
+					height: ui.arena.offsetHeight || 720,
+				};
 				state.width = clone.offsetWidth || nativeJudgeMotion.cardWidth;
 				state.height = clone.offsetHeight || nativeJudgeMotion.cardHeight;
-				if (!seat || !state.width || !state.height) {
+				if (!state.target || !state.width || !state.height) {
 					finishFlight(state);
 					return true;
 				}
-				state.plan = judgeEntryPlan(state.originRect, seat, state.width, state.height, state.target === game.me);
+				state.plan = judgeEntryPlan(state.originRect, arenaBox, state.width, state.height, state.target === game.me);
 				state.pose = state.plan.initial;
 				clone.style.transform = judgePoseTransform(state.pose);
 				tweenFlight(state, state.plan.popup, state.plan.popMs, true, () => shrinkFlight(state));
@@ -639,28 +662,21 @@ export function setupJudgeMotion({ lib, game, ui, get, _status }, environment = 
 			if (!enabled()) return false;
 
 			const current = _status.event;
-			const useEv = current?.name === "useCard" ? current : current?.getParent?.("useCard", true, true);
-			const existing =
-				cardList.map(c => sources.get(c)).find(s => s && !s.finished) ||
-				(useEv && [...activeFlights].find(s => !s.finished && s.event === useEv));
-
-			if (existing) {
-				existing.target = player;
-				if (newJudgeNode) {
-					existing.judgeNode = newJudgeNode;
-					newJudgeNode.classList?.add("hh-judge-waiting");
-					decorateJudgeZone(player);
-				}
-				return true;
+			const tableSource = cardList.find(c => c?.clone?.parentNode === ui.arena);
+			const tableClone = tableSource?.clone || null;
+			const originRect = tableClone ? localRect(tableClone) : null;
+			if (tableClone) {
+				consumeHeldClone(tableClone);
+				if (tableSource?.clone === tableClone) delete tableSource.clone;
 			}
 
-			if (!delayEvents.has(current || {})) {
-				if (current) delayEvents.add(current);
-			}
+			const existing = cardList.map(c => sources.get(c)).find(s => s && !s.finished);
+			if (existing) finishFlight(existing);
+
 			const source = cardList[0] || (typeof game.createCard === "function" ? game.createCard(cardName, VCard?.suit || "none", VCard?.number || 0) : null);
 			if (!source || typeof source.copy !== "function") return false;
-			const originRect = (source.clone?.parentNode === ui.arena && localRect(source.clone)) || localRect(source) || localRect(current?.player);
 			const clone = source.copy("thrown", false);
+			clone.classList?.remove?.("hh-stack-card", "hh-stack-removing", "invalided");
 			const state = prepareFlightState(source, clone, cardName, player, current, originRect);
 			if (newJudgeNode) {
 				state.judgeNode = newJudgeNode;
@@ -702,19 +718,33 @@ export function setupJudgeMotion({ lib, game, ui, get, _status }, environment = 
 				if (thrownNode.tx == null) {
 					globalThis.decadeUI?.layoutDiscard?.();
 				}
-				const endRect = localRect(thrownNode);
-				if (!endRect) {
-					activePhases.delete(phaseState);
-					return;
-				}
 				const width = thrownNode.offsetWidth || nativeJudgeMotion.cardWidth;
-				const endPose = { x: endRect.left, y: endRect.top, scale: endRect.width / width };
+				const height = thrownNode.offsetHeight || nativeJudgeMotion.cardHeight;
+				let endPose;
+				if (thrownNode.tx != null && thrownNode.ty != null) {
+					const scaleMatch = String(thrownNode.style?.transform || "").match(/scale\(([^)]+)\)/);
+					const scale = scaleMatch ? Number(scaleMatch[1]) || nativeStackMotion.stackScale : nativeStackMotion.stackScale;
+					endPose = { x: thrownNode.tx, y: thrownNode.ty, scale };
+				} else {
+					const endRect = localRect(thrownNode);
+					if (!endRect) {
+						activePhases.delete(phaseState);
+						return;
+					}
+					const scale = endRect.width / width;
+					endPose = {
+						x: endRect.left + (endRect.width - width) / 2,
+						y: endRect.top + (endRect.height - height) / 2,
+						scale,
+					};
+				}
 				if (typeof thrownNode.animate !== "function") {
 					activePhases.delete(phaseState);
 					return;
 				}
-				Object.assign(thrownNode.style, { transformOrigin: "0 0", transition: "none" });
-				const anim = thrownNode.animate(judgePhasePopFrames(startRect, endPose), {
+				const prevTransition = thrownNode.style.transition;
+				thrownNode.style.transition = "none";
+				const anim = thrownNode.animate(judgePhasePopFrames(startRect, endPose, width, height), {
 					duration: nativeJudgeMotion.phasePopMs,
 					easing: "linear",
 					fill: "none",
@@ -722,7 +752,7 @@ export function setupJudgeMotion({ lib, game, ui, get, _status }, environment = 
 				phaseState.anim = anim;
 				const finishPop = () => {
 					activePhases.delete(phaseState);
-					if (thrownNode.style.transition === "none") thrownNode.style.transition = "";
+					if (thrownNode.style.transition === "none") thrownNode.style.transition = prevTransition || "";
 				};
 				anim.onfinish = anim.oncancel = finishPop;
 			};
@@ -782,6 +812,7 @@ export function setupJudgeMotion({ lib, game, ui, get, _status }, environment = 
 		},
 
 		clear() {
+			for (const clone of [...heldClones.keys()]) consumeHeldClone(clone);
 			for (const state of [...activeFlights]) finishFlight(state);
 			for (const p of activePhases) {
 				p.cancelled = true;

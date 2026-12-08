@@ -91,46 +91,61 @@ test("sourceJudgeMotion constants and geometry match original VUt, GMt, AMt, _ns
 			popMs: nativeJudgeMotion.popMs,
 			selfPopMs: nativeJudgeMotion.selfPopMs,
 			shrinkMs: nativeJudgeMotion.shrinkMs,
+			popScale: nativeJudgeMotion.popScale,
+			popOffsetRatio: nativeJudgeMotion.popOffsetRatio,
 			endScale: nativeJudgeMotion.endScale,
 			watchdogMs: nativeJudgeMotion.watchdogMs,
 			phasePopMs: nativeJudgeMotion.phasePopMs,
 			pandingFadeDelayMs: nativeJudgeMotion.pandingFadeDelayMs,
 			pandingFadeMs: nativeJudgeMotion.pandingFadeMs,
 			queueSlideMs: nativeJudgeMotion.queueSlideMs,
+			iconBaseSize: nativeJudgeMotion.iconBaseSize,
 		},
 		{
 			popMs: 200,
 			selfPopMs: 267,
-			shrinkMs: 1000,
+			shrinkMs: 367,
+			popScale: 1.1,
+			popOffsetRatio: 0.05,
 			endScale: 0.1,
-			watchdogMs: 1500,
+			watchdogMs: 1200,
 			phasePopMs: 200,
 			pandingFadeDelayMs: 1500,
 			pandingFadeMs: 300,
 			queueSlideMs: 300,
+			iconBaseSize: 68,
 		}
 	);
 
-	const otherPlan = judgeEntryPlan(null, { left: 100, top: 50, width: 174, height: 232 }, 126, 174, false);
-	assert.equal(otherPlan.popMs, 200);
-	assert.equal(otherPlan.shrinkMs, 1000);
-	assert.ok(Math.abs(otherPlan.popup.scale - 1.2) < 1e-9);
-	assert.ok(Math.abs(otherPlan.initial.y - otherPlan.popup.y - (17.4 + 15)) < 1e-9);
+	// Fallback anchors in center of arena at 0.87 stack scale (never target portrait size)
+	const arenaPlan = judgeEntryPlan(null, { left: 0, top: 0, width: 1280, height: 720 }, 126, 174, false);
+	assert.equal(arenaPlan.popMs, 200);
+	assert.equal(arenaPlan.shrinkMs, 367);
+	assert.ok(Math.abs(arenaPlan.initial.scale - 0.87) < 1e-9);
+	assert.ok(Math.abs(arenaPlan.popup.scale - 0.87 * 1.1) < 1e-9);
+	assert.ok(Math.abs(arenaPlan.initial.y - arenaPlan.popup.y - (174 * 0.87 * 0.05 + 15 * 0.87)) < 1e-9);
 
-	const selfPlan = judgeEntryPlan({ left: 400, top: 300, width: 126, height: 174 }, { left: 20, top: 450, width: 174, height: 232 }, 126, 174, true);
+	// Giant/seat-sized or 0.2x originRect is clamped back to 0.87 stackScale centered on rect
+	const giantOriginPlan = judgeEntryPlan({ left: 100, top: 50, width: 174, height: 232 }, { width: 1280, height: 720 }, 126, 174, false);
+	assert.ok(Math.abs(giantOriginPlan.initial.scale - 0.87) < 1e-9);
+	assert.ok(Math.abs(giantOriginPlan.initial.x - (100 + (174 - 126 * 0.87) / 2)) < 1e-9);
+
+	const selfPlan = judgeEntryPlan({ left: 400, top: 300, width: 126 * 0.87, height: 174 * 0.87 }, { width: 1280, height: 720 }, 126, 174, true);
 	assert.equal(selfPlan.popMs, 267);
-	assert.ok(Math.abs(selfPlan.initial.y - selfPlan.popup.y - (17.4 + 30)) < 1e-9);
+	assert.ok(Math.abs(selfPlan.initial.scale - 0.87) < 1e-9);
+	assert.ok(Math.abs(selfPlan.initial.y - selfPlan.popup.y - (174 * 0.87 * 0.05 + 30 * 0.87)) < 1e-9);
 
 	const arrive = judgeArrivalPose({ left: 300, top: 200, width: 36, height: 36 }, 126, 174, 0.1);
 	assert.ok(Math.abs(arrive.x + 12.6 / 2 - 318) < 1e-9);
 	assert.ok(Math.abs(arrive.y + 17.4 / 2 - 218) < 1e-9);
 
-	const frames = judgeMotionFrames(otherPlan.initial, otherPlan.popup, true);
+	const frames = judgeMotionFrames(arenaPlan.initial, arenaPlan.popup, true);
 	assert.equal(frames.length, 31);
-	assert.ok(frames[15].transform.includes(String(otherPlan.initial.x + (otherPlan.popup.x - otherPlan.initial.x) * sineOut(0.5))));
+	assert.ok(frames[15].transform.includes(String(arenaPlan.initial.x + (arenaPlan.popup.x - arenaPlan.initial.x) * sineOut(0.5))));
 
-	const popFrames = judgePhasePopFrames({ left: 300, top: 200, width: 36, height: 36 }, { x: 500, y: 240, scale: 0.87 });
-	assert.equal(popFrames[0].transform, "translate(318px,218px) scale(0)");
+	// Centered transform-origin: startPose centers card at mark center (318 - 63 = 255, 218 - 87 = 131)
+	const popFrames = judgePhasePopFrames({ left: 300, top: 200, width: 36, height: 36 }, { x: 500, y: 240, scale: 0.87 }, 126, 174);
+	assert.equal(popFrames[0].transform, "translate(255px,131px) scale(0)");
 	assert.equal(popFrames[1].transform, "translate(500px,240px) scale(0.87)");
 
 	assert.deepEqual(resolveOriginalJudgeIcon("lebu", true), { icon: "Decide_LeBuSiShu_S_new.png", spine: "FX_LBSS_icon", yAdjust: 0 });
@@ -423,32 +438,38 @@ function createJudgeHarness() {
 	};
 }
 
-test("judgeMotion handles delayed trick entry flight, deduplicated placed, and watchdog cleanup", () => {
+test("judgeMotion handlesMoveDelete + placed single flight, captures central clone, and cleans up on watchdog", () => {
 	const h = createJudgeHarness();
 	const card = h.makeCard("lebu", "lebu-1");
-	const useEvent = { name: "useCard", card, cards: [card], player: h.me, targets: [h.other] };
-	h._status.event = useEvent;
+	// playerThrow is no longer hijacked so card enters central stack normally
+	const stackClone = card.copy("thrown");
+	assert.equal(h.controller.prepareClone(card, stackClone, h.me), false);
 
-	const clone = card.copy("thrown");
-	assert.equal(h.controller.prepareClone(card, clone, h.me), true);
-	assert.equal(h.controller.show(clone), true);
-	assert.equal(h.controller.activeCount, 1);
+	// Inside addJudge, moveDelete calls handlesMoveDelete -> captures central clone without duplicate 700ms flight
+	stackClone.rect = { left: 560, top: 250, width: 126 * 0.87, height: 174 * 0.87 };
+	h.ui.arena.appendChild(stackClone);
+	h.ui.thrown.push(stackClone);
+	h._status.event = { name: "addJudge", card, cards: [card], player: h.other };
+	assert.equal(h.controller.handlesMoveDelete(stackClone, h.other), true);
+	assert.equal(stackClone.parentNode, h.ui.arena);
 
-	const jNode = h.makeJudgeNode("lebu", { left: 900, top: 270, width: 36, height: 36 });
+	const jNode = h.makeJudgeNode("lebu", { left: 900, top: 270, width: 45, height: 45 });
 	h.other.node.judges.appendChild(jNode);
-	// Calling placed within same useCard attaches judgeNode instead of launching a second flight.
 	assert.equal(h.controller.placed(card, [card], h.other), true);
+	// Old central clone was consumed and replaced by a single two-stage flight clone
+	assert.equal(stackClone.parentNode, null);
+	assert.equal(card.clone, undefined);
 	assert.equal(h.controller.activeCount, 1);
 	assert.equal(jNode.classList.contains("hh-judge-waiting"), true);
 
+	// Stage 1 (200ms) + Stage 2 (367ms sineOut)
 	h.advance(200);
 	assert.equal(h.controller.activeCount, 1);
-	h.advance(1000);
+	h.advance(367);
 	assert.equal(h.controller.activeCount, 0);
 	assert.equal(jNode.classList.contains("hh-judge-waiting"), false);
-	assert.equal(clone.parentNode, null);
 
-	// Direct transfer without useCard throw starts flight cleanly and respects watchdog.
+	// Direct transfer without clone starts flight cleanly at central stack and respects 1200ms watchdog.
 	const sd = h.makeCard("shandian", "sd-1");
 	h._status.event = { name: "addJudge", player: h.other };
 	const sdNode = h.makeJudgeNode("shandian");
@@ -456,7 +477,7 @@ test("judgeMotion handles delayed trick entry flight, deduplicated placed, and w
 	assert.equal(h.controller.placed(sd, [sd], h.me), true);
 	assert.equal(h.controller.activeCount, 1);
 	assert.equal(sdNode.classList.contains("hh-judge-waiting"), true);
-	h.advance(1500);
+	h.advance(1200);
 	assert.equal(h.controller.activeCount, 0);
 	assert.equal(sdNode.classList.contains("hh-judge-waiting"), false);
 });
@@ -475,6 +496,9 @@ test("judgeMotion decorates original judge icons, queue arrows, removal slide, S
 	const blIcon = bl.querySelector(".judge-mark > .judge");
 	assert.match(lebuIcon.style.backgroundImage, /Decide_LeBuSiShu_S_new\.png/);
 	assert.match(blIcon.style.backgroundImage, /Decide_BingLiangCunDuan_S_new\.png/);
+	assert.equal(lebu.classList.contains("hh-judge-original"), true);
+	const loopDraw = h.spineDraws.find(d => d.action === "play");
+	assert.ok(loopDraw && Math.abs(loopDraw.placement.scale - 36 / 68) < 1e-9);
 	assert.equal(lebu.classList.contains("hh-judge-queue-head"), true);
 	assert.equal(bl.classList.contains("hh-judge-queue-wait"), true);
 	assert.equal(lebu.querySelector(".hh-judge-queue-arrow").classList.contains("is-light"), true);
@@ -507,6 +531,7 @@ test("judgeMotion decorates original judge icons, queue arrows, removal slide, S
 	await h.flushFrames();
 	assert.equal(thrown.animations.length, 1);
 	assert.equal(thrown.animations[0].options.duration, 200);
+	assert.equal(thrown.style.transformOrigin, undefined);
 	assert.equal(thrown.querySelector(".hh-judge-status-stamp").dataset.status, "0");
 
 	h._status.event.cancelled = true;
@@ -691,7 +716,11 @@ test("source-card-motion.css separates stack 250ms and fly-get 700ms transitions
 		".hh-stack-removing",
 		".hh-vcard-bar",
 		".hh-judge-status-stamp",
+		".hh-judge-original > .judge-mark > .judge",
+		"background-size: 62% 65%",
 		".hh-judge-queue-arrow",
+		"right: 2px;",
+		"width: 11px;",
 	]) {
 		assert.ok(css.includes(token), `missing CSS rule/token: ${token}`);
 	}
@@ -716,6 +745,7 @@ test("CARD_ANIMATION, cardMoveTo, playerThrowordered2, and playerPhaseJudge pres
 	};
 
 	const overridesSrc = fs.readFileSync(path.join(ROOT, "src/overrides/card/overrides.js"), "utf8");
+	assert.ok(overridesSrc.includes("game.hhJudgeMotion?.handlesMoveDelete?.(this, player)"));
 	const cardMoveToSrc = overridesSrc
 		.slice(overridesSrc.indexOf("export function cardMoveTo("), overridesSrc.indexOf("/**\r\n * 卡牌移动删除") >= 0 ? overridesSrc.indexOf("/**\r\n * 卡牌移动删除") : overridesSrc.indexOf("/**\n * 卡牌移动删除"))
 		.replace("export function cardMoveTo", "function cardMoveTo");
@@ -798,6 +828,7 @@ test("CARD_ANIMATION, cardMoveTo, playerThrowordered2, and playerPhaseJudge pres
 
 test("cardMoveTo cancels clearout timer and clearout aborts when card becomes fixed", () => {
 	const overridesSrc = fs.readFileSync(path.join(ROOT, "src/overrides/card/overrides.js"), "utf8");
+	assert.ok(overridesSrc.includes("game.hhJudgeMotion?.handlesMoveDelete?.(this, player)"));
 	const cardMoveToSrc = overridesSrc
 		.slice(
 			overridesSrc.indexOf("export function cardMoveTo("),

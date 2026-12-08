@@ -275,6 +275,8 @@ export function cardMoveDelete(player) {
 	// 圣杯碎片特殊处理
 	if (this.name?.startsWith("shengbei_left_") || this.name?.startsWith("shengbei_right_")) {
 		setTimeout(() => this.delete(), CARD_ANIMATION.MOVE_DELETE_DELAY);
+	} else if (game.hhJudgeMotion?.handlesMoveDelete?.(this, player)) {
+		return;
 	} else {
 		this.moveTo(player);
 		setTimeout(() => this.delete(), CARD_ANIMATION.MOVE_DELETE_DELAY);

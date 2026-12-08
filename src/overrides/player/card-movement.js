@@ -394,7 +394,7 @@ export function playerThrow(cards, time, record, nosource) {
 		card = cards[i];
 		if (card) {
 			clone = card.copy("thrown");
-			game.hhEquipMove?.prepareClone(card, clone, player) || game.hhJudgeMotion?.prepareClone(card, clone, player);
+			game.hhEquipMove?.prepareClone(card, clone, player);
 			if (duiMod && (card.throwWith == "h" || card.throwWith == "s")) {
 				clone.tx = Math.round(hand.x + card.tx);
 				clone.ty = Math.round(hand.y + 30 + card.ty);
@@ -453,7 +453,7 @@ export function playerThrow(cards, time, record, nosource) {
  */
 export function playerThrowordered2(card, nosource) {
 	if (_status.connectMode) ui.todiscard = [];
-	if (game.hhEquipMove?.show(card) || game.hhJudgeMotion?.show(card)) return card;
+	if (game.hhEquipMove?.show(card)) return card;
 
 	const _dui = getDui();
 

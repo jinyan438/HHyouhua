@@ -21,15 +21,15 @@ export const nativeJudgeMotion = Object.freeze({
 	seatHeight: 232,
 	cardWidth: 126,
 	cardHeight: 174,
-	popScale: 1.2,
-	popOffsetRatio: 0.1,
+	popScale: 1.1,
+	popOffsetRatio: 0.05,
 	popMs: 200,
 	selfPopMs: 267,
-	shrinkMs: 1000,
+	shrinkMs: 367,
 	rise: 15,
 	selfRise: 30,
 	endScale: 0.1,
-	watchdogMs: 1500,
+	watchdogMs: 1200,
 	phasePopMs: 200,
 	phaseHoldMs: 1000,
 	pandingFadeDelayMs: 1500,
@@ -37,7 +37,7 @@ export const nativeJudgeMotion = Object.freeze({
 	queueSlideMs: 300,
 	blcdIconYAdjust: 7,
 	lbssIconYAdjust: 0,
-	iconBaseSize: 36,
+	iconBaseSize: 68,
 });
 
 export const ORIGINAL_JUDGE_ICONS = Object.freeze({
@@ -81,28 +81,39 @@ export function judgePoseTransform(pose) {
 
 /**
  * Compute Stage 1 (pop & rise) and Stage 2 timing for a delayed trick flying into a judge slot.
- * Mirrors GMt.onCreateCardMotion & VUt defaults, anchored either at the origin rect or target seat center.
+ * Mirrors 2026 sgsGame onCreateCardMotion / showACardMotion, anchored at originRect or the central stack.
  */
-export function judgeEntryPlan(originRect, targetSeatRect, cardWidth, cardHeight, self = false) {
+export function judgeEntryPlan(originRect, arenaRect, cardWidth, cardHeight, self = false) {
 	const n = nativeJudgeMotion;
-	const seat = targetSeatRect || originRect;
-	const unit = Math.min((seat?.width || n.seatWidth) / n.seatWidth, (seat?.height || n.seatHeight) / n.seatHeight);
-	const defaultScale = Math.min((n.cardWidth * unit) / cardWidth, (n.cardHeight * unit) / cardHeight);
-	const originScale = originRect?.width ? originRect.width / cardWidth : defaultScale;
-	const initial = originRect?.width
-		? { x: originRect.left, y: originRect.top, scale: originScale }
-		: {
-				x: (seat?.left || 0) + ((seat?.width || n.seatWidth) - cardWidth * defaultScale) / 2,
-				y: (seat?.top || 0) + ((seat?.height || n.seatHeight) - cardHeight * defaultScale) / 2,
+	const defaultScale = Math.min((n.cardWidth * nativeStackMotion.stackScale) / cardWidth, (n.cardHeight * nativeStackMotion.stackScale) / cardHeight);
+	let initial;
+	if (originRect?.width > 0 && originRect?.height > 0) {
+		const rawScale = originRect.width / cardWidth;
+		if (rawScale >= 0.45 && rawScale <= 1.25) {
+			initial = { x: originRect.left, y: originRect.top, scale: rawScale };
+		} else {
+			initial = {
+				x: originRect.left + (originRect.width - cardWidth * defaultScale) / 2,
+				y: originRect.top + (originRect.height - cardHeight * defaultScale) / 2,
 				scale: defaultScale,
 			};
+		}
+	} else {
+		const areaW = arenaRect?.width > 0 ? arenaRect.width : 1280;
+		const areaH = arenaRect?.height > 0 ? arenaRect.height : 720;
+		initial = {
+			x: (areaW - cardWidth * defaultScale) / 2,
+			y: (areaH - cardHeight * defaultScale) / 2 - n.rise * defaultScale,
+			scale: defaultScale,
+		};
+	}
 	const motionUnit = (cardWidth * initial.scale) / n.cardWidth;
 	const rise = (self ? n.selfRise : n.rise) * motionUnit;
 	return {
 		initial,
 		popup: {
-			x: initial.x - n.cardWidth * n.popOffsetRatio * motionUnit,
-			y: initial.y - (n.cardHeight * n.popOffsetRatio * motionUnit + rise),
+			x: initial.x - cardWidth * initial.scale * n.popOffsetRatio,
+			y: initial.y - cardHeight * initial.scale * n.popOffsetRatio - rise,
 			scale: initial.scale * n.popScale,
 		},
 		popMs: self ? n.selfPopMs : n.popMs,
@@ -141,12 +152,13 @@ export function judgeMotionFrames(from, to, useSineOut = false) {
 }
 
 /**
- * Compute AMt.ShowEffectJudgeCard 200ms linear pop-out frames from judge mark (scale 0) to endPose.
+ * Compute AMt.ShowEffectJudgeCard 200ms linear pop-out frames from judge mark (scale 0) to endPose
+ * using the card's native centered transform-origin.
  */
-export function judgePhasePopFrames(startRect, endPose) {
+export function judgePhasePopFrames(startRect, endPose, cardWidth = nativeJudgeMotion.cardWidth, cardHeight = nativeJudgeMotion.cardHeight) {
 	const startPose = {
-		x: startRect.left + startRect.width / 2,
-		y: startRect.top + startRect.height / 2,
+		x: startRect.left + startRect.width / 2 - cardWidth / 2,
+		y: startRect.top + startRect.height / 2 - cardHeight / 2,
 		scale: 0,
 	};
 	return [

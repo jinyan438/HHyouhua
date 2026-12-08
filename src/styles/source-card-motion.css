@@ -161,6 +161,12 @@
 }
 
 /* Judge zone icons, queue arrows, waiting visibility & loop Spine override */
+.player > .judges > .card.hh-judge-original > .judge-mark > .judge {
+	background-repeat: no-repeat;
+	background-position: center;
+	background-size: 62% 65%;
+}
+
 .player > .judges > .card.hh-judge-waiting {
 	visibility: hidden !important;
 }
@@ -175,7 +181,7 @@
 
 .player > .judges > .card > .judge-mark > .judge > .hh-judge-queue-arrow {
 	position: absolute;
-	right: -10px;
+	right: 2px;
 	top: 50%;
 	transform: translateY(-50%);
 	background-size: 100% 100%;
@@ -185,11 +191,11 @@
 }
 
 .player > .judges > .card > .judge-mark > .judge > .hh-judge-queue-arrow.is-light {
-	width: 18px;
-	height: 25px;
+	width: 11px;
+	height: 15px;
 }
 
 .player > .judges > .card > .judge-mark > .judge > .hh-judge-queue-arrow.is-gray {
-	width: 14px;
-	height: 21px;
+	width: 9px;
+	height: 13px;
 }
