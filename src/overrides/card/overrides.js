@@ -242,6 +242,8 @@ export function cardMoveTo(player) {
 
 	player.checkBoundsCache?.();
 	this.fixed = true;
+	this.classList?.remove?.("hh-stack-card");
+	this.classList?.add?.("hh-card-fly-get");
 
 	const x = Math.round((player.cacheWidth - arena.cardWidth) / 2 + player.cacheLeft);
 	const y = Math.round((player.cacheHeight - arena.cardHeight) / 2 + player.cacheTop);

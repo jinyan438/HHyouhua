@@ -1,10 +1,15 @@
 /* Original card movement timings, overlays, HalfFade, and judge UI (VUt / GMt / AMt / xvi / _ns / oCs / Rns). */
 
-/* Stack / discard zone card movement: 250ms Laya.Ease.sineOut, 100ms alpha */
-#arena > .card.thrown:not(.drawingcard):not(.gainingcard):not(.hh-source-reveal-card) {
+/* Stack / discard zone card movement: 250ms Laya.Ease.sineOut (transform only during flight) */
+#arena > .card.thrown.hh-stack-card:not(.drawingcard):not(.gainingcard):not(.hh-source-reveal-card):not(.hh-card-fly-get) {
+	transition: transform 250ms cubic-bezier(0.39, 0.575, 0.565, 1);
+}
+
+/* Arena-to-player card flight (card.moveTo / card.moveDelete): VUt.CardFlyFromGetTime = 700ms sineOut */
+#arena > .card.thrown.hh-card-fly-get {
 	transition:
-		transform 250ms cubic-bezier(0.39, 0.575, 0.565, 1),
-		opacity 100ms linear;
+		transform 700ms cubic-bezier(0.39, 0.575, 0.565, 1),
+		opacity 400ms cubic-bezier(0.39, 0.575, 0.565, 1);
 }
 
 /* Own hand reflow & raise: VUt.CardUpTime = 300ms Laya.Ease.sineOut */
@@ -46,19 +51,25 @@
 	transition: opacity 150ms linear;
 }
 
-/* Central stack HalfFade: 400ms delay -> 100ms linear (face/suit/number/vcard 0.4, desc 0.7) */
+/* Prevent thrown stack/moving cards from bubbling child mask/glow transitions into listenTransition */
+#arena > .card.thrown:not(.hh-skill2025-vcard-bar)::before,
+#arena > .card.thrown:not(.invalided) > .card-mask {
+	transition: none;
+}
+
+/* Central stack HalfFade: 550ms delay (h5_global_conf CardsDisapear) -> 100ms linear (face/suit/number/vcard 0.4, desc 0.7) */
 #arena > .card.thrown.invalided:not(.hh-source-reveal-card) > .card-mask {
 	opacity: 0;
 }
 
 #arena > .card.thrown.invalided:not(.hh-source-reveal-card) > :not(.used-info):not(.card-mask):not(.hh-judge-status-stamp) {
 	opacity: 0.4;
-	transition: opacity 100ms linear 400ms;
+	transition: opacity 100ms linear 550ms;
 }
 
 #arena > .card.thrown.invalided:not(.hh-source-reveal-card) > .used-info {
 	opacity: 0.7;
-	transition: opacity 100ms linear 400ms;
+	transition: opacity 100ms linear 550ms;
 }
 
 /* Final removal fade: REMOVE_FAD_DISTANCE = 100ms linear */

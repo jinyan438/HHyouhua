@@ -3,12 +3,13 @@ import { VCARD_BAR_NAMES } from "./sourceSkillWindowCore.js";
 
 export const nativeStackMotion = Object.freeze({
 	flyMs: 250,
+	getFlyMs: 700,
 	handMs: 300,
-	halfFadeDelayMs: 400,
+	halfFadeDelayMs: 550,
 	halfFadeMs: 100,
 	halfFadeFaceAlpha: 0.4,
 	halfFadeDescAlpha: 0.7,
-	removeWaitMs: 1500,
+	removeWaitMs: 1550,
 	removeFadeMs: 100,
 	lightMs: 150,
 	stackScale: 0.87,

@@ -20,10 +20,14 @@
 
 ## 代码修正点与原版对齐细节
 
-1. **中央牌区（`GMt` + `oCs` + `VUt`）与手牌缓动（`xvi`）**：
-   - 出牌/弃牌飞入中央牌区由旧 `460ms ease` 改为原版 `250ms sineOut`（`cubic-bezier(0.39, 0.575, 0.565, 1)`），`CARD_ANIMATION.MOVE_DELETE_DELAY` 同步改为 `250ms`；手牌重排与抬升改为 `300ms sineOut`。
+1. **中央牌区（`GMt` + `oCs` + `VUt`）与跨区飞牌/手牌缓动（`Zv` + `xvi` + `sys_game_pause` + `h5_global_conf`）**：
+   - 对照现网 `sys_game_pause.json`（`pauses.newcommon`：`id=20` `CardFlyFromGetTime=700ms`、`id=21` 留空回退 `250ms`、`id=23` `CardUpTime=300ms`、`id=29` `CardFlyFromGetAlphaTime=400ms`）与 `h5_global_conf.json`（`CardsDisapear = "3.5;0.1;0.9;0.1;0.55"`）：
+   - 仅进入中央牌区的牌（`playerThrowordered2` 非 `fixed` 卡牌，标记 `.hh-stack-card`）使用 `250ms sineOut`（`cubic-bezier(0.39, 0.575, 0.565, 1)`，仅过渡 `transform`）；经 `cardMoveTo` / `cardMoveDelete` 由场上飞向玩家（含顺手牵羊等得牌/移动牌路径）标记 `.hh-card-fly-get`，使用原版 `700ms sineOut` 与 `400ms` 淡出（`CARD_ANIMATION.MOVE_DELETE_DELAY = 700`）；其余非牌堆 `.card.thrown` 保留 `460ms` 默认过渡。
+   - 对 `#arena > .card.thrown:not(.hh-skill2025-vcard-bar)::before` 与 `#arena > .card.thrown:not(.invalided) > .card-mask` 禁用 `transition`，防止 `150ms` 子节点过渡事件冒泡提前触发 `listenTransition()` 打断出牌/锦囊结算。
+   - 手牌重排与抬升使用 `300ms sineOut`。
    - `playerThrowordered2` 的无来源起始坐标去掉旧十周年 `-0.08 * width` 偏移，改为中央牌区基准位置 `(w - cw)/2, (h - ch)/2 - 15*unit`。
-   - `layout.clearout` 改用原版 `HalfFade` 与退出流程：加入 `.invalided` 后延迟 `400ms` 用 `100ms` 线性将牌面/花色/点数/转化条淡至 `0.4`、说明文字淡至 `0.7`（移除纯黑 `card-mask`）；`1500ms` 后添加 `.hh-stack-removing` 用 `100ms` 线性淡出并移除。
+   - `layout.clearout` 改用现网 `CardsDisapear` 的 `HalfFade` 与退出流程：加入 `.invalided` 后延迟 `550ms`（`FAD_DELAY`）用 `100ms` 线性将牌面/花色/点数/转化条淡至 `0.4`、说明文字淡至 `0.7`（移除纯黑 `card-mask`）；`1550ms`（`550 + 100 + 900ms`）后添加 `.hh-stack-removing` 用 `100ms` 线性淡出并移除。
+   - `playerPhaseJudge` 保持 `getDui().delay(451)`，保证延时锦囊弹出可读性。
 2. **叠层贴图与转化横条（`Rns` + `oCs`）**：
    - `src/styles/source-card-motion.css` 启用 `normalcard_selected2.png`、`card_mask_face.png`、`change_card_bg2.png`（`#CAB99D` SemiBold）。
    - `src/ui/card-utils.js` 在中央转化牌/虚拟牌创建 `.temp-name` 时通过 `resolveVCardBarFile` 自动匹配 `assets/move-dialog/vcard-bars/*.png`（`123×35` 贴在 `x=1, y=72`），无对应贴图时回退原版 `SetChangeLabel`（`#FFF0BE` + `#2F1D0B` 描边）。

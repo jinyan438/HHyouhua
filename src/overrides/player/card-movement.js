@@ -478,6 +478,9 @@ export function playerThrowordered2(card, nosource) {
 	card.classList.add("thrown");
 	if (card.fixed) return ui.arena.appendChild(card);
 
+	card.classList.remove?.("hh-card-fly-get");
+	card.classList.add("hh-stack-card");
+
 	let tagNode = card.querySelector(".used-info");
 	if (tagNode == null) tagNode = card.appendChild(_dui.element.create("used-info"));
 	card.$usedtag = tagNode;
@@ -513,7 +516,7 @@ export function playerPhaseJudge(card) {
 	}
 
 	game.hhJudgeMotion?.playPhaseJudge(this, card, thrown);
-	getDui().delay(game.hhJudgeMotion?.enabled ? 200 : 451);
+	getDui().delay(451);
 }
 
 /**

@@ -21,6 +21,7 @@ import {
 } from "../src/ui/sourceJudgeMotion.js";
 import { setupJudgeMotion } from "../src/features/judgeMotion.js";
 import { setupDrawMotion } from "../src/features/drawMotion.js";
+import { CARD_ANIMATION } from "../src/constants.js";
 
 const ROOT = fileURLToPath(new URL("..", import.meta.url));
 
@@ -62,6 +63,7 @@ test("sourceJudgeMotion constants and geometry match original VUt, GMt, AMt, _ns
 	assert.deepEqual(
 		{
 			flyMs: nativeStackMotion.flyMs,
+			getFlyMs: nativeStackMotion.getFlyMs,
 			handMs: nativeStackMotion.handMs,
 			halfFadeDelayMs: nativeStackMotion.halfFadeDelayMs,
 			halfFadeMs: nativeStackMotion.halfFadeMs,
@@ -73,12 +75,13 @@ test("sourceJudgeMotion constants and geometry match original VUt, GMt, AMt, _ns
 		},
 		{
 			flyMs: 250,
+			getFlyMs: 700,
 			handMs: 300,
-			halfFadeDelayMs: 400,
+			halfFadeDelayMs: 550,
 			halfFadeMs: 100,
 			halfFadeFaceAlpha: 0.4,
 			halfFadeDescAlpha: 0.7,
-			removeWaitMs: 1500,
+			removeWaitMs: 1550,
 			removeFadeMs: 100,
 			lightMs: 150,
 		}
@@ -542,7 +545,7 @@ test("judgeMotion decorates original judge icons, queue arrows, removal slide, S
 	assert.equal(h.controller.activeSpineCount, 0);
 });
 
-test("layout.clearout follows HalfFade + 1500ms wait + 100ms fade removal", () => {
+test("layout.clearout follows HalfFade + 1550ms wait + 100ms fade removal", () => {
 	const timers = [];
 	const origSetTimeout = globalThis.setTimeout;
 	globalThis.setTimeout = (fn, ms, ...args) => {
@@ -555,7 +558,7 @@ test("layout.clearout follows HalfFade + 1500ms wait + 100ms fade removal", () =
 			lib: { config: {} },
 			game: {},
 			ui: { thrown: [] },
-			nativeStackMotion: { removeWaitMs: 1500, removeFadeMs: 100 },
+			nativeStackMotion: { removeWaitMs: 1550, removeFadeMs: 100 },
 			decadeUI: {
 				queueNextFrameTick: fn => queued.push(fn),
 				layoutDiscard: () => {},
@@ -576,7 +579,7 @@ test("layout.clearout follows HalfFade + 1500ms wait + 100ms fade removal", () =
 		};
 		clearout(card);
 		assert.equal(classes.has("invalided"), true);
-		assert.equal(timers[0].ms, 1500);
+		assert.equal(timers[0].ms, 1550);
 		clearout(card); // deduplicated
 		assert.equal(timers.length, 1);
 		timers[0].fn();
@@ -658,22 +661,31 @@ test("drawMotion preserves source card scale when local player gains a public ce
 	animations[0].finish();
 });
 
-test("source-card-motion.css is loaded after original-cards.css and defines original timings and textures", () => {
+test("source-card-motion.css separates stack 250ms and fly-get 700ms transitions and blocks child transition bubbling", () => {
 	const decMod = fs.readFileSync(path.join(ROOT, "src/core/decadeModule.js"), "utf8");
 	const origIdx = decMod.indexOf("src/styles/original-cards.css");
 	const motionIdx = decMod.indexOf("src/styles/source-card-motion.css");
 	assert.ok(origIdx > 0 && motionIdx > origIdx);
 
 	const css = fs.readFileSync(path.join(ROOT, "src/styles/source-card-motion.css"), "utf8");
+	const stackRuleMatch = css.match(/#arena > \.card\.thrown\.hh-stack-card[^{]*\{([^}]*)\}/);
+	assert.ok(stackRuleMatch, "missing .hh-stack-card transition rule");
+	assert.ok(stackRuleMatch[1].includes("transform 250ms cubic-bezier(0.39, 0.575, 0.565, 1)"));
+	assert.ok(!stackRuleMatch[1].includes("opacity 100ms linear"));
+
 	for (const token of [
-		"250ms cubic-bezier(0.39, 0.575, 0.565, 1)",
+		"#arena > .card.thrown.hh-card-fly-get",
+		"transform 700ms cubic-bezier(0.39, 0.575, 0.565, 1)",
 		"300ms cubic-bezier(0.39, 0.575, 0.565, 1)",
+		"#arena > .card.thrown:not(.hh-skill2025-vcard-bar)::before",
+		"#arena > .card.thrown:not(.invalided) > .card-mask",
+		"transition: none;",
 		"normalcard_selected2.png",
 		"card_mask_face.png",
 		"change_card_bg2.png",
 		"opacity: 0.4;",
 		"opacity: 0.7;",
-		"opacity 100ms linear 400ms",
+		"opacity 100ms linear 550ms",
 		".hh-stack-removing",
 		".hh-vcard-bar",
 		".hh-judge-status-stamp",
@@ -686,4 +698,98 @@ test("source-card-motion.css is loaded after original-cards.css and defines orig
 	assert.ok(cardUtils.includes("game.hhJudgeMotion.playJudgePending"));
 	assert.ok(cardUtils.includes("game.hhJudgeMotion.playJudgeResult"));
 	assert.ok(cardUtils.includes("resolveVCardBarFile"));
+});
+
+test("CARD_ANIMATION, cardMoveTo, playerThrowordered2, and playerPhaseJudge preserve original speed classes and delays", () => {
+	assert.equal(CARD_ANIMATION.MOVE_DELETE_DELAY, 700);
+	assert.equal(CARD_ANIMATION.TRANSITION_DURATION, 460);
+
+	const makeClassList = initial => {
+		const set = new Set(initial);
+		return {
+			add: (...xs) => xs.forEach(x => set.add(x)),
+			remove: (...xs) => xs.forEach(x => set.delete(x)),
+			contains: x => set.has(x),
+		};
+	};
+
+	const overridesSrc = fs.readFileSync(path.join(ROOT, "src/overrides/card/overrides.js"), "utf8");
+	const cardMoveToSrc = overridesSrc
+		.slice(overridesSrc.indexOf("export function cardMoveTo("), overridesSrc.indexOf("/**\r\n * 卡牌移动删除") >= 0 ? overridesSrc.indexOf("/**\r\n * 卡牌移动删除") : overridesSrc.indexOf("/**\n * 卡牌移动删除"))
+		.replace("export function cardMoveTo", "function cardMoveTo");
+	const arenaBounds = { updated: true, cardWidth: 126, cardHeight: 174, cardScale: 0.8 };
+	const cardCtx = vm.createContext({
+		window: { decadeUI: { boundsCaches: { arena: arenaBounds } } },
+		game: { me: {} },
+		applyCardBorder() {},
+	});
+	const cardMoveTo = vm.runInContext(`${cardMoveToSrc}; cardMoveTo`, cardCtx);
+	const movedCard = {
+		name: "sha",
+		style: {},
+		classList: makeClassList(["card", "thrown", "hh-stack-card"]),
+	};
+	const targetPlayer = { cacheWidth: 174, cacheHeight: 232, cacheLeft: 100, cacheTop: 80 };
+	cardMoveTo.call(movedCard, targetPlayer);
+	assert.equal(movedCard.classList.contains("hh-card-fly-get"), true);
+	assert.equal(movedCard.classList.contains("hh-stack-card"), false);
+
+	const movementSrc = fs.readFileSync(path.join(ROOT, "src/overrides/player/card-movement.js"), "utf8");
+	const endIdx = movementSrc.indexOf("export function playerAddVirtualJudge(");
+	const prevCommentIdx = movementSrc.lastIndexOf("/**", endIdx);
+	const movementSlice = movementSrc
+		.slice(movementSrc.indexOf("export function playerThrowordered2("), prevCommentIdx)
+		.replaceAll("export function", "function");
+	const delays = [];
+	const duiMock = {
+		boundsCaches: { arena: { updated: true, width: 1280, height: 720, cardWidth: 126, cardHeight: 174, cardScale: 0.87 } },
+		element: { create: cls => ({ className: cls }) },
+		tryAddPlayerCardUseTag() {},
+		queueNextFrameTick() {},
+		layoutDiscard() {},
+		delay: ms => delays.push(ms),
+	};
+	const moveCtx = vm.createContext({
+		_status: { connectMode: false, event: {} },
+		game: {
+			me: {},
+			hhJudgeMotion: { enabled: true, show: () => false, playPhaseJudge() {} },
+			addVideo() {},
+			createCard: name => ({ name }),
+		},
+		get: { cardInfo: () => [] },
+		ui: {
+			thrown: [],
+			arena: { appendChild: el => el },
+		},
+		getDui: () => duiMock,
+		applyCardBorder() {},
+	});
+	const hooks = vm.runInContext(`${movementSlice}; ({ playerThrowordered2, playerPhaseJudge })`, moveCtx);
+	const actor = { cacheWidth: 174, cacheHeight: 232, cacheLeft: 40, cacheTop: 50, checkBoundsCache() {}, $throw: () => ({}) };
+
+	const stackCard = {
+		style: {},
+		classList: makeClassList(["card", "hh-card-fly-get"]),
+		querySelector: () => null,
+		appendChild: ch => ch,
+	};
+	hooks.playerThrowordered2.call(actor, stackCard);
+	assert.equal(stackCard.classList.contains("thrown"), true);
+	assert.equal(stackCard.classList.contains("hh-stack-card"), true);
+	assert.equal(stackCard.classList.contains("hh-card-fly-get"), false);
+
+	const fixedCard = {
+		fixed: true,
+		style: {},
+		classList: makeClassList(["card"]),
+		querySelector: () => null,
+		appendChild: ch => ch,
+	};
+	hooks.playerThrowordered2.call(actor, fixedCard);
+	assert.equal(fixedCard.classList.contains("hh-stack-card"), false);
+
+	const fakeCardSym = Symbol("card");
+	hooks.playerPhaseJudge.call(actor, { name: "lebu", cardSymbol: fakeCardSym, [fakeCardSym]: { cards: [{}] } });
+	assert.deepEqual(delays, [451]);
 });
