@@ -7,6 +7,8 @@
 import { lib, game, ui, get, ai, _status } from "noname";
 import { CONFIG } from "./config.js";
 
+const sineOut = p => Math.sin(Math.min(Math.max(p, 0), 1) * (Math.PI / 2));
+
 /**
  * 绘制连线特效
  * @param {number[]} dots - 坐标数组 [x1, y1, x2, y2]
@@ -19,23 +21,29 @@ export function drawLine(dots) {
 			ctx.shadowColor = "yellow";
 			ctx.shadowBlur = 1;
 
-			this.head = this.head || 0;
-			this.tail = this.tail || -1;
+			const duration = Math.max(1, Number(decadeUI.isMobile?.() ? CONFIG.LINE_SPEED_MOBILE : CONFIG.LINE_SPEED) || 500);
+			const delay = Math.max(0, Number(CONFIG.LINE_DELAY) || 0);
+			const dt = Math.min(Math.max(Number(e.deltaTime) || 0, 0), 100);
+			this.elapsed = (this.elapsed || 0) + dt;
 
-			const speed = CONFIG.ANIM_SPEED * (e.deltaTime / CONFIG.FRAME_RATE);
-			this.head = Math.min(this.head + speed, 1);
+			const total = duration * 2 + delay;
+			if (this.elapsed >= total) return true;
 
-			if (this.head >= 1) this.tail += speed;
-			if (this.tail > 1) return true;
+			let head = 1;
+			let tail = 0;
+			if (this.elapsed < duration) {
+				head = sineOut(this.elapsed / duration);
+			} else if (this.elapsed >= duration + delay) {
+				tail = sineOut((this.elapsed - duration - delay) / duration);
+			}
 
-			const tail = Math.max(0, this.tail);
 			const lerp = decadeUI.get.lerp;
 
 			e.drawLine(
 				lerp(source.x, target.x, tail),
 				lerp(source.y, target.y, tail),
-				lerp(source.x, target.x, this.head),
-				lerp(source.y, target.y, this.head),
+				lerp(source.x, target.x, head),
+				lerp(source.y, target.y, head),
 				CONFIG.LINE_COLOR,
 				CONFIG.LINE_WIDTH
 			);

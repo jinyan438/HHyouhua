@@ -675,6 +675,8 @@ test("source-card-motion.css separates stack 250ms and fly-get 700ms transitions
 
 	for (const token of [
 		"#arena > .card.thrown.hh-card-fly-get",
+		"#arena > .card.thrown:is(.drawingcard, .gainingcard)",
+		".linexy:not(.drag)",
 		"transform 700ms cubic-bezier(0.39, 0.575, 0.565, 1)",
 		"300ms cubic-bezier(0.39, 0.575, 0.565, 1)",
 		"#arena > .card.thrown:not(.hh-skill2025-vcard-bar)::before",
@@ -792,4 +794,235 @@ test("CARD_ANIMATION, cardMoveTo, playerThrowordered2, and playerPhaseJudge pres
 	const fakeCardSym = Symbol("card");
 	hooks.playerPhaseJudge.call(actor, { name: "lebu", cardSymbol: fakeCardSym, [fakeCardSym]: { cards: [{}] } });
 	assert.deepEqual(delays, [451]);
+});
+
+test("cardMoveTo cancels clearout timer and clearout aborts when card becomes fixed", () => {
+	const overridesSrc = fs.readFileSync(path.join(ROOT, "src/overrides/card/overrides.js"), "utf8");
+	const cardMoveToSrc = overridesSrc
+		.slice(
+			overridesSrc.indexOf("export function cardMoveTo("),
+			overridesSrc.indexOf("/**\r\n * 卡牌移动删除") >= 0
+				? overridesSrc.indexOf("/**\r\n * 卡牌移动删除")
+				: overridesSrc.indexOf("/**\n * 卡牌移动删除")
+		)
+		.replace("export function cardMoveTo", "function cardMoveTo");
+	const clearedIds = [];
+	const cardCtx = vm.createContext({
+		window: { decadeUI: { boundsCaches: { arena: { updated: true, cardWidth: 126, cardHeight: 174, cardScale: 0.87 } } } },
+		game: { me: {} },
+		applyCardBorder() {},
+		clearTimeout: id => clearedIds.push(id),
+	});
+	const cardMoveTo = vm.runInContext(`${cardMoveToSrc}; cardMoveTo`, cardCtx);
+	const classes = new Set(["card", "thrown", "hh-stack-card", "invalided", "hh-stack-removing"]);
+	const card = {
+		name: "shunshou",
+		_hhClearTimer: 42,
+		style: {},
+		classList: {
+			add: (...xs) => xs.forEach(x => classes.add(x)),
+			remove: (...xs) => xs.forEach(x => classes.delete(x)),
+			contains: x => classes.has(x),
+		},
+	};
+	cardMoveTo.call(card, { cacheWidth: 174, cacheHeight: 232, cacheLeft: 10, cacheTop: 20 });
+	assert.deepEqual(clearedIds, [42]);
+	assert.equal(card._hhClearTimer, null);
+	assert.equal(card.fixed, true);
+	assert.equal(classes.has("hh-card-fly-get"), true);
+	assert.equal(classes.has("hh-stack-card"), false);
+	assert.equal(classes.has("invalided"), false);
+	assert.equal(classes.has("hh-stack-removing"), false);
+
+	const timers = [];
+	const origSetTimeout = globalThis.setTimeout;
+	globalThis.setTimeout = (fn, ms, ...args) => {
+		timers.push({ fn: () => fn(...args), ms });
+		return timers.length;
+	};
+	try {
+		const context = vm.createContext({
+			lib: { config: {} },
+			game: {},
+			ui: { thrown: [] },
+			nativeStackMotion: { removeWaitMs: 1550, removeFadeMs: 100 },
+			decadeUI: { queueNextFrameTick() {}, layoutDiscard() {} },
+			setTimeout: globalThis.setTimeout,
+		});
+		const layoutSrc = fs.readFileSync(path.join(ROOT, "src/core/layout.js"), "utf8");
+		const clearoutBody = layoutSrc.slice(
+			layoutSrc.indexOf("clearout(card) {"),
+			layoutSrc.indexOf("/**\r\n\t\t * 防抖") >= 0 ? layoutSrc.indexOf("/**\r\n\t\t * 防抖") : layoutSrc.indexOf("/**\n\t\t * 防抖")
+		);
+		const clearout = vm.runInContext(`({ ${clearoutBody} }).clearout`, context);
+		let removed = false;
+		const c2 = new Set();
+		const targetCard = {
+			isConnected: true,
+			fixed: false,
+			classList: { add: x => c2.add(x), contains: x => c2.has(x) },
+			remove() {
+				removed = true;
+			},
+		};
+		clearout(targetCard);
+		targetCard.fixed = true;
+		timers[0].fn();
+		assert.equal(c2.has("hh-stack-removing"), false);
+		assert.equal(targetCard._hhClearTimer, null);
+		assert.equal(removed, false);
+	} finally {
+		globalThis.setTimeout = origSetTimeout;
+	}
+});
+
+test("drawLine and playerLine match original 500ms/400ms sineOut DirectionLine timings without stall", () => {
+	const cfgSrc = fs
+		.readFileSync(path.join(ROOT, "src/effects/config.js"), "utf8")
+		.replace(/^\s*import\s+[^;]+;\s*$/gm, "")
+		.replace(/^\s*export\s+/gm, "");
+	const lineSrc = fs
+		.readFileSync(path.join(ROOT, "src/effects/line.js"), "utf8")
+		.replace(/^\s*import\s+[^;]+;\s*$/gm, "")
+		.replace("export function drawLine", "function drawLine");
+
+	let mobile = false;
+	const added = [];
+	const lineCtx = vm.createContext({
+		decadeUI: {
+			isMobile: () => mobile,
+			animate: {
+				add(fn, ctxFlag, source, target) {
+					added.push({ fn, source, target });
+				},
+			},
+			get: { lerp: (a, b, t) => a + (b - a) * t },
+		},
+	});
+	const { CONFIG, drawLine } = vm.runInContext(`${cfgSrc}\n${lineSrc}\n({ CONFIG, drawLine })`, lineCtx);
+	assert.equal(CONFIG.LINE_SPEED, 500);
+	assert.equal(CONFIG.LINE_SPEED_MOBILE, 400);
+	assert.equal(CONFIG.LINE_DELAY, 0);
+
+	// Desktop: 500ms expand + 500ms retract (no stall)
+	drawLine([0, 0, 100, 200]);
+	const desktopTask = added[0];
+	const state = {};
+	const draws = [];
+	const step = dt =>
+		desktopTask.fn.call(state, desktopTask.source, desktopTask.target, {
+			deltaTime: dt,
+			context: {},
+			drawLine(x1, y1, x2, y2, color, width) {
+				draws.push({ x1, y1, x2, y2, color, width });
+			},
+		});
+
+	// Clamped deltaTime: 500ms hitch advances by max 100ms
+	assert.equal(step(500), false);
+	assert.equal(state.elapsed, 100);
+	for (let i = 0; i < 4; i++) assert.equal(step(100), false);
+	// At 500ms expand finishes (head=1, tail=0) and transitions smoothly into retract at 600ms (no stall)
+	assert.equal(step(100), false);
+	assert.ok(draws.at(-1).x1 > 0, `expected immediate retract tail > 0, got ${draws.at(-1).x1}`);
+	assert.equal(draws.at(-1).x2, 100);
+	for (let i = 0; i < 3; i++) assert.equal(step(100), false);
+	assert.equal(step(100), true);
+
+	// Mobile: 400ms expand + 400ms retract
+	mobile = true;
+	drawLine([0, 0, 100, 0]);
+	const mobileTask = added[1];
+	const mState = {};
+	const mStep = dt =>
+		mobileTask.fn.call(mState, mobileTask.source, mobileTask.target, {
+			deltaTime: dt,
+			context: {},
+			drawLine() {},
+		});
+	for (let i = 0; i < 7; i++) assert.equal(mStep(100), false);
+	assert.equal(mStep(100), true);
+
+	// playerLine: injects 1500/1200 duration only when default zhishixian and no explicit duration
+	const animSrc = fs.readFileSync(path.join(ROOT, "src/overrides/player/animations.js"), "utf8");
+	const playerLineSrc = animSrc
+		.slice(
+			animSrc.indexOf("export function playerLine("),
+			animSrc.indexOf("/**\r\n * 死亡后覆写") >= 0 ? animSrc.indexOf("/**\r\n * 死亡后覆写") : animSrc.indexOf("/**\n * 死亡后覆写")
+		)
+		.replace("export function playerLine", "function playerLine");
+
+	const calls = [];
+	const broadcasts = [];
+	let zhishixian = "default";
+	let isMob = false;
+	const animCtx = vm.createContext({
+		CONFIG,
+		lib: {
+			get config() {
+				return { zhishixian };
+			},
+		},
+		get: {
+			itemtype: x => x?.type,
+			objtype: x => (x instanceof HTMLElementMock ? "div" : typeof x),
+		},
+		game: {
+			me: null,
+			broadcast(fn, p, t, c) {
+				broadcasts.push(c);
+			},
+			addVideo() {},
+			linexy(coords, cfg, flag) {
+				calls.push({ coords, cfg, flag });
+			},
+		},
+		getDui: () => ({
+			boundsCaches: { hand: { check() {}, y: 500 } },
+			isMobile: () => isMob,
+		}),
+		ui: { arena: { offsetWidth: 1280 } },
+	});
+	class HTMLElementMock {}
+	animCtx.HTMLElementMock = HTMLElementMock;
+	const playerLine = vm.runInContext(`${playerLineSrc}; playerLine`, animCtx);
+	const p1 = { type: "player", cacheLeft: 10, cacheTop: 20, cacheWidth: 100, cacheHeight: 150, checkBoundsCache() {}, dataset: { position: 0 } };
+	const p2 = { type: "player", cacheLeft: 300, cacheTop: 20, cacheWidth: 100, cacheHeight: 150, checkBoundsCache() {}, dataset: { position: 1 } };
+
+	playerLine.call(p1, p2);
+	playerLine.call(p1, p2, "fire");
+	playerLine.call(p1, p2, { color: "green", dashed: true });
+	playerLine.call(p1, p2, "drag");
+	playerLine.call(p1, p2, { duration: 900 });
+	isMob = true;
+	playerLine.call(p1, p2);
+	zhishixian = "Jinlong";
+	playerLine.call(p1, p2, "fire");
+
+	const plain = v => (v && typeof v === "object" ? { ...v } : v);
+	assert.deepEqual(plain(calls[0].cfg), { duration: 1500 });
+	assert.deepEqual(plain(calls[1].cfg), { color: "fire", duration: 1500 });
+	assert.deepEqual(plain(calls[2].cfg), { color: "green", dashed: true, duration: 1500 });
+	assert.equal(calls[3].cfg, "drag");
+	assert.deepEqual(plain(calls[4].cfg), { duration: 900 });
+	assert.deepEqual(plain(calls[5].cfg), { duration: 1200 });
+	assert.equal(calls[6].cfg, "fire");
+	assert.equal(broadcasts[1], "fire");
+});
+
+test("dialog card transitions, fallback hand draws, and fallback delayRemoveCards match original speeds", () => {
+	const zoneSrc = fs.readFileSync(path.join(ROOT, "src/ui/sourceZoneDialog.js"), "utf8");
+	assert.ok(zoneSrc.includes('"left 300ms linear, top 300ms linear"'));
+
+	const moveSrc = fs.readFileSync(path.join(ROOT, "src/ui/sourceMoveDialog.js"), "utf8");
+	assert.ok(moveSrc.includes('"left 150ms linear, top 150ms linear, transform 150ms linear"'));
+
+	const layoutUtilsSrc = fs.readFileSync(path.join(ROOT, "src/ui/layout-utils.js"), "utf8");
+	assert.ok(layoutUtilsSrc.includes('"transform 300ms cubic-bezier(0.39, 0.575, 0.565, 1)"'));
+	assert.ok(!layoutUtilsSrc.includes("400ms ease-out"));
+
+	const cardMoveSrc = fs.readFileSync(path.join(ROOT, "src/overrides/player/card-movement.js"), "utf8");
+	const matches = cardMoveSrc.match(/_dui\.delayRemoveCards\(cards,\s*800,\s*400\)/g) || [];
+	assert.equal(matches.length, 3);
+	assert.equal(cardMoveSrc.includes("delayRemoveCards(cards, 460, 220)"), false);
 });

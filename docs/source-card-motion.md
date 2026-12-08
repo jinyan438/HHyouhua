@@ -22,9 +22,12 @@
 
 1. **中央牌区（`GMt` + `oCs` + `VUt`）与跨区飞牌/手牌缓动（`Zv` + `xvi` + `sys_game_pause` + `h5_global_conf`）**：
    - 对照现网 `sys_game_pause.json`（`pauses.newcommon`：`id=20` `CardFlyFromGetTime=700ms`、`id=21` 留空回退 `250ms`、`id=23` `CardUpTime=300ms`、`id=29` `CardFlyFromGetAlphaTime=400ms`）与 `h5_global_conf.json`（`CardsDisapear = "3.5;0.1;0.9;0.1;0.55"`）：
-   - 仅进入中央牌区的牌（`playerThrowordered2` 非 `fixed` 卡牌，标记 `.hh-stack-card`）使用 `250ms sineOut`（`cubic-bezier(0.39, 0.575, 0.565, 1)`，仅过渡 `transform`）；经 `cardMoveTo` / `cardMoveDelete` 由场上飞向玩家（含顺手牵羊等得牌/移动牌路径）标记 `.hh-card-fly-get`，使用原版 `700ms sineOut` 与 `400ms` 淡出（`CARD_ANIMATION.MOVE_DELETE_DELAY = 700`）；其余非牌堆 `.card.thrown` 保留 `460ms` 默认过渡。
+   - 仅进入中央牌区的牌（`playerThrowordered2` 非 `fixed` 卡牌，标记 `.hh-stack-card`）使用 `250ms sineOut`（`cubic-bezier(0.39, 0.575, 0.565, 1)`，仅过渡 `transform`）；经 `cardMoveTo` / `cardMoveDelete` 由场上飞向玩家（含顺手牵羊等得牌/移动牌路径）标记 `.hh-card-fly-get`，与回退路径 `#arena > .card.thrown:is(.drawingcard, .gainingcard)` 一并采用原版 `700ms sineOut` 与 `400ms` 淡出（`CARD_ANIMATION.MOVE_DELETE_DELAY = 700`、`playerDraw`/`playerGain2`/`playerGive` 回退 `delayRemoveCards(cards, 800, 400)`）；其余非牌堆 `.card.thrown` 保留 `460ms` 默认过渡。
+   - `cardMoveTo` 在拾取中央牌区卡牌时主动取消 `_hhClearTimer` 并清除 `.hh-stack-removing` / `.invalided`，同时 `layout.clearout` 定时器和清理回调会在 `card.fixed` 置为 `true` 时提前退出，避免中途移除正在飞向玩家的卡牌。
    - 对 `#arena > .card.thrown:not(.hh-skill2025-vcard-bar)::before` 与 `#arena > .card.thrown:not(.invalided) > .card-mask` 禁用 `transition`，防止 `150ms` 子节点过渡事件冒泡提前触发 `listenTransition()` 打断出牌/锦囊结算。
-   - 手牌重排与抬升使用 `300ms sineOut`。
+   - 手牌重排与抬升及回退摸牌（`layoutHandDraws`）统一使用 `300ms sineOut`（`VUt.CardUpTime`）。
+   - 目标指示线（`cUt`/`dUt`/`VUt.LineSpeed`）：`src/effects/line.js` 与 `src/effects/config.js`（`LINE_SPEED: 500`、`LINE_SPEED_MOBILE: 400`、`LINE_DELAY: 0`）改按 `500ms`（桌面）/ `400ms`（移动端）`sineOut` 展开后立即以同速 `sineOut` 收拢（共 `1000ms`/`800ms`，去掉旧版 `~243ms` + 空等停顿与帧率线性插值，并钳制 `deltaTime <= 100ms`）；`playerLine` 在默认 `zhishixian` 模式下同步向 `game.linexy` 传入 `duration: 1500`/`1200` 并配合 `.linexy:not(.drag)` `sineOut` 曲线。
+   - 2025 移动/整理弹窗：`sourceZoneDialog`（`ZSs` 移牌）对齐 `Yki.Run` 默认 `300ms linear`，`sourceMoveDialog`（`$Ss` 改放/观星）对齐 `150ms linear`。
    - `playerThrowordered2` 的无来源起始坐标去掉旧十周年 `-0.08 * width` 偏移，改为中央牌区基准位置 `(w - cw)/2, (h - ch)/2 - 15*unit`。
    - `layout.clearout` 改用现网 `CardsDisapear` 的 `HalfFade` 与退出流程：加入 `.invalided` 后延迟 `550ms`（`FAD_DELAY`）用 `100ms` 线性将牌面/花色/点数/转化条淡至 `0.4`、说明文字淡至 `0.7`（移除纯黑 `card-mask`）；`1550ms`（`550 + 100 + 900ms`）后添加 `.hh-stack-removing` 用 `100ms` 线性淡出并移除。
    - `playerPhaseJudge` 保持 `getDui().delay(451)`，保证延时锦囊弹出可读性。

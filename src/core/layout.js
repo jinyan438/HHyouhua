@@ -135,6 +135,7 @@ export function createLayoutModule() {
 			if (card._hhClearTimer) return;
 			const cleanup = () => {
 				card._hhClearTimer = null;
+				if (card.fixed) return;
 				card.remove();
 				decadeUI.queueNextFrameTick(decadeUI.layoutDiscard, decadeUI);
 			};
@@ -143,6 +144,10 @@ export function createLayoutModule() {
 				return;
 			}
 			card._hhClearTimer = setTimeout(() => {
+				if (card.fixed) {
+					card._hhClearTimer = null;
+					return;
+				}
 				if (!card.isConnected) {
 					cleanup();
 					return;

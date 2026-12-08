@@ -118,7 +118,7 @@ export function playerDraw(num, init, config) {
 
 	_dui.queueNextFrameTick(function () {
 		_dui.layoutDrawCards(cards, player);
-		_dui.delayRemoveCards(cards, 460, 220);
+		_dui.delayRemoveCards(cards, 800, 400);
 	});
 }
 
@@ -202,7 +202,7 @@ export function playerGain2(cards, log) {
 
 	_dui.queueNextFrameTick(function () {
 		_dui.layoutDrawCards(cards, player);
-		_dui.delayRemoveCards(cards, 460, 220);
+		_dui.delayRemoveCards(cards, 800, 400);
 	});
 }
 
@@ -346,7 +346,7 @@ export function playerGive(cards, target, log, record) {
 
 	_dui.queueNextFrameTick(function () {
 		_dui.layoutDrawCards(cards, target);
-		_dui.delayRemoveCards(cards, 460, 220);
+		_dui.delayRemoveCards(cards, 800, 400);
 	});
 }
 

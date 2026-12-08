@@ -241,8 +241,12 @@ export function cardMoveTo(player) {
 	if (!arena?.updated) arena?.update();
 
 	player.checkBoundsCache?.();
+	if (this._hhClearTimer) {
+		clearTimeout(this._hhClearTimer);
+		this._hhClearTimer = null;
+	}
 	this.fixed = true;
-	this.classList?.remove?.("hh-stack-card");
+	this.classList?.remove?.("hh-stack-card", "hh-stack-removing", "invalided");
 	this.classList?.add?.("hh-card-fly-get");
 
 	const x = Math.round((player.cacheWidth - arena.cardWidth) / 2 + player.cacheLeft);

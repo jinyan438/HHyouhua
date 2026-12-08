@@ -308,7 +308,7 @@ for (const name of ['shufazijinguan', 'linglongshimandai', 'hongmianbaihuapao', 
 		assert.match(newEquip.style.transition, /200ms linear/);
 		h.advance(199); assert.equal(newEquip.isConnected, true, 'native shrinking still runs after old gain callbacks');
 		h.advance(1); assert.equal(newEquip.isConnected, false); assert.equal(h.controller.activeCount, 0);
-		h.advance(400); assert.equal(created.parentNode, h.target.node.equips); assert.equal(h.timers.size, 0);
+		h.advance(800); assert.equal(created.parentNode, h.target.node.equips); assert.equal(h.timers.size, 0);
 	});
 }
 

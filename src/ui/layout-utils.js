@@ -79,7 +79,7 @@ export function layoutHandDraws(cards, boundsCaches) {
 		card.tx = x;
 		card.ty = y;
 		card.scaled = true;
-		card.style.transition = "transform 400ms ease-out";
+		card.style.transition = "transform 300ms cubic-bezier(0.39, 0.575, 0.565, 1)";
 		card.style.transform = `translate(${x}px, ${y}px) scale(${cs})`;
 	}
 }

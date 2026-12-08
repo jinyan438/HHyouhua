@@ -11,6 +11,7 @@ import { setupSourceDamageEffects } from "../../effects/sourceDamageEffects.js";
 import { setupSourceDeathEffects } from '../../effects/sourceDeathEffects.js';
 import { activationKind, resolveActivationSkill } from '../../effects/sourceSkillActivation.js';
 import { setupSourcePindianWindow } from '../../ui/sourcePindianWindow.js';
+import { CONFIG } from "../../effects/config.js";
 
 /**
  * 伤害弹出覆写
@@ -208,7 +209,21 @@ export function playerLine(target, config) {
 		y2 = target.cacheTop + target.cacheHeight / 2;
 	}
 
-	game.linexy([x1, y1, x2, y2], config, true);
+	let lineConfig = config;
+	const isDefaultLine = !lib.config.zhishixian || lib.config.zhishixian === "default";
+	const isDomTarget = Boolean(config && ["div", "fragment"].includes(get.objtype?.(config)));
+	if (isDefaultLine && config !== "drag" && typeof config !== "number" && !isDomTarget) {
+		const lineSpeed = dui.isMobile?.() ? CONFIG.LINE_SPEED_MOBILE : CONFIG.LINE_SPEED;
+		if (!config) {
+			lineConfig = { duration: lineSpeed * 3 };
+		} else if (typeof config === "string") {
+			lineConfig = { color: config, duration: lineSpeed * 3 };
+		} else if (typeof config === "object" && !config.duration) {
+			lineConfig = { ...config, duration: lineSpeed * 3 };
+		}
+	}
+
+	game.linexy([x1, y1, x2, y2], lineConfig, true);
 }
 
 /**

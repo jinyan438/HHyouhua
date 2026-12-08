@@ -641,7 +641,7 @@ export function createAiMovePreviewController(context, environment = {}) {
 				const pt = slotCoords.get(key);
 				if (!pt) continue;
 				entry.node.style.transition = animate
-					? "left 150ms cubic-bezier(0.22, 1, 0.36, 1), top 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1)"
+					? "left 150ms linear, top 150ms linear, transform 150ms linear"
 					: "none";
 				if (entry.visible && entry.node.classList.contains("button")) {
 					scaleCardNode(entry.node, unit);

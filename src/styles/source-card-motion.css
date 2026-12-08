@@ -5,11 +5,17 @@
 	transition: transform 250ms cubic-bezier(0.39, 0.575, 0.565, 1);
 }
 
-/* Arena-to-player card flight (card.moveTo / card.moveDelete): VUt.CardFlyFromGetTime = 700ms sineOut */
-#arena > .card.thrown.hh-card-fly-get {
+/* Arena-to-player card flight (card.moveTo / card.moveDelete & fallback draw/gain): VUt.CardFlyFromGetTime = 700ms sineOut */
+#arena > .card.thrown.hh-card-fly-get,
+#arena > .card.thrown:is(.drawingcard, .gainingcard) {
 	transition:
 		transform 700ms cubic-bezier(0.39, 0.575, 0.565, 1),
 		opacity 400ms cubic-bezier(0.39, 0.575, 0.565, 1);
+}
+
+/* Default target line (cUt / dUt): VUt.LineSpeed with Laya.Ease.sineOut */
+.linexy:not(.drag) {
+	transition-timing-function: cubic-bezier(0.39, 0.575, 0.565, 1);
 }
 
 /* Own hand reflow & raise: VUt.CardUpTime = 300ms Laya.Ease.sineOut */
