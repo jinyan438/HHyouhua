@@ -1,0 +1,43 @@
+{
+  "file": "kb1.png",
+  "sourcePackage": {
+    "path": "E:/AI/sanguosha/sanguosha2/yoka.game_g_android_4.0.2.apk",
+    "bytes": 2139158890,
+    "modifiedUtc": "2026-10-14T08:27:50.934834+00:00"
+  },
+  "resource": "res/assets/cards/cards.png",
+  "atlasResource": "res/assets/cards/cards.atlas",
+  "atlasEntry": "assets/cache/https.__web.sanguosha.com_220_sgsolApp/bec0945b",
+  "atlasEntryBytes": 105692,
+  "textureEntry": "assets/cache/https.__web.sanguosha.com_220_sgsolApp/ba0005aa",
+  "textureEntryBytes": 5205455,
+  "sourceFrame": "EmptyCard_png.png",
+  "sourceRect": [
+    400,
+    176,
+    126,
+    174
+  ],
+  "sourceSize": [
+    126,
+    174
+  ],
+  "sourceOffset": [
+    0,
+    0
+  ],
+  "size": [
+    126,
+    174
+  ],
+  "bytes": 49002,
+  "processing": "Lossless atlas extraction at native resolution; no resizing or sharpening.",
+  "replaces": {
+    "size": [
+      135,
+      190
+    ],
+    "bytes": 42095
+  },
+  "searchResult": "No larger same-design original was found among the inspected local image resources."
+}
