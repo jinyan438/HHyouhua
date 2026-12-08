@@ -1,5 +1,6 @@
 // CheckSeatCardWindow (xRs): a read-only tEs/Z2i window with one Close button.
 import { computeSkillWindowMetrics, mountSkillWindowChrome, unmountSkillWindowChrome, scaleCardNode, stripHtml } from "./sourceSkillWindowCore.js";
+import { createSourceMarkCards } from "./sourceMarkCards.js";
 
 const activeViews = new WeakMap();
 
@@ -15,6 +16,7 @@ export function openSourceMarkWindow(mark, input, { lib, game, ui, get, _status 
 	if (!isSourceCardMark(mark) || !ui.arena || _status.dragged) return null;
 	const dialog = get.nodeintro(mark, false, input);
 	if (!dialog?.content) return null;
+	let fallback = createSourceMarkCards(mark, dialog, { game, ui, get });
 	closeSourceMarkWindow(ui.arena);
 	const replacesNativePopup = typeof _status.removePop === "function";
 	_status.removePop?.();
@@ -42,6 +44,10 @@ export function openSourceMarkWindow(mark, input, { lib, game, ui, get, _status 
 	let closed = false, observer, resize;
 	const layout = () => {
 		if (closed) return;
+		// An asynchronous native intro may supply its own cards after the fallback row.
+		if (fallback && Array.from(dialog.content.querySelectorAll('.button.card, .button.character')).some(card => !fallback.contains(card))) {
+			fallback.remove(); fallback = null;
+		}
 		const width = ui.arena.clientWidth || view.innerWidth, height = ui.arena.clientHeight || view.innerHeight;
 		const metrics = computeSkillWindowMetrics(width, height, { winStyle: 2, designContentWidth: 540 });
 		const unit = metrics.unit;

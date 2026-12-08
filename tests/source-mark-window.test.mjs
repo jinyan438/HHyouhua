@@ -91,6 +91,21 @@ test("read-only window taps stop before the arena without closing or resuming th
 	view.close(); assert.equal(h.calls.resume, 1);
 });
 
+test("a count-only expansion mark displays a card row and replaces it when native async cards arrive", () => {
+	const h = fixture({ privateText: '共有三张牌' }), owner = h.document.createElement('div'), marks = h.document.createElement('div');
+	owner.appendChild(marks); marks.appendChild(h.mark);
+	owner.getExpansions = () => [{}, {}, {}];
+	h.context.ui.create = { card() { const node = h.document.createElement('div'); node.className = 'card'; return node; } };
+	const view = h.open();
+	assert.equal(view.querySelectorAll('.button.card').length, 3);
+	assert.ok(view.querySelectorAll('.button.card').every(card => card.classList.contains('infohidden')));
+	const native = h.document.createElement('div'); native.className = 'button card'; view.content.appendChild(native);
+	h.observers[0].callback();
+	assert.deepEqual(view.querySelectorAll('.button.card'), [native]);
+	assert.equal(view.querySelector('.hh-mark-view-fallback'), null);
+	view.close(); assert.equal(h.calls.resume, 1);
+});
+
 test("Escape and touch Close clean up once without resuming a game paused before the viewer", () => {
 	const h = fixture({ paused: true });
 	const view = h.open();
