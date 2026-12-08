@@ -127,3 +127,9 @@ HH优化在 `hh-features.js` 中使用 `assets/image/kb1.png` 作为统一牌背
 4. **移动选牌 / 拼点 / 交互与样式（`src/ui/sourceMoveDialog.js`、`src/ui/sourcePindianWindow.js`、`src/styles/source-move-dialog.css`）**：统一移动窗口内卡片缩放与间距基准，为 AI 预览移动增加 `150ms` 平滑过渡；拼点补充双面翻牌动画；启用 `border-image` 九宫格边框、`50.08%` 镜像半幅底图、2025 原版底部 `确定`/`取消` 与 `全选` 按钮、`.hh-skill2025-window` 与 `.content-container` 禁掉本体 `div` 默认 `0.5s` 过渡并压低 `#arena.hh-skill2025-has-desc > .hand-tip` 避免遮挡说明文字。
 
 浏览器验证在 `1650×750`、`390×844`、`844×390` 三个视口下全量运行 `move`、`move-new`、`move-touch`、`zones`、`swap`、`wugu`、`options`、`vcards`、`cards`、`pindian`、`ai`、`ai-fallback`、`ai-hook` 共 13 组场景，全部通过且无资源 404 或未捕获异常。截图与验证脚本保存在 `artifacts/hh-skill-dialog-fix-20261208/`。
+
+### 消除镜像背景中缝亮线（2026-12-08）
+
+此前 `.hh-skill2025-bg-half.is-left`（`right: 50%`）与 `.is-right`（`left: 50%; transform: scaleX(-1)`）恰好在 `50%` 零重叠相接，在手机端奇数逻辑宽度或小数设备像素比（如 `2.625`）下会因亚像素舍入露出一道竖直亮缝。
+
+现将左右半幅向中线各压入 `1px`（`.is-left { right: calc(50% - 1px); }`、`.is-right { left: calc(50% - 1px); }`），CSS 默认半宽调整为 `calc(50% + 2px)`，JS `bgHalfWidth`（`src/ui/sourceSkillWindowCore.js`）同步上取整并加 `2px` 安全余量。在 `853×393`、`DPR=2.625` 无头浏览器中实测左右半幅物理重叠 `1.83px`，中线区域过渡连续无竖线；补充 `tests/source-move-dialog.test.mjs` 中缝回归测试。

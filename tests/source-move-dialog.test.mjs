@@ -964,3 +964,19 @@ test("multi-row card dialogs keep fixed bg-big height inside [68u, 440u] and Pin
 	assert.ok(flippers.every(f => f.classList.contains("is-revealed") && !f.classList.contains("is-facedown")));
 	ctrl.closeActive();
 });
+
+test("mirrored skill window background halves overlap across center seam without subpixel gap", () => {
+	const cssPath = new URL("../src/styles/source-move-dialog.css", import.meta.url);
+	const css = fs.readFileSync(cssPath, "utf8");
+	assert.match(css, /\.hh-skill2025-bg-half\s*\{[^}]*width:\s*var\(--hh-sw-bg-half-width,\s*calc\(50%\s*\+\s*2px\)\)/);
+	assert.match(css, /\.hh-skill2025-bg-half\.is-left\s*\{[^}]*right:\s*calc\(50%\s*-\s*1px\)/);
+	assert.match(css, /\.hh-skill2025-bg-half\.is-right\s*\{[^}]*left:\s*calc\(50%\s*-\s*1px\)/);
+
+	for (const width of [371, 806, 853, 1603, 2560]) {
+		const metrics = computeSkillWindowMetrics(width, 750, { winStyle: 1 });
+		assert.ok(
+			metrics.bgHalfWidth >= Math.ceil(width * 0.5) + 2,
+			`expected bgHalfWidth >= ceil(${width}*0.5)+2, got ${metrics.bgHalfWidth}`
+		);
+	}
+});

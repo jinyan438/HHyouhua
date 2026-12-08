@@ -146,7 +146,7 @@ export function computeSkillWindowMetrics(arenaWidth, arenaHeight, { winStyle = 
 	const rawTop = h - (spec.panelHeight + extraDesignH - spec.windowY - windowYOffset) * unit - bottomReserve;
 	const maxTop = Math.max(0, h - bgTop - bgHeight - (isSpectator ? 46 * unit : 4));
 	const panelTop = Math.round(Math.max(-bgTop + 2, Math.min(rawTop, maxTop)));
-	const bgHalfWidth = Math.round(Math.max(w * 0.5008, spec.bgHalfWidth * unit));
+	const bgHalfWidth = Math.ceil(Math.max(w * 0.502, spec.bgHalfWidth * unit) + 2);
 	const titleTop = Math.round((33 + spec.titleOffset + 15) * unit);
 	const contentTop = Math.round(spec.contentTop * unit);
 	const contentHeight = Math.round((spec.contentHeight + extraDesignH) * unit);
@@ -416,7 +416,7 @@ export function applySkillWindowMetricsToElement(element, metrics, showEx = fals
 		"--hh-sw-height": `${metrics.panelHeight}px`,
 		"--hh-sw-bg-top": `${metrics.bgTop}px`,
 		"--hh-sw-bg-height": `${metrics.bgHeight}px`,
-		"--hh-sw-bg-half-width": `${metrics.bgHalfWidth || Math.ceil(metrics.arenaWidth * 0.5008)}px`,
+		"--hh-sw-bg-half-width": `${metrics.bgHalfWidth || Math.ceil(metrics.arenaWidth * 0.502 + 2)}px`,
 		"--hh-sw-ex-top": `${metrics.exTop}px`,
 		"--hh-sw-ex-height": `${metrics.exHeight}px`,
 		"--hh-sw-title-top": `${metrics.titleTop}px`,
