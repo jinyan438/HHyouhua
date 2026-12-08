@@ -1,0 +1,478 @@
+{
+  "apk": {
+    "path": "E:/AI/sanguosha/sanguosha2/yoka.game_g_android_4.0.2.apk",
+    "bytes": 2139158890,
+    "mtimeNs": 1791966470934834100
+  },
+  "client": {
+    "path": "E:/AI/sanguosha/sanguosha2/work/main.js",
+    "bytes": 23787998,
+    "mtimeNs": 1791968060239046900
+  },
+  "files": [
+    {
+      "file": "change_card_bg2.png",
+      "source": "res/assets/cards/cards.png",
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "change_card_bg2.png",
+      "sourceRect": [
+        1552,
+        476,
+        110,
+        44
+      ],
+      "sourceSize": [
+        110,
+        44
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ],
+      "size": [
+        110,
+        44
+      ],
+      "bytes": 174,
+      "sha256": "997479fda592f224e2504de2b58c57e89e80a48307cbebde2f4887b375f6ce49"
+    },
+    {
+      "file": "card_mask_face.png",
+      "source": "res/assets/cards/cards.png",
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "card_mask_face.png",
+      "sourceRect": [
+        1990,
+        741,
+        40,
+        40
+      ],
+      "sourceSize": [
+        40,
+        40
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ],
+      "size": [
+        40,
+        40
+      ],
+      "bytes": 208,
+      "sha256": "0192ea3312287ede2325d358603faf8855be277aa35679f460d804d0395b027b"
+    },
+    {
+      "file": "normalcard_selected2.png",
+      "source": "res/assets/cards/cards.png",
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "normalcard_selected2.png",
+      "sourceRect": [
+        1895,
+        656,
+        84,
+        84
+      ],
+      "sourceSize": [
+        84,
+        84
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ],
+      "size": [
+        84,
+        84
+      ],
+      "bytes": 1604,
+      "sha256": "f73430e6366b40113615130c42934af63bf570e743b88c9125d2d61151fe3b2a"
+    },
+    {
+      "file": "judge_status_0.png",
+      "source": "res/assets/cards/cards.png",
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "judge_status_0.png",
+      "sourceRect": [
+        1899,
+        530,
+        62,
+        56
+      ],
+      "sourceSize": [
+        62,
+        56
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ],
+      "size": [
+        62,
+        56
+      ],
+      "bytes": 5640,
+      "sha256": "2528da4a42e9ecbb3b4d782aef8e20f10737898b7da0dd7389790b4fb379b4ed"
+    },
+    {
+      "file": "judge_status_1.png",
+      "source": "res/assets/cards/cards.png",
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "judge_status_1.png",
+      "sourceRect": [
+        1899,
+        472,
+        62,
+        56
+      ],
+      "sourceSize": [
+        62,
+        56
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ],
+      "size": [
+        62,
+        56
+      ],
+      "bytes": 5357,
+      "sha256": "be2663ecd1e1f327aecbb18dadedfdb90455b4f468c23023298a6bc9508d5882"
+    },
+    {
+      "file": "judge_status_2.png",
+      "source": "res/assets/cards/cards.png",
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "judge_status_2.png",
+      "sourceRect": [
+        582,
+        1942,
+        62,
+        56
+      ],
+      "sourceSize": [
+        62,
+        56
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ],
+      "size": [
+        62,
+        56
+      ],
+      "bytes": 5593,
+      "sha256": "6fb30b888fff96731f0f4572c8e99b3752c17f724066071c7acfa0b8f8e7df77"
+    },
+    {
+      "file": "Decide_BingLiangCunDuan_S_new.png",
+      "source": "res/assets/cards/cards.png",
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "Decide_BingLiangCunDuan_S_new.png",
+      "sourceRect": [
+        1939,
+        408,
+        37,
+        39
+      ],
+      "sourceSize": [
+        37,
+        39
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ],
+      "size": [
+        37,
+        39
+      ],
+      "bytes": 3237,
+      "sha256": "35d9d95bde1af8b43979ae1a7bd6f89be7c143ead3dc929bc2f46f69a658df53"
+    },
+    {
+      "file": "Decide_LeBuSiShu_S_new.png",
+      "source": "res/assets/cards/cards.png",
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "Decide_LeBuSiShu_S_new.png",
+      "sourceRect": [
+        1963,
+        449,
+        37,
+        39
+      ],
+      "sourceSize": [
+        37,
+        39
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ],
+      "size": [
+        37,
+        39
+      ],
+      "bytes": 3350,
+      "sha256": "3944abf8a0a39ba52fb389d30d5636432e0aab96d1629dbeef2a4c04c892ef2e"
+    },
+    {
+      "file": "Decide_ShanDian_S_new.png",
+      "source": "res/assets/cards/cards.png",
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "Decide_ShanDian_S_new.png",
+      "sourceRect": [
+        1900,
+        408,
+        37,
+        39
+      ],
+      "sourceSize": [
+        37,
+        39
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ],
+      "size": [
+        37,
+        39
+      ],
+      "bytes": 3606,
+      "sha256": "a2177435dba5f4e1a45fe7e7bd4ca0d4cd0cb89410f3535b47e48cb3d13361d5"
+    },
+    {
+      "file": "decideCardUI_queue_arrow_light.png",
+      "source": "res/assets/cards/cards.png",
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "decideCardUI_queue_arrow_light.png",
+      "sourceRect": [
+        1963,
+        558,
+        18,
+        25
+      ],
+      "sourceSize": [
+        18,
+        25
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ],
+      "size": [
+        18,
+        25
+      ],
+      "bytes": 832,
+      "sha256": "bdf5b219c7a19b29843ca63c15ed0b690719e28c5bc01e41ca6eb598c8dcedd7"
+    },
+    {
+      "file": "decideCardUI_queue_arrow_gray.png",
+      "source": "res/assets/cards/cards.png",
+      "atlas": "res/assets/cards/cards.atlas",
+      "sourceFrame": "decideCardUI_queue_arrow_gray.png",
+      "sourceRect": [
+        1764,
+        329,
+        14,
+        21
+      ],
+      "sourceSize": [
+        14,
+        21
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ],
+      "size": [
+        14,
+        21
+      ],
+      "bytes": 740,
+      "sha256": "95d219a3917e78b8043040750570be434f763ef26a4329647c478216d487baca"
+    },
+    {
+      "file": "DecideBingLiangCunDuan_new.png",
+      "source": "res/assets/game/seat.png",
+      "atlas": "res/assets/game/seat.atlas",
+      "sourceFrame": "DecideBingLiangCunDuan_new.png",
+      "sourceRect": [
+        491,
+        546,
+        37,
+        39
+      ],
+      "sourceSize": [
+        37,
+        39
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ],
+      "size": [
+        37,
+        39
+      ],
+      "bytes": 3237,
+      "sha256": "35d9d95bde1af8b43979ae1a7bd6f89be7c143ead3dc929bc2f46f69a658df53"
+    },
+    {
+      "file": "DecideLeBuSiShu_new.png",
+      "source": "res/assets/game/seat.png",
+      "atlas": "res/assets/game/seat.atlas",
+      "sourceFrame": "DecideLeBuSiShu_new.png",
+      "sourceRect": [
+        1027,
+        257,
+        37,
+        39
+      ],
+      "sourceSize": [
+        37,
+        39
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ],
+      "size": [
+        37,
+        39
+      ],
+      "bytes": 3350,
+      "sha256": "3944abf8a0a39ba52fb389d30d5636432e0aab96d1629dbeef2a4c04c892ef2e"
+    },
+    {
+      "file": "DecideShanDian_new.png",
+      "source": "res/assets/game/seat.png",
+      "atlas": "res/assets/game/seat.atlas",
+      "sourceFrame": "DecideShanDian_new.png",
+      "sourceRect": [
+        1063,
+        298,
+        37,
+        39
+      ],
+      "sourceSize": [
+        37,
+        39
+      ],
+      "sourceOffset": [
+        0,
+        0
+      ],
+      "size": [
+        37,
+        39
+      ],
+      "bytes": 3606,
+      "sha256": "a2177435dba5f4e1a45fe7e7bd4ca0d4cd0cb89410f3535b47e48cb3d13361d5"
+    },
+    {
+      "file": "panding/panding.skel",
+      "source": "res/assets/animate/game/fight/panding.skel",
+      "cacheKey": "assets/cache/https.__web.sanguosha.com_220_sgsolApp/c73c7f98",
+      "bytes": 5943,
+      "sha256": "b90fb15d3ddf47661d9fa09db259586ebbe74e5132156d2f629cbe51d5c68d47"
+    },
+    {
+      "file": "panding/panding.atlas.txt",
+      "source": "res/assets/animate/game/fight/panding.atlas.txt",
+      "cacheKey": "assets/cache/https.__web.sanguosha.com_220_sgsolApp/ae80ad43",
+      "bytes": 188,
+      "sha256": "ff7b78d7bb80d75f61c20db3249501bfb01daeacc84512a51aea5174f71fcb94"
+    },
+    {
+      "file": "panding/panding.png",
+      "source": "res/assets/animate/game/fight/panding.png",
+      "cacheKey": "assets/cache/https.__web.sanguosha.com_220_sgsolApp/75827701",
+      "bytes": 7539,
+      "sha256": "a01fb6a6b7545a9dc2a16cf6aed7acbf1ccc2675f417fc2aa96a55074393dbd5",
+      "size": [
+        256,
+        64
+      ]
+    },
+    {
+      "file": "decide-icons/FX_BLCD_icon.skel",
+      "source": "res/assets/animate/game/neweffect/OtherEffect/FX_BLCD_icon.skel",
+      "cacheKey": "assets/cache/https.__web.sanguosha.com_220_sgsolApp/488eea62",
+      "bytes": 1802,
+      "sha256": "1d5a45f8833eae1bc69c99fb9e3f803f4c56f6092a293fbbddf07602c2ee1432"
+    },
+    {
+      "file": "decide-icons/FX_BLCD_icon.atlas.txt",
+      "source": "res/assets/animate/game/neweffect/OtherEffect/FX_BLCD_icon.atlas.txt",
+      "cacheKey": "assets/cache/https.__web.sanguosha.com_220_sgsolApp/5c5b5ad3",
+      "bytes": 1832,
+      "sha256": "f726e2e912a8b06de1f81b3882110cd8b443b569a87bf4a666723779caeedd92"
+    },
+    {
+      "file": "decide-icons/FX_BLCD_icon.png",
+      "source": "res/assets/animate/game/neweffect/OtherEffect/FX_BLCD_icon.png",
+      "cacheKey": "assets/cache/https.__web.sanguosha.com_220_sgsolApp/a28972dd",
+      "bytes": 171558,
+      "sha256": "98b7ae45ac1a4d0e43c66bd7e61bb4b6c3ac1d086a50448e6c3b622be7c29684",
+      "size": [
+        1024,
+        128
+      ]
+    },
+    {
+      "file": "decide-icons/FX_LBSS_icon.skel",
+      "source": "res/assets/animate/game/neweffect/OtherEffect/FX_LBSS_icon.skel",
+      "cacheKey": "assets/cache/https.__web.sanguosha.com_220_sgsolApp/f2268fe6",
+      "bytes": 1922,
+      "sha256": "063ecb3388a5c1ce574ce881856ee075ed3bee0eb722f19eac9a5ee219c467b3"
+    },
+    {
+      "file": "decide-icons/FX_LBSS_icon.atlas.txt",
+      "source": "res/assets/animate/game/neweffect/OtherEffect/FX_LBSS_icon.atlas.txt",
+      "cacheKey": "assets/cache/https.__web.sanguosha.com_220_sgsolApp/dd84015a",
+      "bytes": 1833,
+      "sha256": "669f397a7055b4b5cac98b5a9c50ad5dc4734b9b267f60fdf9b592ba48a07ba4"
+    },
+    {
+      "file": "decide-icons/FX_LBSS_icon.png",
+      "source": "res/assets/animate/game/neweffect/OtherEffect/FX_LBSS_icon.png",
+      "cacheKey": "assets/cache/https.__web.sanguosha.com_220_sgsolApp/dadaf329",
+      "bytes": 197328,
+      "sha256": "45a37d098c5a3e73831752f9de02ed384c401665d76be21d4151193ac6b3984b",
+      "size": [
+        2048,
+        128
+      ]
+    },
+    {
+      "file": "equip-saoguang/FX_PaiJu_ZhuangBei_saoguang.skel",
+      "source": "res/assets/animate/game/equipCard/FX_PaiJu_ZhuangBei_saoguang.skel",
+      "cacheKey": "assets/cache/https.__web.sanguosha.com_220_sgsolApp/bcfeb84c",
+      "bytes": 1212,
+      "sha256": "f3cf21fd68c09aa079be7d53ce6c5dc2f6476a3a52a1b11bc23ae184194e3a1b"
+    },
+    {
+      "file": "equip-saoguang/FX_PaiJu_ZhuangBei_saoguang.atlas.txt",
+      "source": "res/assets/animate/game/equipCard/FX_PaiJu_ZhuangBei_saoguang.atlas.txt",
+      "cacheKey": "assets/cache/https.__web.sanguosha.com_220_sgsolApp/678f4076",
+      "bytes": 1005,
+      "sha256": "09f1cece09eb21fe70d24bc68349c44e6f3a30fca963b72260633f79a4bfb943"
+    },
+    {
+      "file": "equip-saoguang/FX_PaiJu_ZhuangBei_saoguang.png",
+      "source": "res/assets/animate/game/equipCard/FX_PaiJu_ZhuangBei_saoguang.png",
+      "cacheKey": "assets/cache/https.__web.sanguosha.com_220_sgsolApp/066e0dcb",
+      "bytes": 56254,
+      "sha256": "596731906fa4e7ae38d8e15709edfee125374b59fe042d357eb0762ed7eb4b3a",
+      "size": [
+        1024,
+        128
+      ]
+    }
+  ]
+}

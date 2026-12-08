@@ -3,6 +3,7 @@
  */
 import { lib, game, ui, get, ai, _status } from "noname";
 import { originalHandRow, originalCentralRow, originalDiscardScale } from "../ui/originalCards.js";
+import { nativeStackMotion } from "../ui/sourceJudgeMotion.js";
 
 /**
  * 弃牌区最大宽度占屏幕宽度的比例
@@ -131,14 +132,24 @@ export function createLayoutModule() {
 				decadeUI.queueNextFrameTick(decadeUI.layoutDiscard, decadeUI);
 			}
 			card.classList.add("invalided");
-			setTimeout(
-				c => {
-					c.remove();
-					decadeUI.queueNextFrameTick(decadeUI.layoutDiscard, decadeUI);
-				},
-				2333,
-				card
-			);
+			if (card._hhClearTimer) return;
+			const cleanup = () => {
+				card._hhClearTimer = null;
+				card.remove();
+				decadeUI.queueNextFrameTick(decadeUI.layoutDiscard, decadeUI);
+			};
+			if (lib.config?.animation === false) {
+				cleanup();
+				return;
+			}
+			card._hhClearTimer = setTimeout(() => {
+				if (!card.isConnected) {
+					cleanup();
+					return;
+				}
+				card.classList.add("hh-stack-removing");
+				card._hhClearTimer = setTimeout(cleanup, nativeStackMotion.removeFadeMs);
+			}, nativeStackMotion.removeWaitMs);
 		},
 
 		/**

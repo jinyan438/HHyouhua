@@ -221,7 +221,9 @@ export function setupDrawMotion({ lib, game, ui, get, _status }, environment = {
 			cards.forEach((card, i) => {
 				if (!card?.copy) return;
 				clearWaiting(card); if (handStates.has(card)) finish(handStates.get(card));
-				pending.set(card, { ...arrival(), event: options, player: game.me, from: points[i], transition: card.style.transition, container: game.me.node.handcards1,
+				const origin = sources[i].origin;
+				const fromScale = origin?.width && card.offsetWidth ? origin.width / card.offsetWidth : null;
+				pending.set(card, { ...arrival(), event: options, player: game.me, from: points[i], fromScale, transition: card.style.transition, container: game.me.node.handcards1,
 					timer: env.setTimer(() => clearWaiting(card), native.watchdogMs) });
 				waitingCards.add(card);
 				// The final layout is measured without the legacy 400ms CSS interpolation.
@@ -255,7 +257,7 @@ export function setupDrawMotion({ lib, game, ui, get, _status }, environment = {
 			catch { card.style.transition = waiting.transition; waiting.resolveArrival(); return; }
 			clone.style.width = `${card.offsetWidth}px`;
 			clone.style.height = `${card.offsetHeight}px`;
-			const state = startClone(clone, { ...waiting.from, scale: end.scale }, end, null,
+			const state = startClone(clone, { ...waiting.from, scale: waiting.fromScale ?? end.scale }, end, null,
 				{ real: card, container: card.parentNode, opacity: card.style.opacity, transition: waiting.transition, generation: handGeneration,
 					event: waiting.event, player: waiting.player, arrived: waiting.arrived, resolveArrival: waiting.resolveArrival });
 			if (state.finished) { card.style.transition = waiting.transition; return; }

@@ -3,6 +3,8 @@
  */
 import { lib, game, ui, get, ai, _status } from "noname";
 import { applyOriginalGlyphs } from "./originalCards.js";
+import { resolveVCardBarFile } from "./sourceJudgeMotion.js";
+import { resolveSkillAssetUrl } from "./sourceSkillWindowCore.js";
 
 /**
  * 卡牌临时花色点数显示
@@ -166,19 +168,27 @@ function handleJudgeTag(card, event, decadeUI) {
 			tagText = "判定失效";
 		}
 
-		if (apcard?._ap) apcard._ap.stopSpineAll();
-
-		if (apcard?._ap && apcard === resultCard) {
-			apcard._ap.playSpine({ name: "effect_panding", action });
+		if (game.hhJudgeMotion) {
+			game.hhJudgeMotion.playJudgeResult(resultCard, judgeValue >= 0);
 		} else {
-			decadeUI.animation?.cap?.playSpineTo?.(resultCard, { name: "effect_panding", action });
+			if (apcard?._ap) apcard._ap.stopSpineAll();
+
+			if (apcard?._ap && apcard === resultCard) {
+				apcard._ap.playSpine({ name: "effect_panding", action });
+			} else {
+				decadeUI.animation?.cap?.playSpineTo?.(resultCard, { name: "effect_panding", action });
+			}
 		}
 
 		evt.apcard = undefined;
 		tagNode.innerHTML = get.translation(evt.judgestr) + tagText;
 	});
 
-	decadeUI.animation?.cap?.playSpineTo?.(card, { name: "effect_panding", action: "play", loop: true });
+	if (game.hhJudgeMotion) {
+		game.hhJudgeMotion.playJudgePending(card);
+	} else {
+		decadeUI.animation?.cap?.playSpineTo?.(card, { name: "effect_panding", action: "play", loop: true });
+	}
 	event.apcard = card;
 
 	return initialText;
@@ -212,6 +222,15 @@ function handleDefaultTag(card, player, event, decadeUI) {
 			if (cardnature) card._tempName.dataset.nature = cardnature;
 			card._tempName.innerHTML = tempname;
 			card._tempName.tempname = tempname;
+			const vbarFile = resolveVCardBarFile(cardname, cardnature);
+			if (vbarFile) {
+				const barUrl = resolveSkillAssetUrl(`assets/move-dialog/vcard-bars/${vbarFile}`, { lib, doc: card.ownerDocument });
+				card._tempName.classList.add("hh-vcard-bar");
+				card._tempName.style.backgroundImage = `url("${barUrl}")`;
+			} else {
+				card._tempName.classList.remove("hh-vcard-bar");
+				card._tempName.style.removeProperty("background-image");
+			}
 		}
 
 		// 临时花色点数

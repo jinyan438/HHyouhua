@@ -41,6 +41,7 @@ import { setupOutcropAvatar } from "./ui/outcropAvatar.js";
 import { setupDoudizhuLayout } from "./ui/doudizhuLayout.js";
 import { setupEquipmentEntry } from "./ui/equipmentEntry.js";
 import { setupDrawMotion } from "./features/drawMotion.js";
+import { setupJudgeMotion } from "./features/judgeMotion.js";
 import { setupTargetHighlight } from "./features/targetHighlight.js";
 import { setupCardDistribution } from "./features/cardDistribution.js";
 import { setupChenglieBatch } from "./features/chenglieBatch.js";
@@ -84,6 +85,7 @@ export const finalizeDecadeUICore = (decadeUI, config) => {
 	setupDoudizhuLayout({ lib, game, ui, get });
 	setupEquipmentEntry({ lib, game });
 	setupDrawMotion({ lib, game, ui, get, _status });
+	setupJudgeMotion({ lib, game, ui, get, _status });
 	setupTargetHighlight({ lib, game, get, _status });
 	setupTargetDistance({ lib, game, ui, get, _status });
 	setupCardDistribution({ lib, game, ui, get, _status });

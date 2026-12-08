@@ -139,6 +139,7 @@ export function initDecadeModule() {
 
 		// Original card geometry and 2025 SkillWindow popups follow every theme stylesheet.
 		this.css(`${decadeUIPath}src/styles/original-cards.css`);
+		this.css(`${decadeUIPath}src/styles/source-card-motion.css`);
 		this.css(`${decadeUIPath}src/styles/public-hand.css`);
 		this.css(`${decadeUIPath}src/styles/source-move-dialog.css`);
 

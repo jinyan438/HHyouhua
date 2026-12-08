@@ -8,10 +8,10 @@
  * 卡牌动画相关时间（毫秒）
  */
 export const CARD_ANIMATION = {
-	/** 卡牌移动删除延迟 */
-	MOVE_DELETE_DELAY: 460,
+	/** 卡牌移动删除延迟 (VUt.CardFlyFromUseOrDiscardTime) */
+	MOVE_DELETE_DELAY: 250,
 	/** 卡牌过渡动画时长 */
-	TRANSITION_DURATION: 400,
+	TRANSITION_DURATION: 250,
 	/** 幻影效果清理延迟 */
 	GHOST_CLEANUP_DELAY: 100,
 };

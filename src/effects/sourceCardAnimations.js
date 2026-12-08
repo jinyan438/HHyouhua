@@ -196,6 +196,9 @@ export function createSourceCardPlayer({ lib, game, ui, get }, environment = {})
 	}
 	function playSkill(actor, name, { onFallback } = {}) {
 		const id = sourceCardSkills[name];
+		if (id?.startsWith("EF_Equip_") || equipmentCards.has(name) || actor?.getCards?.("e")?.some(c => c.name === name || lib.card?.[c.name]?.skills?.includes(name))) {
+			game.hhJudgeMotion?.playEquipSaoGuang(actor, name);
+		}
 		if (!id || !enabled() || failed.has(id)) return false;
 		const token = generation;
 		const size = name === 'lebu' ? .8 : 1;

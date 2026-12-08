@@ -1,0 +1,178 @@
+/* Original card movement timings, overlays, HalfFade, and judge UI (VUt / GMt / AMt / xvi / _ns / oCs / Rns). */
+
+/* Stack / discard zone card movement: 250ms Laya.Ease.sineOut, 100ms alpha */
+#arena > .card.thrown:not(.drawingcard):not(.gainingcard):not(.hh-source-reveal-card) {
+	transition:
+		transform 250ms cubic-bezier(0.39, 0.575, 0.565, 1),
+		opacity 100ms linear;
+}
+
+/* Own hand reflow & raise: VUt.CardUpTime = 300ms Laya.Ease.sineOut */
+.hand-cards > .handcards > .card {
+	transition:
+		transform 300ms cubic-bezier(0.39, 0.575, 0.565, 1),
+		opacity 150ms linear,
+		left 300ms cubic-bezier(0.39, 0.575, 0.565, 1),
+		top 300ms cubic-bezier(0.39, 0.575, 0.565, 1);
+}
+
+/* Selection glow border: Rns.UpdateSelectedBorder -> normalcard_selected2.png (84x84, sizeGrid 15) */
+#arena > .card:not(.hh-skill2025-vcard-bar)::before,
+.hand-cards > .handcards > .card::before,
+.dialog:not(.hh-skill2025-window) .card:not(.hh-skill2025-vcard-bar)::before {
+	top: -10px;
+	left: -10px;
+	width: calc(100% + 20px);
+	height: calc(100% + 16px);
+	box-sizing: border-box;
+	border-width: 15px;
+	border-style: solid;
+	border-image-source: url("../../assets/card-motion/normalcard_selected2.png");
+	border-image-slice: 15 fill;
+	border-image-width: 15px;
+	border-radius: 0;
+	transition: opacity 150ms linear;
+}
+
+/* Unselectable / dim mask: Rns.LightOff -> card_mask_face.png (40x40, sizeGrid 10), 150ms */
+.card:not(.hh-skill2025-vcard-bar) > .card-mask {
+	background-color: transparent;
+	border-style: solid;
+	border-width: 10px;
+	box-sizing: border-box;
+	border-image-source: url("../../assets/card-motion/card_mask_face.png");
+	border-image-slice: 10 fill;
+	border-image-width: 10px;
+	transition: opacity 150ms linear;
+}
+
+/* Central stack HalfFade: 400ms delay -> 100ms linear (face/suit/number/vcard 0.4, desc 0.7) */
+#arena > .card.thrown.invalided:not(.hh-source-reveal-card) > .card-mask {
+	opacity: 0;
+}
+
+#arena > .card.thrown.invalided:not(.hh-source-reveal-card) > :not(.used-info):not(.card-mask):not(.hh-judge-status-stamp) {
+	opacity: 0.4;
+	transition: opacity 100ms linear 400ms;
+}
+
+#arena > .card.thrown.invalided:not(.hh-source-reveal-card) > .used-info {
+	opacity: 0.7;
+	transition: opacity 100ms linear 400ms;
+}
+
+/* Final removal fade: REMOVE_FAD_DISTANCE = 100ms linear */
+#arena > .card.thrown.hh-stack-removing {
+	opacity: 0 !important;
+	transition: opacity 100ms linear !important;
+}
+
+/* Central card action description bar: oCs.createChildren -> change_card_bg2.png (110x44, sizeGrid 10,5,10,5) */
+.card.thrown:not(.hh-source-reveal-card) > .used-info {
+	left: 2px;
+	width: calc(100% - 4px);
+	bottom: 3px;
+	height: auto;
+	min-height: 26px;
+	padding: 3px 4px;
+	box-sizing: border-box;
+	background: none;
+	border-style: solid;
+	border-width: 10px 5px;
+	border-image-source: url("../../assets/card-motion/change_card_bg2.png");
+	border-image-slice: 10 5 10 5 fill;
+	border-image-width: 10px 5px;
+	color: #cab99d;
+	font-weight: 600;
+	font-size: 16px;
+	line-height: 1.25;
+	text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75);
+}
+
+/* View-as / transformed card bar: Rns.SetChangeSkill -> C_*_Nor.png (123x35 at x=1, y=72) */
+.card > .temp-name.hh-vcard-bar {
+	left: 1px;
+	right: auto;
+	top: 72px;
+	width: 123px;
+	height: 35px;
+	padding: 0;
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+	background-color: transparent !important;
+	background-size: 100% 100% !important;
+	background-repeat: no-repeat !important;
+	background-position: center !important;
+	color: transparent !important;
+	text-shadow: none !important;
+	font-size: 0 !important;
+	line-height: 0 !important;
+	z-index: 3;
+}
+
+/* Fallback text when no C_*_Nor bar exists: Rns.SetChangeLabel (#FFF0BE, stroke 2 #2F1D0B) */
+.card > .temp-name:not(.hh-vcard-bar) {
+	background: none !important;
+	border: 0;
+	color: #fff0be;
+	text-shadow:
+		-2px 0 #2f1d0b,
+		2px 0 #2f1d0b,
+		0 -2px #2f1d0b,
+		0 2px #2f1d0b,
+		-1px -1px #2f1d0b,
+		1px -1px #2f1d0b,
+		-1px 1px #2f1d0b,
+		1px 1px #2f1d0b;
+	z-index: 3;
+}
+
+/* Judge status stamp: judge_status_0..2.png (62x56) centered on thrown judge card */
+.card > .hh-judge-status-stamp {
+	position: absolute;
+	left: 50%;
+	top: 50%;
+	width: 62px;
+	height: 56px;
+	transform: translate(-50%, -50%);
+	background-size: 100% 100%;
+	background-repeat: no-repeat;
+	background-position: center;
+	pointer-events: none;
+	z-index: 9;
+}
+
+/* Judge zone icons, queue arrows, waiting visibility & loop Spine override */
+.player > .judges > .card.hh-judge-waiting {
+	visibility: hidden !important;
+}
+
+.player > .judges > .card.hh-judge-spine-active > .judge-mark > .judge {
+	background-image: none !important;
+}
+
+.player > .judges > .card.hh-judge-queue-wait > .judge-mark > .judge {
+	filter: brightness(0.68);
+}
+
+.player > .judges > .card > .judge-mark > .judge > .hh-judge-queue-arrow {
+	position: absolute;
+	right: -10px;
+	top: 50%;
+	transform: translateY(-50%);
+	background-size: 100% 100%;
+	background-repeat: no-repeat;
+	pointer-events: none;
+	z-index: 5;
+}
+
+.player > .judges > .card > .judge-mark > .judge > .hh-judge-queue-arrow.is-light {
+	width: 18px;
+	height: 25px;
+}
+
+.player > .judges > .card > .judge-mark > .judge > .hh-judge-queue-arrow.is-gray {
+	width: 14px;
+	height: 21px;
+}

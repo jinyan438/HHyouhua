@@ -1,0 +1,41 @@
+# 原版卡牌移动与动作动画对齐说明
+
+对照 `E:\AI\sanguosha\sanguosha2\work\main.js`（Laya 4.0.2 身份局客户端）与 `E:\AI\sanguosha\sanguosha2\yoka.game_g_android_4.0.2.apk` 实际图集/骨骼资源，补齐并修正 `HH优化` 中仍沿用旧十周年 UI 数值、CSS 模仿或缺失的卡牌移动及动作动画逻辑。
+
+## 原版资源提取（`tools/import-card-motion-assets.py` -> `assets/card-motion/`）
+
+全部资源均按图集矩形无损裁剪或从 APK 缓存直提，来源、图集坐标、尺寸与 SHA-256 记录在 `assets/card-motion/assets.json`（APK 与 `main.js` 仅记录路径、字节数与修改时间，不计算大文件哈希）：
+
+- **图集贴图**：
+  - `change_card_bg2.png`（`110×44`）：中央牌区底部动作说明栏底图（`oCs`）。
+  - `card_mask_face.png`（`40×40`）：不可选/压暗遮罩（`Rns.createBmpMask`）。
+  - `normalcard_selected2.png`（`84×84`）：卡牌选中外发光边框（`Rns.UpdateSelectedBorder`）。
+  - `judge_status_0.png`、`judge_status_1.png`、`judge_status_2.png`（`62×56`）：判定进行中与被无懈抵消状态章（`AMt.UpdateJudgeStatusEffect` / `oCs.PlayJudgeAnimate`）。
+  - `Decide_LeBuSiShu_S_new.png`、`Decide_BingLiangCunDuan_S_new.png`、`Decide_ShanDian_S_new.png` 与 `DecideLeBuSiShu_new.png`、`DecideBingLiangCunDuan_new.png`、`DecideShanDian_new.png`（`37×39`）：自己与他人判定区标记图标（`_ns.UpdateCardFace`）。
+  - `decideCardUI_queue_arrow_light.png`（`18×25`）与 `decideCardUI_queue_arrow_gray.png`（`14×21`）：多张延时锦囊等待判定队列箭头（`_ns.ShowInQueue`）。
+- **Spine 4.0.56 骨骼动画**：
+  - `panding/panding.{skel,atlas.txt,png}`：判定生效（`play`）/ 判定失效（`play2`）骨骼效果。
+  - `decide-icons/FX_BLCD_icon.{skel,atlas.txt,png}` & `decide-icons/FX_LBSS_icon.{skel,atlas.txt,png}`：兵粮寸断（`yAdjust=+7`）与乐不思蜀（`yAdjust=0`）判定区循环图标动画。
+  - `equip-saoguang/FX_PaiJu_ZhuangBei_saoguang.{skel,atlas.txt,png}`：装备触发扫光动画（整栏 `play` / 半栏双马 `play2`）。
+
+## 代码修正点与原版对齐细节
+
+1. **中央牌区（`GMt` + `oCs` + `VUt`）与手牌缓动（`xvi`）**：
+   - 出牌/弃牌飞入中央牌区由旧 `460ms ease` 改为原版 `250ms sineOut`（`cubic-bezier(0.39, 0.575, 0.565, 1)`），`CARD_ANIMATION.MOVE_DELETE_DELAY` 同步改为 `250ms`；手牌重排与抬升改为 `300ms sineOut`。
+   - `playerThrowordered2` 的无来源起始坐标去掉旧十周年 `-0.08 * width` 偏移，改为中央牌区基准位置 `(w - cw)/2, (h - ch)/2 - 15*unit`。
+   - `layout.clearout` 改用原版 `HalfFade` 与退出流程：加入 `.invalided` 后延迟 `400ms` 用 `100ms` 线性将牌面/花色/点数/转化条淡至 `0.4`、说明文字淡至 `0.7`（移除纯黑 `card-mask`）；`1500ms` 后添加 `.hh-stack-removing` 用 `100ms` 线性淡出并移除。
+2. **叠层贴图与转化横条（`Rns` + `oCs`）**：
+   - `src/styles/source-card-motion.css` 启用 `normalcard_selected2.png`、`card_mask_face.png`、`change_card_bg2.png`（`#CAB99D` SemiBold）。
+   - `src/ui/card-utils.js` 在中央转化牌/虚拟牌创建 `.temp-name` 时通过 `resolveVCardBarFile` 自动匹配 `assets/move-dialog/vcard-bars/*.png`（`123×35` 贴在 `x=1, y=72`），无对应贴图时回退原版 `SetChangeLabel`（`#FFF0BE` + `#2F1D0B` 描边）。
+3. **延时锦囊、判定流程与装备扫光（`src/ui/sourceJudgeMotion.js` + `src/features/judgeMotion.js`）**：
+   - 延时锦囊通过 `useCard` 或 `addJudge`（如闪电转移）置入判定区时执行原版二阶段飞入（Stage 1 `200/267ms sineOut` 1.2× 抬升 → Stage 2 `1000ms linear` 缩至 `0.1` 飞入判定图标位置，`1500ms` watchdog 兜底），到达前隐藏判定区新图标。
+   - 判定区支持原版自己/他人图标、循环 Spine 图标、多牌队列亮/灰箭头与暗化、移除时 `300ms linear` 滑移重排。
+   - `playerPhaseJudge` 改由 `playPhaseJudge` 从判定图标坐标 `scale(0)` 以 `200ms linear` 弹出至展示位并附着 `judge_status_0.png`，无懈取消时切换 `judge_status_2.png`。
+   - `handleJudgeTag` 替换旧 Spine 3.8 `effect_panding`：等待期间显示 `judge_status_0.png`，结果阶段播放原版 Spine 4.0 `panding.skel`（`play` / `play2`）并保持 `1500ms` 后用 `300ms` 线性淡出。
+   - `sourceCardAnimations.js` 装备技能发动时同步触发 `playEquipSaoGuang` 在装备条上播放 `FX_PaiJu_ZhuangBei_saoguang.skel`（整栏 `play` / 半栏双马 `play2`）。
+4. **自己获公开牌缩放平滑过渡（`src/features/drawMotion.js`）**：
+   - `prepareHand` 记录 `origin.width / card.offsetWidth` 作为 `fromScale`，使自己从中央明牌区（`0.87×`）得牌时在 `300ms sineOut` 滑入过程中平滑放大至手牌尺寸，不再瞬间跳变。
+
+## 验证
+
+- 运行 `node --test tests/source-card-motion.test.mjs` 与全量回归 `node --test tests/*.test.mjs`。

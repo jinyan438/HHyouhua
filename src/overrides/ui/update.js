@@ -68,6 +68,7 @@ export function uiUpdatej(player) {
 			judges[i].node.judgeMark.node.judge.innerHTML = bgMark;
 		}
 	}
+	game.hhJudgeMotion?.decorateJudgeZone(player);
 }
 
 /**

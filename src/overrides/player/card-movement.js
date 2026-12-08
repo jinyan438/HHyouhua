@@ -394,7 +394,7 @@ export function playerThrow(cards, time, record, nosource) {
 		card = cards[i];
 		if (card) {
 			clone = card.copy("thrown");
-			game.hhEquipMove?.prepareClone(card, clone, player);
+			game.hhEquipMove?.prepareClone(card, clone, player) || game.hhJudgeMotion?.prepareClone(card, clone, player);
 			if (duiMod && (card.throwWith == "h" || card.throwWith == "s")) {
 				clone.tx = Math.round(hand.x + card.tx);
 				clone.ty = Math.round(hand.y + 30 + card.ty);
@@ -453,7 +453,7 @@ export function playerThrow(cards, time, record, nosource) {
  */
 export function playerThrowordered2(card, nosource) {
 	if (_status.connectMode) ui.todiscard = [];
-	if (game.hhEquipMove?.show(card)) return card;
+	if (game.hhEquipMove?.show(card) || game.hhJudgeMotion?.show(card)) return card;
 
 	const _dui = getDui();
 
@@ -464,8 +464,8 @@ export function playerThrowordered2(card, nosource) {
 
 		let x, y;
 		if (nosource) {
-			x = (bounds.width - bounds.cardWidth) / 2 - bounds.width * 0.08;
-			y = (bounds.height - bounds.cardHeight) / 2;
+			x = (bounds.width - bounds.cardWidth) / 2;
+			y = (bounds.height - bounds.cardHeight) / 2 - Math.round((15 * bounds.cardWidth * bounds.cardScale) / 126);
 		} else {
 			x = (this.cacheWidth - bounds.cardWidth) / 2 + this.cacheLeft;
 			y = (this.cacheHeight - bounds.cardHeight) / 2 + this.cacheTop;
@@ -503,15 +503,17 @@ export function playerThrowordered2(card, nosource) {
 export function playerPhaseJudge(card) {
 	game.addVideo("phaseJudge", this, get.cardInfo(card));
 
+	let thrown;
 	if (card[card.cardSymbol]?.cards?.length) {
 		const cards = card[card.cardSymbol].cards;
-		this.$throw(cards);
+		thrown = this.$throw(cards);
 	} else {
 		const VCard = game.createCard(card.name, "虚拟", "");
-		this.$throw(VCard);
+		thrown = this.$throw(VCard);
 	}
 
-	getDui().delay(451);
+	game.hhJudgeMotion?.playPhaseJudge(this, card, thrown);
+	getDui().delay(game.hhJudgeMotion?.enabled ? 200 : 451);
 }
 
 /**
@@ -626,7 +628,10 @@ export function playerAddVirtualJudge(VCard, cards) {
 				"dczixi_shandian",
 			];
 
-			if (judgeMarkMap.includes(cardx.name)) {
+			if (game.hhJudgeMotion && ["bingliang", "lebu", "shandian"].includes(cardx.name)) {
+				cardx.node.judgeMark.node.judge.innerText = "";
+				cardx.node.judgeMark.node.judge.style.fontSize = "0px";
+			} else if (judgeMarkMap.includes(cardx.name)) {
 				let imageName = cardx.name;
 				const judgeText = lib.translate[cardx.name + "_bg"] || get.translation(cardx.name) || "";
 				cardx.node.judgeMark.node.judge.innerText = "";
@@ -664,4 +669,5 @@ export function playerAddVirtualJudge(VCard, cards) {
 		VCard,
 		cards
 	);
+	if (!game.online) game.hhJudgeMotion?.placed(VCard, cards, player);
 }
